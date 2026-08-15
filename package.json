@@ -1,0 +1,17 @@
+{
+  "name": "dsh-ops",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.3.14",
+  "description": "Dedicated workspace: watch official DeepSeek Harness vs the brendadeeznuts1111 fork",
+  "scripts": {
+    "watch": "bun run watch.ts",
+    "register": "bun run register.ts",
+    "unregister": "bun run register.ts --remove",
+    "test": "bun test"
+  },
+  "engines": {
+    "bun": ">=1.3.14"
+  }
+}
