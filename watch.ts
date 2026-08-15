@@ -1,7 +1,9 @@
 /**
  * Cheap detector: official git master + npm @deepseek-ai/dsh vs last snapshot.
- * Prints one line only when something moved. Safe to run from launchd.
+ * Prints one line only when something moved. Safe to run from launchd or Node.
  */
+
+import { readJsonFile, runCommand, writeJsonFile } from "./fs.ts"
 
 export type Snapshot = {
   checkedAt: string
@@ -34,19 +36,7 @@ export function parseLsRemote(stdout: string, ref: string): string {
 }
 
 async function lsRemote(url: string, refs: string[]): Promise<string> {
-  const proc = Bun.spawn(["git", "ls-remote", url, ...refs], {
-    stdout: "pipe",
-    stderr: "pipe",
-  })
-  const [stdout, stderr, exitCode] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-    proc.exited,
-  ])
-  if (exitCode !== 0) {
-    throw new Error(`git ls-remote ${url} failed (${exitCode}): ${stderr.trim()}`)
-  }
-  return stdout
+  return runCommand("git", ["ls-remote", url, ...refs])
 }
 
 async function npmLatest(): Promise<string> {
@@ -62,9 +52,7 @@ async function npmLatest(): Promise<string> {
 }
 
 async function loadState(): Promise<Snapshot | null> {
-  const file = Bun.file(STATE_PATH)
-  if (!(await file.exists())) return null
-  return file.json() as Promise<Snapshot>
+  return readJsonFile<Snapshot>(STATE_PATH)
 }
 
 function changedKeys(prev: Snapshot | null, next: Snapshot): string[] {
@@ -108,7 +96,7 @@ export async function runWatch(): Promise<WatchResult> {
 
   const previous = await loadState()
   const keys = changedKeys(previous, next)
-  await Bun.write(STATE_PATH, `${JSON.stringify(next, null, 2)}\n`)
+  await writeJsonFile(STATE_PATH, next)
   if (keys.length > 0) {
     console.log(formatWatchLine(next, previous, keys))
   }

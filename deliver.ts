@@ -6,6 +6,7 @@
 import { mkdir } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 import { dshRpc } from "./rpc.ts"
+import { readJsonFile, writeJsonFile, writeTextFile } from "./fs.ts"
 import type { Snapshot } from "./watch.ts"
 import { formatWatchLine } from "./watch.ts"
 
@@ -48,13 +49,11 @@ export function formatReport(next: Snapshot, prev: Snapshot | null, keys: string
 }
 
 async function loadTarget(): Promise<Target | null> {
-  const file = Bun.file(TARGET_PATH)
-  if (!(await file.exists())) return null
-  return file.json() as Promise<Target>
+  return readJsonFile<Target>(TARGET_PATH)
 }
 
 async function saveTarget(target: Target): Promise<void> {
-  await Bun.write(TARGET_PATH, `${JSON.stringify(target, null, 2)}\n`)
+  await writeJsonFile(TARGET_PATH, target)
 }
 
 export async function ensureInbox(): Promise<Target> {
@@ -101,7 +100,7 @@ export async function deliverReport(
   const text = formatReport(next, prev, keys)
   await mkdir(fileURLToPath(REPORTS_DIR), { recursive: true })
   const stamp = next.checkedAt.replaceAll(":", "").replaceAll(".", "")
-  await Bun.write(new URL(`${stamp}.md`, REPORTS_DIR), `${text}\n`)
+  await writeTextFile(new URL(`${stamp}.md`, REPORTS_DIR), `${text}\n`)
   return deliverText(text)
 }
 

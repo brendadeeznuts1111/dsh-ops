@@ -23,6 +23,7 @@ import {
   presentStatusCall,
   presentStatusResult,
 } from "./presentation.ts"
+import { readJsonFile } from "./fs.ts"
 import { runWatch, type Snapshot } from "./watch.ts"
 
 export const name = "official-watch"
@@ -129,10 +130,8 @@ export function apply(ctx: Context, config: Config): void {
 }
 
 async function readStatus(): Promise<Record<string, unknown>> {
-  const file = Bun.file(new URL("./state.json", import.meta.url))
-  const snapshot = (await file.exists()) ? await file.json() as Snapshot : null
-  const targetFile = Bun.file(new URL("./target.json", import.meta.url))
-  const target = (await targetFile.exists()) ? await targetFile.json() : null
+  const snapshot = await readJsonFile<Snapshot>(new URL("./state.json", import.meta.url))
+  const target = await readJsonFile<Record<string, unknown>>(new URL("./target.json", import.meta.url))
   return { snapshot, target }
 }
 
