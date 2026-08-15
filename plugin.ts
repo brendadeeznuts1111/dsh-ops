@@ -17,6 +17,12 @@ import type {} from "@deepseek-ai/dsh-agent"
 import type {} from "@deepseek-ai/dsh-typert-registry"
 import { deliverToAgent } from "./inbox.ts"
 import { formatReport } from "./deliver.ts"
+import {
+  presentCheckCall,
+  presentCheckResult,
+  presentStatusCall,
+  presentStatusResult,
+} from "./presentation.ts"
 import { runWatch, type Snapshot } from "./watch.ts"
 
 export const name = "official-watch"
@@ -62,9 +68,13 @@ export function apply(ctx: Context, config: Config): void {
     name: "official_watch_status",
     description: "Read the last official DeepSeek Harness vs fork snapshot (git SHAs and npm version).",
     parameters: {},
-    output: TEXT_OUTPUT,
+    output: {
+      ...TEXT_OUTPUT,
+      presentationMeta: (_args, value) => value,
+    },
     isConcurrencySafe: () => true,
-    presentCall: () => ({ card: "generic", title: "official_watch_status", kind: "search" }),
+    presentCall: presentStatusCall,
+    presentResult: presentStatusResult,
     async execute() {
       return readStatus()
     },
@@ -81,8 +91,12 @@ export function apply(ctx: Context, config: Config): void {
         description: "Queue the official-watch session on a real change. Defaults to true.",
       },
     },
-    output: TEXT_OUTPUT,
-    presentCall: () => ({ card: "generic", title: "official_watch_check", kind: "search" }),
+    output: {
+      ...TEXT_OUTPUT,
+      presentationMeta: (_args, value) => value,
+    },
+    presentCall: presentCheckCall,
+    presentResult: presentCheckResult,
     async execute(args) {
       const result = await runWatch()
       const realChange = result.keys.length > 0 && !result.keys.includes("initial")
