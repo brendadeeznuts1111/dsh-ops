@@ -1,0 +1,9 @@
+# Bundle layer: insert official-watch into any profile that installs this package.
+- insert:
+    - id: official-watch
+      name: dsh-official-watch
+      config:
+        everySeconds: 21600
+        workspacePath: /Users/nolarose/code/dsh-ops
+        sessionTitle: official-watch
+        dshUrl: http://127.0.0.1:3080

@@ -6,22 +6,24 @@ Open this folder as a second workspace in the existing Web UI. Do not clone the 
 
 ## Plugin
 
-`plugin.ts` is a Cordis function plugin. The web profile patch inserts it by absolute path:
-
-```yaml
-- insert:
-    - id: official-watch
-      name: /Users/nolarose/code/dsh-ops/plugin.ts
-      config:
-        everySeconds: 21600
-```
-
-While `dsh web` is running it polls official git + npm every 6 hours and queues `session.prompt` into the `official-watch` session on a real change. Idle ticks stay silent.
+`dsh-official-watch` is an installable Cordis bundle. The web profile loads it with:
 
 ```sh
+# from the harness checkout
+node --import tsx/esm apps/cli/src/bin.ts plugin --profile web add /Users/nolarose/code/dsh-ops
+```
+
+That adds the package to `~/.dsh/profiles/web` and inserts the bundle patch. The plugin:
+
+- registers `official_watch_status` and `official_watch_check`
+- adds a system-prompt section so the model knows when to use them
+- polls every 6 hours
+- delivers with `agent.followup` when the official-watch session is live, else HTTP `session.prompt`
+
+```sh
+bun run link-peers     # symlink @deepseek-ai/* from ~/.dsh/profiles/node_modules
 bun run watch          # one-shot from the shell
-bun run register       # optional OS backup if dsh web is down
-bun run unregister
+bun test
 ```
 
 ```sh

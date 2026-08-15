@@ -1,17 +1,38 @@
 {
-  "name": "dsh-ops",
+  "name": "dsh-official-watch",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.3.14",
-  "description": "Dedicated workspace: watch official DeepSeek Harness vs the brendadeeznuts1111 fork",
+  "description": "Cordis plugin: watch official DeepSeek Harness vs the brendadeeznuts1111 fork",
+  "exports": {
+    ".": "./plugin.ts",
+    "./watch": "./watch.ts",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
   "scripts": {
     "watch": "bun run watch.ts",
     "deliver": "bun run deliver.ts",
     "deliver:handshake": "bun run deliver.ts --handshake",
     "register": "bun run register.ts",
     "unregister": "bun run register.ts --remove",
-    "test": "bun test"
+    "test": "bun test",
+    "link-peers": "bun run scripts/link-peers.ts"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*",
+    "@deepseek-ai/dsh-agent": "*",
+    "@deepseek-ai/dsh-llm": "*",
+    "@deepseek-ai/dsh-session": "*",
+    "@deepseek-ai/dsh-system-prompt": "*",
+    "@deepseek-ai/dsh-tools": "*",
+    "@deepseek-ai/schemastery": "*"
   },
   "engines": {
     "bun": ">=1.3.14"
