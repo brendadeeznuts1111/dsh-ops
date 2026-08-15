@@ -12,6 +12,12 @@ bun run register       # launchd: every 6 hours at minute 17
 bun run unregister
 ```
 
+A real `CHANGED` line also POSTs `session.prompt` to `http://127.0.0.1:3080` so the DeepSeek agent in the `official-watch` session runs. Idle ticks stay silent (no DSH tokens).
+
+```sh
+bun run deliver:handshake   # create workspace + session, send the first turn
+```
+
 The OS job writes `~/Library/LaunchAgents/bun.cron.dsh-watch.plist`. Stdout/stderr:
 
 - `/tmp/bun.cron.dsh-watch.stdout.log`

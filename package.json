@@ -7,6 +7,8 @@
   "description": "Dedicated workspace: watch official DeepSeek Harness vs the brendadeeznuts1111 fork",
   "scripts": {
     "watch": "bun run watch.ts",
+    "deliver": "bun run deliver.ts",
+    "deliver:handshake": "bun run deliver.ts --handshake",
     "register": "bun run register.ts",
     "unregister": "bun run register.ts --remove",
     "test": "bun test"

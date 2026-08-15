@@ -16,6 +16,12 @@ const FORK = "https://github.com/brendadeeznuts1111/deepseek-harness.git"
 const NPM = "https://registry.npmjs.org/@deepseek-ai/dsh/latest"
 const STATE_PATH = new URL("./state.json", import.meta.url)
 
+export type WatchResult = {
+  snapshot: Snapshot
+  previous: Snapshot | null
+  keys: string[]
+}
+
 export function parseLsRemote(stdout: string, ref: string): string {
   const needle = `\t${ref}`
   for (const line of stdout.split("\n")) {
@@ -72,7 +78,7 @@ function changedKeys(prev: Snapshot | null, next: Snapshot): string[] {
   return keys.filter((key) => prev[key] !== next[key])
 }
 
-function formatLine(next: Snapshot, prev: Snapshot | null, keys: string[]): string {
+export function formatWatchLine(next: Snapshot, prev: Snapshot | null, keys: string[]): string {
   const short = (sha: string) => sha.slice(0, 12)
   if (!prev || keys.includes("initial")) {
     return `INIT official=${short(next.officialMaster)} npm=${next.npmDsh} fork=${short(next.forkMaster)} preview=${short(next.previewLocalAccess)}`
@@ -85,7 +91,7 @@ function formatLine(next: Snapshot, prev: Snapshot | null, keys: string[]): stri
   return `CHANGED ${bits.join(" ")}`
 }
 
-export async function runWatch(): Promise<Snapshot> {
+export async function runWatch(): Promise<WatchResult> {
   const [officialOut, forkOut, npmDsh] = await Promise.all([
     lsRemote(OFFICIAL, ["refs/heads/master"]),
     lsRemote(FORK, ["refs/heads/master", "refs/heads/preview/local-access"]),
@@ -100,21 +106,29 @@ export async function runWatch(): Promise<Snapshot> {
     npmDsh,
   }
 
-  const prev = await loadState()
-  const keys = changedKeys(prev, next)
+  const previous = await loadState()
+  const keys = changedKeys(previous, next)
   await Bun.write(STATE_PATH, `${JSON.stringify(next, null, 2)}\n`)
   if (keys.length > 0) {
-    console.log(formatLine(next, prev, keys))
+    console.log(formatWatchLine(next, previous, keys))
   }
-  return next
+  return { snapshot: next, previous, keys }
+}
+
+async function maybeDeliver(result: WatchResult): Promise<void> {
+  const realChange = result.keys.length > 0 && !result.keys.includes("initial")
+  if (!realChange) return
+  const { deliverReport } = await import("./deliver.ts")
+  const inbox = await deliverReport(result.snapshot, result.previous, result.keys)
+  console.log(`delivered session=${inbox.sessionId}`)
 }
 
 export default {
   async scheduled() {
-    await runWatch()
+    await maybeDeliver(await runWatch())
   },
 }
 
 if (import.meta.main) {
-  await runWatch()
+  await maybeDeliver(await runWatch())
 }

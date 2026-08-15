@@ -1,4 +1,6 @@
 node_modules/
 state.json
+target.json
+reports/
 *.log
 .DS_Store
