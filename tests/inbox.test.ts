@@ -28,4 +28,39 @@ describe("deliverToAgent", () => {
     expect(message.source).toEqual({ kind: "plugin", plugin: "official-watch" })
     expect(message.content[0]).toEqual({ type: "text", text: "hello" })
   })
+
+  test("resumes through the host Typert agent lookup when cold", async () => {
+    const calls: unknown[] = []
+    const sessionId = "session-test-cold"
+    const ctx = {
+      agents: {
+        get() {
+          return undefined
+        },
+      },
+      typert: {
+        lookups: {
+          get(key: string) {
+            if (key !== "agent") return undefined
+            return {
+              resolve(id: unknown) {
+                expect(id).toBe(SessionId(sessionId))
+                return {
+                  followup(message: unknown) {
+                    calls.push(message)
+                  },
+                }
+              },
+            }
+          },
+        },
+      },
+    }
+    const result = await deliverToAgent(ctx as never, "woke", {
+      workspaceId: "ws",
+      sessionId,
+    })
+    expect(result.mode).toBe("resume")
+    expect(calls).toHaveLength(1)
+  })
 })

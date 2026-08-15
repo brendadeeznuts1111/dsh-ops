@@ -29,7 +29,7 @@ describe("plugin", () => {
   test("exports a Cordis function plugin with tools and config", async () => {
     const plugin = await import("../plugin.ts")
     expect(plugin.name).toBe("official-watch")
-    expect(plugin.inject).toEqual(["tools", "systemPrompt", "agents"])
+    expect(plugin.inject).toEqual(["tools", "systemPrompt", "agents", "typert"])
     expect(typeof plugin.apply).toBe("function")
     expect(plugin.Config).toBeDefined()
   })

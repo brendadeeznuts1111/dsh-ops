@@ -13,7 +13,7 @@ Dedicated workspace for watching official DeepSeek Harness against the `brendade
 - Bun `>= 1.3.14`. No npm dependencies.
 - Installable Cordis bundle `dsh-official-watch` (`cordis.patch.yml` + `plugin.ts`).
 - Injects `tools`, `systemPrompt`, `agents`. Tools: `official_watch_status`, `official_watch_check`.
-- Live delivery is `agent.followup` with `source.kind: plugin`. Cold sessions fall back to HTTP `session.prompt`.
+- Live delivery is `agent.followup`. Cold sessions resume through the host Typert `agent` lookup (same preset compose as `/api`). HTTP `session.prompt` is last resort.
 - `bun run link-peers` after a fresh clone so `@deepseek-ai/*` resolve from `~/.dsh/profiles/node_modules`.
 - `bun run deliver:handshake` — create the dsh-ops workspace + `official-watch` session and send the first turn.
 - `bun run register` / `bun run unregister` — OS-level launchd job via `Bun.cron` (`17 */6 * * *`).

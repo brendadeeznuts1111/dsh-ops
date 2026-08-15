@@ -2,8 +2,8 @@
  * Official-watch Cordis plugin.
  *
  * Polls official DeepSeek Harness git + npm. On a real change, queues a
- * follow-up turn on the official-watch session (live agent.followup, else
- * HTTP session.prompt so a cold session still wakes).
+ * follow-up turn on the official-watch session (live followup, Typert
+ * resume for a cold session, HTTP session.prompt only if lookup fails).
  *
  * Also registers two model-facing tools so any session can inspect or poke
  * the detector.
@@ -14,13 +14,14 @@ import Schema from "@deepseek-ai/schemastery"
 import { defineTool } from "@deepseek-ai/dsh-tools"
 import type {} from "@deepseek-ai/dsh-system-prompt"
 import type {} from "@deepseek-ai/dsh-agent"
+import type {} from "@deepseek-ai/dsh-typert-registry"
 import { deliverToAgent } from "./inbox.ts"
 import { formatReport } from "./deliver.ts"
 import { runWatch, type Snapshot } from "./watch.ts"
 
 export const name = "official-watch"
 
-export const inject = ["tools", "systemPrompt", "agents"]
+export const inject = ["tools", "systemPrompt", "agents", "typert"]
 
 export interface Config {
   everySeconds: number

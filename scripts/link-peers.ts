@@ -16,6 +16,7 @@ const pkgs = [
   "dsh-session",
   "dsh-system-prompt",
   "dsh-tools",
+  "dsh-typert-registry",
   "schemastery",
 ]
 

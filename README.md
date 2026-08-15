@@ -18,7 +18,7 @@ That adds the package to `~/.dsh/profiles/web` and inserts the bundle patch. The
 - registers `official_watch_status` and `official_watch_check`
 - adds a system-prompt section so the model knows when to use them
 - polls every 6 hours
-- delivers with `agent.followup` when the official-watch session is live, else HTTP `session.prompt`
+- delivers with `agent.followup` when live, Typert resume when cold, HTTP `session.prompt` only if lookup fails
 
 ```sh
 bun run link-peers     # symlink @deepseek-ai/* from ~/.dsh/profiles/node_modules
