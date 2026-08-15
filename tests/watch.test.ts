@@ -25,6 +25,14 @@ describe("parseLsRemote", () => {
   })
 })
 
+describe("plugin", () => {
+  test("exports a Cordis function plugin", async () => {
+    const plugin = await import("../plugin.ts")
+    expect(plugin.name).toBe("official-watch")
+    expect(typeof plugin.apply).toBe("function")
+  })
+})
+
 describe("formatReport", () => {
   test("asks the DeepSeek agent to rank a git move", () => {
     const prev: Snapshot = {

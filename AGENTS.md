@@ -11,7 +11,8 @@ Dedicated workspace for watching official DeepSeek Harness against the `brendade
 ## Tooling
 
 - Bun `>= 1.3.14`. No npm dependencies.
-- `bun run watch` — fetch official git, fork refs, and npm `@deepseek-ai/dsh`. Prints one line only on change. On a real change, queues `session.prompt` into the live dsh web inbox.
+- Cordis plugin `plugin.ts` mounts in the web profile (`~/.dsh/profiles/web/cordis.patch.yml`). It owns the 6-hour poll while `dsh web` is up.
+- `bun run watch` — same detector, for a one-shot from the shell.
 - `bun run deliver:handshake` — create the dsh-ops workspace + `official-watch` session and send the first turn.
 - `bun run register` / `bun run unregister` — OS-level launchd job via `Bun.cron` (`17 */6 * * *`).
 - `bun test` — parser tests only.

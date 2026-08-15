@@ -4,15 +4,25 @@ Dedicated DSH workspace for watching [deepseek-ai/deepseek-harness](https://gith
 
 Open this folder as a second workspace in the existing Web UI. Do not clone the harness monorepo here.
 
-## Watch
+## Plugin
 
-```sh
-bun run watch          # one-shot; silent if nothing moved
-bun run register       # launchd: every 6 hours at minute 17
-bun run unregister
+`plugin.ts` is a Cordis function plugin. The web profile patch inserts it by absolute path:
+
+```yaml
+- insert:
+    - id: official-watch
+      name: /Users/nolarose/code/dsh-ops/plugin.ts
+      config:
+        everySeconds: 21600
 ```
 
-A real `CHANGED` line also POSTs `session.prompt` to `http://127.0.0.1:3080` so the DeepSeek agent in the `official-watch` session runs. Idle ticks stay silent (no DSH tokens).
+While `dsh web` is running it polls official git + npm every 6 hours and queues `session.prompt` into the `official-watch` session on a real change. Idle ticks stay silent.
+
+```sh
+bun run watch          # one-shot from the shell
+bun run register       # optional OS backup if dsh web is down
+bun run unregister
+```
 
 ```sh
 bun run deliver:handshake   # create workspace + session, send the first turn
