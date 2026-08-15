@@ -10,14 +10,14 @@ Dedicated workspace for watching official DeepSeek Harness against the `brendade
 
 ## Tooling
 
-- Bun `>= 1.3.14`. No npm dependencies.
-- Installable Cordis bundle `dsh-official-watch` (`cordis.patch.yml` + `plugin.ts`).
-- Injects `tools`, `systemPrompt`, `agents`. Tools: `official_watch_status`, `official_watch_check`.
-- Live delivery is `agent.followup`. Cold sessions resume through the host Typert `agent` lookup (same preset compose as `/api`). HTTP `session.prompt` is last resort.
+Bun `1.3.14` (`~/.bun/bin/bun`, `packageManager` in `package.json`) is the **workspace CLI**: `bun install`, `bun test`, `bun run watch`.
+
+The DeepSeek Harness **host** is Node. Anything this package loads as a Cordis plugin (`plugin.ts`, `watch.ts`, `deliver.ts`, `fs.ts`, tools' `execute()`) must stay Node-portable: `node:fs`, `node:child_process`, `fetch`. Do not use `Bun.file`, `Bun.spawn`, or other `Bun.*` APIs in plugin code. `register.ts` is Bun-only and is never imported by the host.
+
 - `bun run link-peers` after a fresh clone so `@deepseek-ai/*` resolve from `~/.dsh/profiles/node_modules`.
 - `bun run deliver:handshake` — create the dsh-ops workspace + `official-watch` session and send the first turn.
-- `bun run register` / `bun run unregister` — OS-level launchd job via `Bun.cron` (`17 */6 * * *`).
-- `bun test` — parser tests only.
+- `bun run register` / `bun run unregister` — OS-level launchd job via `Bun.cron` (optional backup; the live poll is the plugin).
+- `bun test` — parser and card tests only.
 
 ## Policy
 

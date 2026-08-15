@@ -1,0 +1,5 @@
+# Workspace Bun config. Applies to `bun test` / `bun run` in this folder.
+# Does not apply to the DSH web host, which is Node.
+
+[install]
+exact = true
