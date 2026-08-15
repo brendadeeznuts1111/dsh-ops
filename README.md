@@ -24,18 +24,10 @@ That adds the package to `~/.dsh/profiles/web` and inserts the bundle patch. The
 bun run link-peers     # symlink @deepseek-ai/* from ~/.dsh/profiles/node_modules
 bun run watch          # one-shot from the shell
 bun test
+bun run deliver:handshake
 ```
 
-```sh
-bun run deliver:handshake   # create workspace + session, send the first turn
-```
-
-The OS job writes `~/Library/LaunchAgents/bun.cron.dsh-watch.plist`. Stdout/stderr:
-
-- `/tmp/bun.cron.dsh-watch.stdout.log`
-- `/tmp/bun.cron.dsh-watch.stderr.log`
-
-`state.json` is local (gitignored). First run prints `INIT …` and seeds it.
+The live 6-hour poll is the Cordis plugin inside `dsh web`, not a Bun.cron LaunchAgent. `state.json` is local (gitignored).
 
 ## When something moves
 

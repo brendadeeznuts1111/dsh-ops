@@ -10,13 +10,12 @@ Dedicated workspace for watching official DeepSeek Harness against the `brendade
 
 ## Tooling
 
-Bun `1.3.14` (`~/.bun/bin/bun`, `packageManager` in `package.json`) is the **workspace CLI**: `bun install`, `bun test`, `bun run watch`.
+Bun is the **workspace CLI**. The machine SSOT is `$HOME/.bun/bin/bun` (1.3.14) and `$HOME/.bunfig.toml` (isolated linker). Do not add a project `bunfig.toml` that repeats linker / globalStore / cache.
 
-The DeepSeek Harness **host** is Node. Anything this package loads as a Cordis plugin (`plugin.ts`, `watch.ts`, `deliver.ts`, `fs.ts`, tools' `execute()`) must stay Node-portable: `node:fs`, `node:child_process`, `fetch`. Do not use `Bun.file`, `Bun.spawn`, or other `Bun.*` APIs in plugin code. `register.ts` is Bun-only and is never imported by the host.
+The DeepSeek Harness **host** is Node (`dsh web`). Plugin `execute()` (`plugin.ts`, `watch.ts`, `deliver.ts`, `fs.ts`) must stay Node-portable. Do not use `Bun.*` in host-loaded modules. `bun test` / `bun run watch` are the only Bun entrypoints.
 
 - `bun run link-peers` after a fresh clone so `@deepseek-ai/*` resolve from `~/.dsh/profiles/node_modules`.
-- `bun run deliver:handshake` — create the dsh-ops workspace + `official-watch` session and send the first turn.
-- `bun run register` / `bun run unregister` — OS-level launchd job via `Bun.cron` (optional backup; the live poll is the plugin).
+- `bun run deliver:handshake` — create the dsh-ops workspace + `official-watch` session.
 - `bun test` — parser and card tests only.
 
 ## Policy
