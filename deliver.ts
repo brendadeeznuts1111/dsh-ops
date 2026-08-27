@@ -58,23 +58,21 @@ async function saveTarget(target: Target): Promise<void> {
 
 export async function ensureInbox(): Promise<Target> {
   const existing = await loadTarget()
-  const listed = await dshRpc<{ items: WorkspaceView[] }>("workspace.list", {})
-  let workspace = listed.items.find((item) => item.path === WORKSPACE_PATH)
-
-  if (workspace === undefined) {
-    const created = await dshRpc<{ workspace: WorkspaceView }>("workspace.create", {
-      path: WORKSPACE_PATH,
-    })
-    workspace = created.workspace
-  }
+  // workspace/create is idempotent on 0.1.2-alpha.1: it returns the existing
+  // workspace for a known path (created=false), replacing the old
+  // workspace.list lookup that the Remote restructure removed.
+  const created = await dshRpc<{ workspace: WorkspaceView }>("workspace/create", {
+    request: { path: WORKSPACE_PATH },
+  })
+  const workspace = created.workspace
 
   let sessionId = existing?.sessionId
   if (sessionId === undefined || !workspace.sessionIds.includes(sessionId)) {
-    const created = await dshRpc<{ sessionId: string }>("session.create", {
-      workspaceId: workspace.workspaceId,
+    const session = await dshRpc<{ sessionId: string }>("session/create", {
+      request: { workspaceId: workspace.workspaceId },
     })
-    sessionId = created.sessionId
-    await dshRpc("session.rename", { sessionId, title: "official-watch" })
+    sessionId = session.sessionId
+    await dshRpc("session/rename", { request: { sessionId, title: "official-watch" } })
   }
 
   const target = { workspaceId: workspace.workspaceId, sessionId }
@@ -84,10 +82,13 @@ export async function ensureInbox(): Promise<Target> {
 
 export async function deliverText(text: string, target?: Target): Promise<Target> {
   const inbox = target ?? (await ensureInbox())
-  await dshRpc("session.prompt", {
-    sessionId: inbox.sessionId,
-    mode: "queue",
-    content: [{ type: "text", text }],
+  await dshRpc("session/prompt", {
+    request: {
+      requestId: crypto.randomUUID(),
+      sessionId: inbox.sessionId,
+      mode: "queue",
+      content: [{ type: "text", text }],
+    },
   })
   return inbox
 }

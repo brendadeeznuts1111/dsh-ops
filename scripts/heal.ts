@@ -104,17 +104,24 @@ export function healTunnel(): void {
   ensureLoaded(TUNNEL_LABEL)
 }
 
-if (import.meta.main) {
-  await healWeb()
-  healTunnel()
-  // Record launch-token rotation. Grounded upstream: the durable signing
-  // secret keeps existing browser cookies valid across restarts, so rotation
-  // only affects NEW browsers/authorities — visible via status + dsh_token.
-  const { syncRotation } = await import("./token.ts")
-  const rotation = await syncRotation()
-  if (rotation.firstRecord === true) {
-    console.log("heal: token rotation watcher armed")
-  } else if (rotation.rotated) {
-    console.log("heal: token rotated — existing cookies stay valid; new browsers: bun run token")
-  }
+const worker = {
+  /** Bun.cron worker entry (bun.cron.dsh-heal calls default.scheduled). */
+  async scheduled() {
+    await healWeb()
+    healTunnel()
+    // Record launch-token rotation. Grounded upstream: the durable signing
+    // secret keeps existing browser cookies valid across restarts, so rotation
+    // only affects NEW browsers/authorities — visible via status + dsh_token.
+    const { syncRotation } = await import("./token.ts")
+    const rotation = await syncRotation()
+    if (rotation.firstRecord === true) {
+      console.log("heal: token rotation watcher armed")
+    } else if (rotation.rotated) {
+      console.log("heal: token rotated — existing cookies stay valid; new browsers: bun run token")
+    }
+  },
 }
+
+export default worker
+
+if (import.meta.main) await worker.scheduled()
