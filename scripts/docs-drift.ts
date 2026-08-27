@@ -21,6 +21,7 @@ type Extracted = {
   linked: string[]
   unlinked: string[]
   utilsSections: string[]
+  utilsSubSections: string[]
 }
 
 async function extract(): Promise<Extracted> {
@@ -42,9 +43,12 @@ async function extract(): Promise<Extracted> {
     }
   }
 
-  const utilsSections = [...utils.matchAll(/^##+ `?([^`\n]+)`?$/gm)].map((m) => m[1])
+  // Top-level API sections only (## `Bun.x`). ### headings are sub-features
+  // (inspect.custom, inspect.table, wrapAnsi's Options) — counted separately.
+  const utilsSections = [...utils.matchAll(/^## `?([^`\n]+)`?$/gm)].map((m) => m[1])
+  const utilsSubSections = [...utils.matchAll(/^### `?([^`\n]+)`?$/gm)].map((m) => m[1])
 
-  return { fetchedAt: new Date().toISOString(), linked, unlinked, utilsSections }
+  return { fetchedAt: new Date().toISOString(), linked, unlinked, utilsSections, utilsSubSections }
 }
 
 function diff(previous: string[] | undefined, current: string[], label: string): void {
@@ -62,10 +66,11 @@ if (stored !== null) {
   diff(stored.unlinked, current.unlinked, "unlinked")
   diff(stored.linked, current.linked, "linked")
   diff(stored.utilsSections, current.utilsSections, "utils section")
+  diff(stored.utilsSubSections, current.utilsSubSections, "utils sub-section")
 } else {
   console.log("first run — snapshot stored, no diff baseline yet")
 }
 
 await Bun.write(SNAPSHOT, JSON.stringify(current, null, 2))
-console.log(`linked=${current.linked.length} unlinked=${current.unlinked.length} utilsSections=${current.utilsSections.length}`)
+console.log(`linked=${current.linked.length} unlinked=${current.unlinked.length} utilsSections=${current.utilsSections.length} utilsSubSections=${current.utilsSubSections.length}`)
 console.log(`snapshot: ${SNAPSHOT.pathname}`)

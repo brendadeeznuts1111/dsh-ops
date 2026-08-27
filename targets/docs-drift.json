@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-08-27T23:43:23.621Z",
+  "fetchedAt": "2026-08-27T23:44:27.231Z",
   "linked": [
     "Bun.serve",
     "$",
@@ -113,13 +113,15 @@
     "Bun.deflateSync()",
     "Bun.inflateSync()",
     "Bun.inspect()",
-    "Bun.inspect.custom",
-    "Bun.inspect.table(tabularData, properties, options)",
     "Bun.nanoseconds()",
     "Bun.readableStreamTo*()",
     "Bun.resolveSync()",
     "Bun.stripANSI()",
-    "Bun.wrapAnsi()",
+    "Bun.wrapAnsi()"
+  ],
+  "utilsSubSections": [
+    "Bun.inspect.custom",
+    "Bun.inspect.table(tabularData, properties, options)",
     "Options"
   ]
 }
