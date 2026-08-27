@@ -87,6 +87,18 @@ const COMMANDS: Cmd[] = [
     description: "three-way coverage matrix: runtime × docs × table",
     run: async () => (await import("./api-coverage.ts")).main(),
   },
+  {
+    name: "version",
+    description: "CLI version, bun runtime version/revision, resolved binary",
+    run: async () => {
+      const pkg = await Bun.file(new URL("../package.json", import.meta.url)).json() as { version?: string }
+      const bin = Bun.which("bun") ?? process.execPath
+      console.log(`dsh-ops    ${pkg.version ?? "0.0.0"}`)
+      console.log(`bun        ${Bun.version} (${String(Bun.revision).slice(0, 12)})`)
+      console.log(`binary     ${bin}`)
+      return 0
+    },
+  },
 ]
 
 function pad(cell: string, width: number): string {
@@ -120,6 +132,10 @@ export async function main(argv: string[]): Promise<number> {
   if (name === undefined || name === "--help" || name === "-h") {
     help()
     return 0
+  }
+  if (name === "--version" || name === "-v" || name === "version") {
+    const version = COMMANDS.find((c) => c.name === "version")
+    return version === undefined ? 1 : await version.run([])
   }
   if (rest.includes("--help") || rest.includes("-h")) {
     help(name)
