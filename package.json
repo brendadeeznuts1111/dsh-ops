@@ -18,6 +18,8 @@
   },
   "scripts": {
     "watch": "bun run watch.ts",
+    "heal": "bun run scripts/heal.ts",
+    "mcp": "bun run scripts/mcp.ts",
     "deliver": "bun run deliver.ts",
     "deliver:handshake": "bun run deliver.ts --handshake",
     "test": "bun test",

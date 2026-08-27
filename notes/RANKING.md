@@ -1,41 +1,80 @@
-# Ranking vs official (2026-08-16)
+# Ranking vs official (2026-08-27)
 
-Official git did not move. Watch fired because `preview/local-access` advanced.
+> **Addendum (2026-08-27, later):** deployment migrated to the rebased branch.
+> `fork/preview/local-access` rebased fixes pushed `89f90787b4` → `669a8579b4`:
+> regenerated truncated `tsconfig.base.json` paths via `gen-tsconfig-paths`
+> (old file was cut off at the webhook aliases — merge artifact), resynced
+> `pnpm-lock.yaml` (missing `@deepseek-ai/dsh-tools@workspace:^` specifier),
+> renamed `CallId` → `ToolCallId` in tutorial-tools tests. Production now runs
+> from worktree `/Users/nolarose/code/deepseek-harness-web` (`pnpm run build`
+> required on 0.1.2-alpha.1) via `com.nolarose.dsh-web` launchd service; the
+> `--patch local-access.overlay.yml` argument is gone (overlay dropped with the
+> privileged-`/api` commit), `--no-open` added for headless restarts. Auth is
+> now BrowserAuth: first visit after Access needs the `/?token=…` sign-in URL
+> from `dsh-web.out.log`, then a 30-day cookie. The main checkout
+> `/Users/nolarose/code/deepseek-harness` keeps the Bun-seam WIP untouched on
+> the old preview branch. New jobs: `bun.cron.dsh-heal` (5-min self-heal of the
+> web + tunnel launchd services, `scripts/heal.ts`) and the previously missing
+> `bun.cron.dsh-watch` (6-h external watch, independent of DSH uptime).
+
+Official git moved `b150a551b8` → `cd5ef81481` (0.1.2-alpha.1, **988 commits, 6421 files, +324196/−127278**). npm unchanged (`0.1.1-rc.2`). Fork synced; `preview/local-access` rebased (6 commits — **privileged /api dropped as superseded**).
 
 ## Snapshot
 
 | Ref | Value |
 |---|---|
-| Official `master` | `47f943859bef60e4160492346772ded9b24f765a` (2026-08-13 11:38 UTC) |
-| `fork/master` | same SHA, 0 ahead / 0 behind |
-| `preview/local-access` | `87ba69d6c275` (7 commits ahead) |
-| `preview/client-domain-graph` | `707450f066` (1 commit ahead) |
-| Git version | `0.1.0-rc.5` |
-| npm `@deepseek-ai/dsh` | `0.1.0-rc.6` (still no matching git commit) |
+| Official `master` | `cd5ef8148158c3a752a658978873241fdf8e2bbc` (2026-08-27, dsh 0.1.2-alpha.1) |
+| `fork/master` | `cd5ef81481` — **synced**, 0 ahead / 0 behind |
+| `preview/local-access` | `89f90787b4` (6 commits ahead, rebased) |
+| `preview/client-domain-graph` | deleted (dropped 2026-08-19) |
+| npm `@deepseek-ai/dsh` | `0.1.1-rc.2` (unchanged) |
 
 ## What moved this check
 
-`preview/local-access` `ed867055d0` → `87ba69d6c275`: tutorial-tools leaf retired into `@deepseek-ai/dsh-tutorial-tools` (weather seam + tutorial preset). Preview-only. Official master untouched.
+`b150a551b8` → `cd5ef81481` via merge `#3248` (`release/dsh-0.1.2-alpha.1`). 988 commits, 6421 files, +324196 / −127278. This is the **major client-architecture release**:
+- **Browser auth (`BrowserAuth`)**: persistent browser-session cookies (30-day, `cookieMaxAgeDays`) replace the privileged-method loopback gate. `PRIVILEGED_METHODS` deleted from `connection/src/index.ts`; `requestRejection` = Host/Origin fence + browser auth
+- **Remote controllers migration**: `settings`, `credentials`, `directory-picker`, `subagent` browser control moved to Remote (apiproxy RPCs removed)
+- **Client runtime restructure**: `packages/client/runtime` largely dismantled into per-owner packages; `client-session-conversation-chat` split; webworker runtime (fs watches, VFS, model-executed shell); inspector (CDP); Agent Teams Web/CLI profiles
+- **`examples/` directory deleted** upstream — example leaves moved/removed; only `packages/examples/agent-spine-demo` remains
+- Web UI: optimistic submit echo, textarea refactor, mention UX, question drafts across session switch, packed history transport
+
+## Actions taken
+
+1. **`fork/master` fast-forwarded** `b150a551b8` → `cd5ef81481`, pushed (exact copy of official).
+2. **`preview/local-access` rebased**, pushed `--force-with-lease` (`df5315c49` → `89f90787b4`). **The privileged `/api` commit (allowPrivilegedOnTrustedHosts) was DROPPED** — official shipped real browser auth (`BrowserAuth` + 30-day cookies) which supersedes it. The flag existed because "trustedHosts is not auth"; official now adds auth for all `/api` traffic. Keeping the flag would be a no-op against the new `requestRejection` (fence + auth). Old commit preserved at `c1f5b7e3bc` for recoverability.
+3. Remaining 6 commits (remote browse docs ×3, PWA, tutorial-tools leaf + promotion) rebased. Conflicts resolved:
+   - `connection/src/index.ts`: skipped (commit dropped)
+   - `examples/` deleted upstream → leaf commit's examples/ docs+package.json took the deletion; leaf files kept for promotion rename detection; promotion commit completed the move to `packages/examples/tutorial-tools` and `examples/` stays gone
+   - `SAFETY.i18n.yaml`: git rename misfire (promotion touched deleted `examples/README.i18n.yaml`) → took master's record
+   - `frontend-static` src/READMEs: MIME table kept both (.gz + .png), READMEs took official's new structure + our PNG note
+   - `config-catalog.{md,zh.md}`: rebuilt from full master (read-tool truncation hazard) + tutorial-tools library line only (no flag block)
+   - `capability-seams.{md,zh.md}`: kept official's llm-deepseek node + our tutorial/weather nodes and `ctx.weather` row
+   - `knip.json`: kept our tutorial-tools entry (official removed acp-demo entry)
+   - `tsconfig.base.json`: kept both official's model-selection-settings + our tutorial-tools paths
+   - `web-agent-presets.e2e.ts`: official renamed code→ptc; kept `cordis,minimal,ptc,standard,tutorial`
+   - `project-doc-site.spec.ts`: 46 (master) + tutorial = 47 zh pages
+   - `pnpm-lock.yaml`: took official's dep versions + deleted examples/jsonrpc-demo + kept our tutorial-tools entry
+4. No domain-graph branch (dropped 2026-08-19).
 
 ## Official — take / watch / already have
 
-1. **WATCH** npm `0.1.0-rc.6` with no git commit. Do not vendor the tarball. Take only when official git moves.
-2. **ALREADY HAVE** `#2519` public npm family / `47f9438`.
-3. **KEEP OURS** privileged `/api` opt-in (`dc074171`). Community #2117 wants `trustedHosts` instead of `[]`; that is worse than `allowPrivilegedOnTrustedHosts`.
-4. **KEEP OURS** remote browse picker + Access docs. Official still loopback-only; #2126 is the Win32 UTF-16 NUL bug.
-5. **WATCH** #2118 / #2119 (history freeze, plugin isolation). High value; collide with `preview/client-domain-graph`.
-6. **IGNORE** unofficial plugin marketplace and community plugins unless we install them as plugins.
+1. **TAKEN** official git `cd5ef81481` onto `fork/master`.
+2. **SUPERSEDED + DROPPED** `allowPrivilegedOnTrustedHosts` — official's `BrowserAuth` (persistent cookies, 30-day) is real privileged-method auth. Our flag was the stopgap; it no longer maps onto `requestRejection`.
+3. **KEEP OURS** remote browse + Access docs (official uses Remote controllers now, but our browse picker/ACCESS story still preview-only).
+4. **KEEP** PWA (rebased clean; frontend-static 404 behavior changed upstream, our service worker still network-only).
+5. **KEEP** tutorial-tools weather seam (now the fork's most distinctive remaining item; `ctx.weather` seam is genuinely fork-only).
+6. **WATCH** #2118 / #2119 (history freeze, plugin isolation) — still the highest-value collision risk.
 
 ## Fork-only — keep / isolate / finish
 
 | Rank | Item | Verdict |
 |---|---|---|
-| 1 | `allowPrivilegedOnTrustedHosts` | Keep. Highest leverage. Still on preview (`dc074171`). |
-| 2 | Remote browse + `ACCESS.md` | Keep preview-only. |
-| 3 | PWA (network-only SW) | Keep preview. Rebase carefully when official touches `apps/web`. |
-| 4 | Tutorial-tools weather seam | Landed on preview (`87ba69d6`). Do not put on `fork/master`. |
-| 5 | Client domain-graph | Keep isolated. Highest future conflict. |
+| 1 | Remote browse + `ACCESS.md` | Keep preview-only. |
+| 2 | PWA (network-only SW) | Keep preview. |
+| 3 | Tutorial-tools weather seam | Keep preview (`89f90787b`). Do not put on `fork/master`. |
+| ~~—~~ | ~~`allowPrivilegedOnTrustedHosts`~~ | **DROPPED** (2026-08-27) — superseded by official `BrowserAuth`. |
+| ~~—~~ | ~~Client domain-graph~~ | **DROPPED** (2026-08-19). |
 
 ## Action on the next official git commit
 
-Take it onto `fork/master`, then rebase `preview/local-access` before `preview/client-domain-graph`. Keep `allowPrivilegedOnTrustedHosts` if official copies discussion #2117.
+Take it onto `fork/master`, then rebase `preview/local-access` (only preview branch). Generated catalogs: always verify length against master (read-tool truncation hazard). Official's Remote-controller migration may collide with our browse picker next.

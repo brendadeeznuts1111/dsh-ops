@@ -29,6 +29,26 @@ bun run deliver:handshake
 
 The live 6-hour poll is the Cordis plugin inside `dsh web`, not a Bun.cron LaunchAgent. `state.json` is local (gitignored).
 
+As of 2026-08-27 there is also an **external** poll independent of DSH uptime: the `bun.cron.dsh-watch` LaunchAgent (every 6h) runs `bun run watch` outside DSH, and `bun.cron.dsh-heal` (every 5 min) runs `bun run heal` to re-bootstrap the `dsh-web`/tunnel launchd services if they die or get unloaded.
+
+## MCP control plane
+
+`scripts/mcp.ts` is a zero-dependency MCP server (stdio, JSON-RPC 2.0) for manual/agent-driven operation of the deployment. Tools:
+
+| Tool | What it does |
+|---|---|
+| `dsh_health` | Origin probe + launchd state of `dsh-web` and the tunnel (read-only) |
+| `dsh_restart` | Kickstart/bootstrap `web` or `tunnel` through launchd |
+| `dsh_watch_now` | Run one official/fork/npm watch check immediately |
+
+Register it in any MCP client with:
+
+```sh
+bun run mcp
+```
+
+OpenCode (`opencode.json`), for example: `{ "mcp": { "dsh-ops": { "type": "local", "command": ["bun", "run", "mcp"], "enabled": true } } }` with `cwd`-relative execution from this workspace.
+
 ## When something moves
 
 1. Read `state.json`.
