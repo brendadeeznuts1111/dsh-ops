@@ -26,7 +26,8 @@
     "test": "bun test",
     "link-peers": "bun run scripts/link-peers.ts",
     "api-audit": "bun run scripts/api-audit.ts",
-    "docs-drift": "bun run scripts/docs-drift.ts"
+    "docs-drift": "bun run scripts/docs-drift.ts",
+    "api-coverage": "bun run scripts/api-coverage.ts"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",
