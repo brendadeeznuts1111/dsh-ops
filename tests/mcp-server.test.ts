@@ -65,7 +65,7 @@ describe("dsh-ops mcp server", () => {
   test("tools/list advertises the three control-plane tools", () => {
     const [list] = session(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }) + "\n")
     const tools = list.result?.tools as Array<{ name: string; inputSchema: object }>
-    expect(tools.map((tool) => tool.name)).toEqual(["dsh_health", "dsh_restart", "dsh_watch_now"])
+    expect(tools.map((tool) => tool.name)).toEqual(["dsh_health", "dsh_restart", "dsh_watch_now", "dsh_token"])
     for (const tool of tools) expect(tool.inputSchema).toMatchObject({ type: "object" })
   })
 

@@ -19,8 +19,8 @@ import {
   restartService,
   serviceLoaded,
   webUp,
-  type Target,
 } from "./heal.ts"
+import { tokenInfo } from "./token.ts"
 
 // --- launchd state ---------------------------------------------------------
 
@@ -84,6 +84,10 @@ async function toolWatchNow(): Promise<Record<string, unknown>> {
   }
 }
 
+async function toolToken(): Promise<Record<string, unknown>> {
+  return tokenInfo()
+}
+
 // --- MCP protocol ----------------------------------------------------------
 
 const SERVER_INFO = { name: "dsh-ops", version: "0.1.0" }
@@ -115,6 +119,12 @@ const TOOLS = [
       "Run one official-watch check immediately: official deepseek-ai master vs the brendadeeznuts1111 fork vs the npm @deepseek-ai/dsh package. Returns the watch line and whether a change report would be queued. Delivery to the official-watch session only happens on real changes.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false } as const,
   },
+  {
+    name: "dsh_token",
+    description:
+      "Return the current dsh web browser-auth launch token with ready-to-open redemption URLs (local and https://dsh.misson-control.com). The cookie is signed for whichever authority redeems it, so the public site always needs its own redemption. Use after a dsh-web restart, when the UI shows 'authentication required'.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false } as const,
+  },
 ] as const
 
 type RpcRequest = {
@@ -140,6 +150,8 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<un
       return toolRestart(args as { target?: string })
     case "dsh_watch_now":
       return toolWatchNow()
+    case "dsh_token":
+      return toolToken()
     default:
       throw new Error(`unknown tool: ${name}`)
   }
