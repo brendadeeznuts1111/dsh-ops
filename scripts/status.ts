@@ -12,7 +12,6 @@
 import { styleText } from "node:util"
 import { LABELS, serviceLoaded, webUp, type Target } from "./heal.ts"
 import { tokenInfo } from "./token.ts"
-
 type Row = {
   component: string
   ok: boolean
@@ -129,6 +128,25 @@ async function gatherRows(): Promise<Row[]> {
   } else {
     rows.push({ component: "official-watch", ok: false, status: "NO STATE", detail: "state.json missing — run: bun run watch" })
   }
+
+  // Bun fleet floors: machine binary against every declared floor (Bun.semver).
+  const floors: Array<{ repo: string; floor: string }> = []
+  const machineBun = Bun.version ?? "0.0.0"
+  const dshOpsPkg = await Bun.file(new URL("../package.json", import.meta.url)).json().catch(() => null) as null | { engines?: { bun?: string } }
+  if (dshOpsPkg?.engines?.bun !== undefined) floors.push({ repo: "dsh-ops", floor: dshOpsPkg.engines.bun })
+  const kalshiVersion = await Bun.file("/Users/nolarose/code/Kalshi-bot/.bun-version").text().catch(() => "").then((t) => t.trim())
+  if (kalshiVersion !== "") floors.push({ repo: "Kalshi-bot", floor: `>=${kalshiVersion}` })
+  const bookdeskopsPkg = await Bun.file("/Users/nolarose/code/bookdeskops/package.json").json().catch(() => null) as null | { engines?: { bun?: string } }
+  if (bookdeskopsPkg?.engines?.bun !== undefined) floors.push({ repo: "bookdeskops", floor: bookdeskopsPkg.engines.bun })
+  const unsatisfied = floors.filter((f) => !Bun.semver.satisfies(machineBun, f.floor))
+  rows.push({
+    component: "bun fleet floors",
+    ok: unsatisfied.length === 0,
+    status: unsatisfied.length === 0 ? "MET" : "UNMET",
+    detail: unsatisfied.length === 0
+      ? `bun ${machineBun} satisfies ${floors.length} declared floors`
+      : `bun ${machineBun} misses: ${unsatisfied.map((f) => `${f.repo} ${f.floor}`).join(", ")}`,
+  })
 
   return rows
 }
