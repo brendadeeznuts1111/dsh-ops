@@ -1,68 +1,182 @@
 /**
- * Dynamic audit of the Bun API catalog against this workspace. Status is
- * computed at run time by scanning the source tree — it is documentation and
- * a portability lint in one table:
+ * Dynamic audit of the Bun API catalog against this workspace — one entry per
+ * API from the official bun-apis table (39 topics). Status is computed at run
+ * time by scanning the source tree; it is documentation and a portability lint
+ * in one table:
  *
  *   USED n     the API appears in n Bun-context files (scripts/, tests/)
  *   VIOLATION  the API appears in a host-loaded module (Node runtime) — the
  *              dsh-ops AGENTS.md portability rule forbids Bun.* there
  *   —          unused
  *
- *   bun run api-audit
+ *   bun run api-audit        human table
+ *   bun run api-audit --json machine-readable
+ *
+ * Deviations from the official count (documented, not oversights):
+ * - `Bun.serve` is listed once (HTTP Server); the WebSockets topic's second
+ *   entry is the `websocket` serve config, not a second Bun.serve.
+ * - `Bun.readableStreamTo*()` umbrella is dropped; the five named exports are
+ *   individual entries.
+ * - `import.meta` splits into standard members (url/main — portable) and
+ *   Bun-only members (dir/path — violation lane), because they have opposite
+ *   portability.
  */
 
 import { styleText } from "node:util"
 
-type Row = {
+export type ApiEntry = {
   topic: string
-  /** Literal needles searched in source; any hit counts. */
+  api: string
   needles: string[]
-  /** Needles that are web-standard (or harmless guards) and never violate host portability. */
-  portable?: string[]
-  description: string
+  /** Web-standard members: never violate host portability. */
+  portable?: boolean
 }
 
-const CATALOG: Row[] = [
-  { topic: "HTTP Server", needles: ["Bun.serve"], description: "one-call HTTP/WebSocket server" },
-  { topic: "Shell", needles: ["$`"], description: "tagged-template shell" },
-  { topic: "Bundler", needles: ["Bun.build"], description: "bundle TS/JS to disk or memory" },
-  { topic: "File I/O", needles: ["Bun.file", "Bun.write", "Bun.stdin", "Bun.stdout"], description: "read/write files and stdio" },
-  { topic: "Child Processes", needles: ["Bun.spawn"], description: "subprocesses, sync + async" },
-  { topic: "TCP Sockets", needles: ["Bun.listen", "Bun.connect"], description: "TCP client/server" },
-  { topic: "UDP Sockets", needles: ["Bun.udpSocket"], description: "UDP with multicast" },
-  { topic: "WebSockets", needles: ["new WebSocket("], description: "client sockets (server via Bun.serve)" },
-  { topic: "Transpiler", needles: ["Bun.Transpiler"], description: "TS/JSX → JS" },
-  { topic: "Routing", needles: ["Bun.FileSystemRouter"], description: "file-system routes" },
-  { topic: "Streaming HTML", needles: ["HTMLRewriter"], description: "HTML transform streams" },
-  { topic: "Headless Browser", needles: ["Bun.WebView"], description: "WebKit browser automation" },
-  { topic: "Hashing", needles: ["Bun.password", "Bun.hash", "Bun.CryptoHasher", "Bun.sha"], description: "password + fast hashes" },
-  { topic: "CSRF Protection", needles: ["Bun.CSRF"], description: "token generate/verify" },
-  { topic: "SQLite", needles: ["bun:sqlite"], description: "embedded database" },
-  { topic: "SQL Client", needles: ["Bun.SQL", "Bun.sql`"], description: "Postgres/MySQL client" },
-  { topic: "Redis (Valkey) Client", needles: ["Bun.RedisClient", "Bun.redis"], description: "Redis/Valkey client" },
-  { topic: "FFI (Foreign Function Interface)", needles: ["bun:ffi"], description: "native library calls" },
-  { topic: "DNS", needles: ["Bun.dns"], description: "lookup, prefetch, cache stats" },
-  { topic: "Testing", needles: ["bun:test"], description: "test runner module" },
-  { topic: "Workers", needles: ["new Worker("], description: "worker threads" },
-  { topic: "Module Loaders", needles: ["Bun.plugin"], description: "runtime plugin loader" },
-  { topic: "Glob", needles: ["Bun.Glob"], description: "file-pattern matching" },
-  { topic: "Cookies", needles: ["Bun.Cookie"], description: "cookie parse/build" },
-  { topic: "Node-API", needles: ["Node-API"], description: "native add-on surface" },
-  { topic: "import.meta", needles: ["import.meta.dir", "import.meta.url", "import.meta.main", "import.meta.path"], portable: ["import.meta.url", "import.meta.main"], description: "module context (dir/url/main)" },
-  { topic: "Utilities", needles: ["Bun.version", "Bun.revision", "Bun.env", "Bun.main"], description: "version, env, entry module" },
-  { topic: "Sleep & Timing", needles: ["Bun.sleep"], description: "promise + sync sleep" },
-  { topic: "Random & UUID", needles: ["Bun.randomUUIDv7"], description: "time-sortable UUIDv7" },
-  { topic: "System & Environment", needles: ["Bun.which"], description: "PATH executable lookup" },
-  { topic: "Comparison & Inspection", needles: ["Bun.inspect", "Bun.deepEquals", "Bun.deepMatch", "Bun.peek"], description: "value printing, deep compare" },
-  { topic: "String & Text Processing", needles: ["Bun.stringWidth", "Bun.escapeHTML", "Bun.indexOfLine"], description: "display width, HTML escape" },
-  { topic: "URL & Path Utilities", needles: ["Bun.fileURLToPath", "Bun.pathToFileURL"], description: "URL ↔ path conversion" },
-  { topic: "Compression", needles: ["Bun.gzipSync", "Bun.gunzipSync", "Bun.deflateSync", "Bun.inflateSync", "Bun.zstd"], description: "gzip/deflate/zstd" },
-  { topic: "Stream Processing", needles: ["Bun.readableStreamTo"], description: "stream → bytes/json/…" },
-  { topic: "Memory & Buffer Management", needles: ["Bun.ArrayBufferSink", "Bun.concatArrayBuffers", "Bun.allocUnsafe"], description: "buffer concat/alloc" },
-  { topic: "Module Resolution", needles: ["Bun.resolveSync"], description: "specifier → path" },
-  { topic: "Parsing & Formatting", needles: ["Bun.semver", "Bun.TOML", "Bun.XML", "Bun.markdown", "Bun.color", "Bun.Image"], description: "semver, TOML, XML, md, color, image" },
-  { topic: "Low-level / Internals", needles: ["Bun.mmap", "Bun.gc", "Bun.generateHeapSnapshot", "bun:jsc"], description: "memory + engine internals" },
+type Topic = { topic: string; entries: ApiEntry[] }
+
+function entry(topic: string, api: string, needles: string[], portable?: boolean): ApiEntry {
+  return { topic, api, needles, portable }
+}
+
+function topic(topic: string, entries: ApiEntry[]): Topic {
+  return { topic, entries }
+}
+
+export const TOPICS: Topic[] = [
+  topic("HTTP Server", [entry("HTTP Server", "Bun.serve", ["Bun.serve"])]),
+  topic("Shell", [entry("Shell", "$ (shell)", ["$`"])]),
+  topic("Bundler", [entry("Bundler", "Bun.build", ["Bun.build"])]),
+  topic("File I/O", [
+    entry("File I/O", "Bun.file", ["Bun.file"]),
+    entry("File I/O", "Bun.write", ["Bun.write"]),
+    entry("File I/O", "Bun.stdin", ["Bun.stdin"]),
+    entry("File I/O", "Bun.stdout", ["Bun.stdout"]),
+    entry("File I/O", "Bun.stderr", ["Bun.stderr"]),
+  ]),
+  topic("Child Processes", [
+    entry("Child Processes", "Bun.spawn", ["Bun.spawn("]),
+    entry("Child Processes", "Bun.spawnSync", ["Bun.spawnSync"]),
+  ]),
+  topic("TCP Sockets", [
+    entry("TCP Sockets", "Bun.listen", ["Bun.listen"]),
+    entry("TCP Sockets", "Bun.connect", ["Bun.connect"]),
+  ]),
+  topic("UDP Sockets", [entry("UDP Sockets", "Bun.udpSocket", ["Bun.udpSocket"])]),
+  topic("WebSockets", [
+    entry("WebSockets", "new WebSocket()", ["new WebSocket("]),
+    entry("WebSockets", "Bun.serve websocket", ["websocket:"]),
+  ]),
+  topic("Transpiler", [entry("Transpiler", "Bun.Transpiler", ["Bun.Transpiler"])]),
+  topic("Routing", [entry("Routing", "Bun.FileSystemRouter", ["Bun.FileSystemRouter"])]),
+  topic("Streaming HTML", [entry("Streaming HTML", "HTMLRewriter", ["HTMLRewriter"])]),
+  topic("Headless Browser", [entry("Headless Browser", "Bun.WebView", ["Bun.WebView"])]),
+  topic("Hashing", [
+    entry("Hashing", "Bun.password", ["Bun.password"]),
+    entry("Hashing", "Bun.hash", ["Bun.hash("]),
+    entry("Hashing", "Bun.CryptoHasher", ["Bun.CryptoHasher"]),
+    entry("Hashing", "Bun.sha", ["Bun.sha("]),
+  ]),
+  topic("CSRF Protection", [
+    entry("CSRF Protection", "Bun.CSRF.generate", ["Bun.CSRF.generate"]),
+    entry("CSRF Protection", "Bun.CSRF.verify", ["Bun.CSRF.verify"]),
+  ]),
+  topic("SQLite", [entry("SQLite", "bun:sqlite", ["bun:sqlite"])]),
+  topic("SQL Client", [
+    entry("SQL Client", "Bun.SQL", ["Bun.SQL"]),
+    entry("SQL Client", "Bun.sql (tagged)", ["Bun.sql`"]),
+  ]),
+  topic("Redis (Valkey) Client", [
+    entry("Redis (Valkey) Client", "Bun.RedisClient", ["Bun.RedisClient"]),
+    entry("Redis (Valkey) Client", "Bun.redis", ["Bun.redis"]),
+  ]),
+  topic("FFI (Foreign Function Interface)", [entry("FFI (Foreign Function Interface)", "bun:ffi", ["bun:ffi"])]),
+  topic("DNS", [
+    entry("DNS", "Bun.dns.lookup", ["Bun.dns.lookup"]),
+    entry("DNS", "Bun.dns.prefetch", ["Bun.dns.prefetch"]),
+    entry("DNS", "Bun.dns.getCacheStats", ["Bun.dns.getCacheStats"]),
+  ]),
+  topic("Testing", [entry("Testing", "bun:test", ["bun:test"])]),
+  topic("Workers", [entry("Workers", "new Worker()", ["new Worker("])]),
+  topic("Module Loaders", [entry("Module Loaders", "Bun.plugin", ["Bun.plugin"])]),
+  topic("Glob", [entry("Glob", "Bun.Glob", ["Bun.Glob"])]),
+  topic("Cookies", [
+    entry("Cookies", "Bun.Cookie", ["Bun.Cookie."]),
+    entry("Cookies", "Bun.CookieMap", ["Bun.CookieMap"]),
+  ]),
+  topic("Node-API", [entry("Node-API", "Node-API", ["Node-API"])]),
+  topic("import.meta", [
+    entry("import.meta", "import.meta.url", ["import.meta.url"], true),
+    entry("import.meta", "import.meta.main", ["import.meta.main"], true),
+    entry("import.meta", "import.meta.dir / path", ["import.meta.dir", "import.meta.path"]),
+  ]),
+  topic("Utilities", [
+    entry("Utilities", "Bun.version", ["Bun.version"]),
+    entry("Utilities", "Bun.revision", ["Bun.revision"]),
+    entry("Utilities", "Bun.env", ["Bun.env"]),
+    entry("Utilities", "Bun.main", ["Bun.main"]),
+  ]),
+  topic("Sleep & Timing", [
+    entry("Sleep & Timing", "Bun.sleep()", ["Bun.sleep("]),
+    entry("Sleep & Timing", "Bun.sleepSync()", ["Bun.sleepSync"]),
+    entry("Sleep & Timing", "Bun.nanoseconds()", ["Bun.nanoseconds"]),
+  ]),
+  topic("Random & UUID", [entry("Random & UUID", "Bun.randomUUIDv7()", ["Bun.randomUUIDv7"])]),
+  topic("System & Environment", [entry("System & Environment", "Bun.which()", ["Bun.which"])]),
+  topic("Comparison & Inspection", [
+    entry("Comparison & Inspection", "Bun.peek()", ["Bun.peek"]),
+    entry("Comparison & Inspection", "Bun.deepEquals()", ["Bun.deepEquals"]),
+    entry("Comparison & Inspection", "Bun.deepMatch", ["Bun.deepMatch"]),
+    entry("Comparison & Inspection", "Bun.inspect()", ["Bun.inspect"]),
+  ]),
+  topic("String & Text Processing", [
+    entry("String & Text Processing", "Bun.escapeHTML()", ["Bun.escapeHTML"]),
+    entry("String & Text Processing", "Bun.stringWidth()", ["Bun.stringWidth"]),
+    entry("String & Text Processing", "Bun.indexOfLine", ["Bun.indexOfLine"]),
+  ]),
+  topic("URL & Path Utilities", [
+    entry("URL & Path Utilities", "Bun.fileURLToPath()", ["Bun.fileURLToPath"]),
+    entry("URL & Path Utilities", "Bun.pathToFileURL()", ["Bun.pathToFileURL"]),
+  ]),
+  topic("Compression", [
+    entry("Compression", "Bun.gzipSync()", ["Bun.gzipSync"]),
+    entry("Compression", "Bun.gunzipSync()", ["Bun.gunzipSync"]),
+    entry("Compression", "Bun.deflateSync()", ["Bun.deflateSync"]),
+    entry("Compression", "Bun.inflateSync()", ["Bun.inflateSync"]),
+    entry("Compression", "Bun.zstdCompressSync()", ["Bun.zstdCompressSync"]),
+    entry("Compression", "Bun.zstdDecompressSync()", ["Bun.zstdDecompressSync"]),
+    entry("Compression", "Bun.zstdCompress()", ["Bun.zstdCompress("]),
+    entry("Compression", "Bun.zstdDecompress()", ["Bun.zstdDecompress("]),
+  ]),
+  topic("Stream Processing", [
+    entry("Stream Processing", "Bun.readableStreamToBytes()", ["Bun.readableStreamToBytes"]),
+    entry("Stream Processing", "Bun.readableStreamToBlob()", ["Bun.readableStreamToBlob"]),
+    entry("Stream Processing", "Bun.readableStreamToFormData()", ["Bun.readableStreamToFormData"]),
+    entry("Stream Processing", "Bun.readableStreamToJSON()", ["Bun.readableStreamToJSON"]),
+    entry("Stream Processing", "Bun.readableStreamToArray()", ["Bun.readableStreamToArray"]),
+  ]),
+  topic("Memory & Buffer Management", [
+    entry("Memory & Buffer Management", "Bun.ArrayBufferSink", ["Bun.ArrayBufferSink"]),
+    entry("Memory & Buffer Management", "Bun.allocUnsafe", ["Bun.allocUnsafe"]),
+    entry("Memory & Buffer Management", "Bun.concatArrayBuffers", ["Bun.concatArrayBuffers"]),
+  ]),
+  topic("Module Resolution", [entry("Module Resolution", "Bun.resolveSync()", ["Bun.resolveSync"])]),
+  topic("Parsing & Formatting", [
+    entry("Parsing & Formatting", "Bun.semver", ["Bun.semver"]),
+    entry("Parsing & Formatting", "Bun.TOML.parse", ["Bun.TOML"]),
+    entry("Parsing & Formatting", "Bun.XML", ["Bun.XML"]),
+    entry("Parsing & Formatting", "Bun.markdown", ["Bun.markdown"]),
+    entry("Parsing & Formatting", "Bun.color", ["Bun.color("]),
+    entry("Parsing & Formatting", "Bun.Image", ["Bun.Image"]),
+  ]),
+  topic("Low-level / Internals", [
+    entry("Low-level / Internals", "Bun.mmap", ["Bun.mmap"]),
+    entry("Low-level / Internals", "Bun.gc", ["Bun.gc"]),
+    entry("Low-level / Internals", "Bun.generateHeapSnapshot", ["Bun.generateHeapSnapshot"]),
+    entry("Low-level / Internals", "bun:jsc", ["bun:jsc"]),
+  ]),
 ]
+
+export const ENTRIES: ApiEntry[] = TOPICS.flatMap((t) => t.entries)
 
 /** Modules the DeepSeek Harness host loads under Node — Bun.* is forbidden here. */
 const HOST_LOADED = new Set(["plugin.ts", "watch.ts", "deliver.ts", "fs.ts", "rpc.ts", "presentation.ts", "inbox.ts"])
@@ -72,37 +186,31 @@ export type AuditStatus = "used" | "violation" | "unused"
 export type AuditRow = {
   topic: string
   api: string
-  description: string
   status: AuditStatus
   /** Bun-context files using the API (empty for unused/violation rows). */
   files: string[]
-  /** Host-loaded files using a non-portable needle: "needle @ file". */
+  /** Host-loaded files using the API: "file". */
   violations: string[]
 }
 
 /**
  * Pure classification over an already-read file map: repo-relative name →
- * content. Host-loaded matches win over Bun-context matches, and
- * `portable` needles (web-standard forms) never violate.
+ * content. Host-loaded matches win over Bun-context matches; portable entries
+ * (web-standard members) never violate.
  */
-export function classify(files: ReadonlyMap<string, string>, catalog: readonly Row[] = CATALOG): AuditRow[] {
-  return catalog.map((row) => {
-    const portable = new Set(row.portable ?? [])
+export function classify(files: ReadonlyMap<string, string>, entries: readonly ApiEntry[] = ENTRIES): AuditRow[] {
+  return entries.map((e) => {
     const bunFiles: string[] = []
     const violations: string[] = []
     for (const [name, content] of files) {
+      if (!e.needles.some((needle) => content.includes(needle))) continue
       const base = name.split("/").pop() ?? name
-      const isHost = HOST_LOADED.has(base)
-      for (const needle of row.needles) {
-        if (!content.includes(needle)) continue
-        if (isHost && !portable.has(needle)) violations.push(`${needle} @ ${name}`)
-        else if (!bunFiles.includes(name)) bunFiles.push(name)
-      }
+      if (HOST_LOADED.has(base) && e.portable !== true) violations.push(name)
+      else bunFiles.push(name)
     }
     return {
-      topic: row.topic,
-      api: row.needles[0],
-      description: row.description,
+      topic: e.topic,
+      api: e.api,
       status: violations.length > 0 ? "violation" : bunFiles.length > 0 ? "used" : "unused",
       files: bunFiles,
       violations,
@@ -137,23 +245,22 @@ export function renderTable(rows: readonly AuditRow[]): string {
   const topicW = Math.max(...rows.map((r) => Bun.stringWidth(r.topic)), "TOPIC".length)
   const apiW = Math.max(...rows.map((r) => Bun.stringWidth(r.api)), "API".length)
   const statusW = Math.max(...rows.map((r) => Bun.stringWidth(statusOf(r))), "STATUS".length)
+  let lastTopic = ""
+  const lines = rows.map((row) => {
+    const topicCell = row.topic === lastTopic ? "" : row.topic
+    lastTopic = row.topic
+    return [
+      pad(topicCell, topicW),
+      pad(row.api, apiW),
+      pad(statusOf(row), statusW) + (row.status === "violation" ? ` ${row.violations.join(", ")}` : ""),
+    ].join("  ")
+  })
   const header = [
     styleText("bold", pad("TOPIC", topicW)),
     styleText("bold", pad("API", apiW)),
-    styleText("bold", pad("DESCRIPTION", 34)),
     styleText("bold", "STATUS"),
   ].join("  ")
-  const body = rows
-    .map((row) =>
-      [
-        pad(row.topic, topicW),
-        pad(row.api, apiW),
-        pad(row.description, 34),
-        pad(statusOf(row), statusW) + (row.status === "violation" ? ` ${row.violations.join(", ")}` : ""),
-      ].join("  "),
-    )
-    .join("\n")
-  return `${header}\n${body}`
+  return [header, ...lines].join("\n")
 }
 
 const files = await scanWorkspace()
@@ -163,10 +270,14 @@ const used = rows.filter((r) => r.status === "used").length
 const unused = rows.filter((r) => r.status === "unused").length
 const violations = rows.filter((r) => r.status === "violation")
 
-console.log(renderTable(rows))
-console.log(styleText(
-  violations.length === 0 ? "green" : "red",
-  `${used} used · ${unused} unused · ${violations.length} portability violations`,
-))
+if (process.argv.includes("--json")) {
+  console.log(JSON.stringify({ entries: rows.length, used, unused, violations: violations.length, rows }, null, 2))
+} else {
+  console.log(renderTable(rows))
+  console.log(styleText(
+    violations.length === 0 ? "green" : "red",
+    `${used} used · ${unused} unused · ${violations.length} portability violations · ${rows.length} API entries`,
+  ))
+}
 for (const v of violations) console.error(`violation: ${v.api} in ${v.violations.join(", ")}`)
 process.exit(violations.length === 0 ? 0 : 1)

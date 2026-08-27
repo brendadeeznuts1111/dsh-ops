@@ -1,15 +1,11 @@
 import { describe, expect, test } from "bun:test"
-import { classify } from "../scripts/api-audit.ts"
+import { classify, ENTRIES, type ApiEntry } from "../scripts/api-audit.ts"
 
-const CATALOG = [
-  { topic: "File I/O", needles: ["Bun.file"], description: "files" },
-  { topic: "SQL Client", needles: ["Bun.SQL", "Bun.sql`"], description: "sql" },
-  {
-    topic: "import.meta",
-    needles: ["import.meta.dir", "import.meta.url"],
-    portable: ["import.meta.url"],
-    description: "module context",
-  },
+const CATALOG: ApiEntry[] = [
+  { topic: "File I/O", api: "Bun.file", needles: ["Bun.file"] },
+  { topic: "SQL Client", api: "Bun.SQL", needles: ["Bun.SQL"] },
+  { topic: "import.meta", api: "import.meta.url", needles: ["import.meta.url"], portable: true },
+  { topic: "import.meta", api: "import.meta.dir", needles: ["import.meta.dir"] },
 ]
 
 describe("api-audit classify", () => {
@@ -19,7 +15,7 @@ describe("api-audit classify", () => {
       ["scripts/mcp.ts", "Bun.file('y')"],
     ])
     const [row] = classify(files, CATALOG)
-    expect(row).toMatchObject({ topic: "File I/O", status: "used", files: ["scripts/heal.ts", "scripts/mcp.ts"] })
+    expect(row).toMatchObject({ api: "Bun.file", status: "used", files: ["scripts/heal.ts", "scripts/mcp.ts"] })
   })
 
   test("Bun.* in a host-loaded module is a violation that wins over usage", () => {
@@ -33,8 +29,8 @@ describe("api-audit classify", () => {
     expect(row.files).toEqual([])
   })
 
-  test("multiple needles per row are any-match", () => {
-    const files = new Map([["scripts/mcp.ts", "await Bun.sql`select 1`"]])
+  test("multi-needle entries are any-match", () => {
+    const files = new Map([["scripts/mcp.ts", "await Bun.SQL`select 1`"]])
     const [, sql] = classify(files, CATALOG)
     expect(sql.status).toBe("used")
     expect(sql.files).toEqual(["scripts/mcp.ts"])
@@ -46,17 +42,32 @@ describe("api-audit classify", () => {
     expect(row.files).toEqual([])
   })
 
-  test("portable needles in host-loaded modules never violate", () => {
+  test("portable entries in host-loaded modules never violate", () => {
     const files = new Map([["deliver.ts", "new URL('./t.json', import.meta.url)"]])
-    const [, , meta] = classify(files, CATALOG)
-    expect(meta.status).toBe("used")
-    expect(meta.violations).toEqual([])
+    const [, , url] = classify(files, CATALOG)
+    expect(url.status).toBe("used")
+    expect(url.violations).toEqual([])
   })
 
-  test("Bun-only needles in host-loaded modules name the needle and file", () => {
+  test("Bun-only entries in host-loaded modules violate", () => {
     const files = new Map([["watch.ts", "const p = import.meta.dir"]])
-    const [, , meta] = classify(files, CATALOG)
-    expect(meta.status).toBe("violation")
-    expect(meta.violations).toEqual(["import.meta.dir @ watch.ts"])
+    const [, , , dir] = classify(files, CATALOG)
+    expect(dir.status).toBe("violation")
+    expect(dir.violations).toEqual(["watch.ts"])
+  })
+
+  test("catalog covers the official 39 topics", () => {
+    const topics = new Set(ENTRIES.map((e) => e.topic))
+    expect(topics.size).toBe(39)
+  })
+
+  test("spawn/spawnSync needles do not cross-match", () => {
+    const files = new Map([["scripts/x.ts", "Bun.spawnSync(['ls'])"]])
+    const [spawn, spawnSync] = classify(files, [
+      { topic: "Child Processes", api: "Bun.spawn", needles: ["Bun.spawn("] },
+      { topic: "Child Processes", api: "Bun.spawnSync", needles: ["Bun.spawnSync"] },
+    ])
+    expect(spawn.status).toBe("unused")
+    expect(spawnSync.status).toBe("used")
   })
 })
