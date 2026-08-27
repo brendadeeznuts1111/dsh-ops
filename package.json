@@ -24,7 +24,8 @@
     "deliver": "bun run deliver.ts",
     "deliver:handshake": "bun run deliver.ts --handshake",
     "test": "bun test",
-    "link-peers": "bun run scripts/link-peers.ts"
+    "link-peers": "bun run scripts/link-peers.ts",
+    "api-audit": "bun run scripts/api-audit.ts"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",
