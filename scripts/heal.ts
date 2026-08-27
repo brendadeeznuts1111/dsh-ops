@@ -107,15 +107,14 @@ export function healTunnel(): void {
 if (import.meta.main) {
   await healWeb()
   healTunnel()
-  // A web restart mints a new browser-auth token and silently invalidates all
-  // cookies. Open the redemption URL so access is always one click away.
+  // Record launch-token rotation. Grounded upstream: the durable signing
+  // secret keeps existing browser cookies valid across restarts, so rotation
+  // only affects NEW browsers/authorities — visible via status + dsh_token.
   const { syncRotation } = await import("./token.ts")
   const rotation = await syncRotation()
   if (rotation.firstRecord === true) {
     console.log("heal: token rotation watcher armed")
   } else if (rotation.rotated) {
-    console.log(rotation.opened
-      ? "heal: token rotated — redemption URL opened in browser"
-      : "heal: token rotated — run `bun run token` to redeem")
+    console.log("heal: token rotated — existing cookies stay valid; new browsers: bun run token")
   }
 }

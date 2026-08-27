@@ -16,6 +16,25 @@
 > the old preview branch. New jobs: `bun.cron.dsh-heal` (5-min self-heal of the
 > web + tunnel launchd services, `scripts/heal.ts`) and the previously missing
 > `bun.cron.dsh-watch` (6-h external watch, independent of DSH uptime).
+>
+> **Grounding corrections (2026-08-27, evening):** per upstream
+> `2026-08-24-browser-token-authentication`, the browser-auth signing secret is
+> durable (`$DSH_HOME/.credentials.yaml`) — **existing cookies stay valid
+> across web restarts**; only the launch token rotates (new browsers/
+> authorities need the fresh `/?token=…` URL). Global revocation = delete the
+> `client-connection/browser-session` credential record and restart. The
+> dropped `allowPrivilegedOnTrustedHosts` commit was partially revived as
+> `__DSH_PRIVILEGED_PAGE__` (fork commits `e89835ba3b` + `5e505a0a63`): the
+> server fence already accepted trusted origins + cookie, but the client gated
+> settings/credentials/deliverables on `isLoopback` (page hostname only), so
+> the public origin rendered "settings are unavailable in this browser".
+> frontend-static now contributes the global as a structured
+> `webserver/index-inject` row behind `authorizeIndex`; the connection client
+> folds it into `isLoopback`. Wire-verified: the four provider-directory RPCs
+> return `ok:true` with public-origin Host/Origin + cookie; DNS-rebinding and
+> cross-site fences still 403. The dsh-ops rotation watcher records rotation
+> and exposes `bun run token` / MCP `dsh_token` (no auto-open — unnecessary
+> once cookies-survive-restarts was established).
 
 Official git moved `b150a551b8` → `cd5ef81481` (0.1.2-alpha.1, **988 commits, 6421 files, +324196/−127278**). npm unchanged (`0.1.1-rc.2`). Fork synced; `preview/local-access` rebased (6 commits — **privileged /api dropped as superseded**).
 

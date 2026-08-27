@@ -78,36 +78,28 @@ const ROTATION_STATE = new URL("../targets/token.rotation.json", import.meta.url
 export type RotationResult = {
   token: string | undefined
   rotated: boolean
-  opened: boolean
   firstRecord?: boolean
 }
 
 /**
- * Track token rotation for the watchdog: every restart mints a new token and
- * silently invalidates every browser cookie. On a rotation, open the public
- * redemption URL in the default browser (macOS `open`) so access is one click.
- * First observation only records state — no tab popping on install.
+ * Track token rotation for the watchdog. Grounded upstream
+ * (2026-08-24-browser-token-authentication): the launch token rotates every
+ * process start, but the signing secret is durable in
+ * `$DSH_HOME/.credentials.yaml`, so existing browser cookies stay valid
+ * across restarts. Rotation therefore only matters for NEW browsers or
+ * authorities — record it and surface it through status/MCP `dsh_token`;
+ * no auto-redemption is needed.
  */
 export async function syncRotation(): Promise<RotationResult> {
   const info = await tokenInfo()
-  if (!info.valid || info.token === undefined) return { token: info.token, rotated: false, opened: false }
+  if (!info.valid || info.token === undefined) return { token: info.token, rotated: false }
 
   const stored = await Bun.file(ROTATION_STATE).json().catch(() => null) as { token?: string } | null
-  if (stored?.token === info.token) return { token: info.token, rotated: false, opened: false }
+  if (stored?.token === info.token) return { token: info.token, rotated: false }
 
   const record = JSON.stringify({ token: info.token, recordedAt: new Date().toISOString() })
-  if (stored === null) {
-    await Bun.write(ROTATION_STATE, record)
-    return { token: info.token, rotated: false, opened: false, firstRecord: true }
-  }
-
-  let opened = false
-  if (process.platform === "darwin" && info.publicUrl !== undefined) {
-    const proc = Bun.spawnSync(["open", info.publicUrl], { stdout: "pipe", stderr: "pipe" })
-    opened = proc.exitCode === 0
-  }
   await Bun.write(ROTATION_STATE, record)
-  return { token: info.token, rotated: true, opened }
+  return { token: info.token, rotated: true, firstRecord: stored === null }
 }
 
 if (import.meta.main) {
