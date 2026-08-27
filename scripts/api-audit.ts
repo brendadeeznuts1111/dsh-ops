@@ -182,7 +182,12 @@ export const TOPICS: Topic[] = [
     entry("Parsing & Formatting", "Bun.semver", ["Bun.semver"]),
     entry("Parsing & Formatting", "Bun.TOML.parse", ["Bun.TOML"]),
     entry("Parsing & Formatting", "Bun.XML", ["Bun.XML"]),
-    entry("Parsing & Formatting", "Bun.markdown", ["Bun.markdown"]),
+    // Per-member: the runtime exposes four; /docs/runtime/markdown documents
+    // three — .ansi exists at runtime but is only shown as a render() example.
+    entry("Parsing & Formatting", "Bun.markdown.html()", ["Bun.markdown.html"]),
+    entry("Parsing & Formatting", "Bun.markdown.ansi()", ["Bun.markdown.ansi"]),
+    entry("Parsing & Formatting", "Bun.markdown.react()", ["Bun.markdown.react"]),
+    entry("Parsing & Formatting", "Bun.markdown.render()", ["Bun.markdown.render"]),
     entry("Parsing & Formatting", "Bun.color", ["Bun.color("]),
     entry("Parsing & Formatting", "Bun.Image", ["Bun.Image"]),
   ]),
