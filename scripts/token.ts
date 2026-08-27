@@ -141,15 +141,19 @@ export async function syncRotation(): Promise<RotationResult> {
   return { token: info.token, rotated: true, firstRecord: stored === null }
 }
 
-if (import.meta.main) {
-  const info = process.argv.includes("--renew") ? await renew() : await tokenInfo()
+/** CLI entry: prints the live token or exits 1 when none is valid. */
+export async function run(argv: string[]): Promise<number> {
+  const info = argv.includes("--renew") ? await renew() : await tokenInfo()
   if (!info.valid) {
     console.error("no valid token — run: bun run token --renew")
-    process.exit(1)
+    return 1
   }
   const cookie = info.cookie === undefined ? "" : ` (${info.cookie.authority} · ${info.cookie.daysLeft}d left)`
   console.log(`token:  ${info.token}`)
   console.log(`public: ${info.publicUrl}   ← redeem here after Cloudflare Access login`)
   console.log(`local:  ${info.localUrl}`)
   console.log(`mint:   probe redeemed for ${cookie.trim()} — each authority mints its own`)
+  return 0
 }
+
+if (import.meta.main) process.exit(await run(process.argv.slice(2)))

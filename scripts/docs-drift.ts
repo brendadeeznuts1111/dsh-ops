@@ -59,18 +59,23 @@ function diff(previous: string[] | undefined, current: string[], label: string):
   for (const x of gone) console.log(`- ${label}: ${x}`)
 }
 
-const current = await extract()
+/** CLI entry: fetch, snapshot, and report drift against the previous run. */
+export async function run(): Promise<void> {
+  const current = await extract()
 
-const stored = await Bun.file(SNAPSHOT).json().catch(() => null) as Extracted | null
-if (stored !== null) {
-  diff(stored.unlinked, current.unlinked, "unlinked")
-  diff(stored.linked, current.linked, "linked")
-  diff(stored.utilsSections, current.utilsSections, "utils section")
-  diff(stored.utilsSubSections, current.utilsSubSections, "utils sub-section")
-} else {
-  console.log("first run — snapshot stored, no diff baseline yet")
+  const stored = await Bun.file(SNAPSHOT).json().catch(() => null) as Extracted | null
+  if (stored !== null) {
+    diff(stored.unlinked, current.unlinked, "unlinked")
+    diff(stored.linked, current.linked, "linked")
+    diff(stored.utilsSections, current.utilsSections, "utils section")
+    diff(stored.utilsSubSections, current.utilsSubSections, "utils sub-section")
+  } else {
+    console.log("first run — snapshot stored, no diff baseline yet")
+  }
+
+  await Bun.write(SNAPSHOT, JSON.stringify(current, null, 2))
+  console.log(`linked=${current.linked.length} unlinked=${current.unlinked.length} utilsSections=${current.utilsSections.length} utilsSubSections=${current.utilsSubSections.length}`)
+  console.log(`snapshot: ${SNAPSHOT.pathname}`)
 }
 
-await Bun.write(SNAPSHOT, JSON.stringify(current, null, 2))
-console.log(`linked=${current.linked.length} unlinked=${current.unlinked.length} utilsSections=${current.utilsSections.length} utilsSubSections=${current.utilsSubSections.length}`)
-console.log(`snapshot: ${SNAPSHOT.pathname}`)
+if (import.meta.main) await run()

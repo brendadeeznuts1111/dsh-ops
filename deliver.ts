@@ -105,8 +105,9 @@ export async function deliverReport(
   return deliverText(text)
 }
 
-if (import.meta.main) {
-  const handshake = process.argv.includes("--handshake")
+/** CLI entry: `deliver` queues a probe prompt; `deliver --handshake` introduces the inbox. */
+export async function run(argv: string[]): Promise<void> {
+  const handshake = argv.includes("--handshake")
   if (handshake) {
     const inbox = await deliverText(
       [
@@ -123,3 +124,5 @@ if (import.meta.main) {
     console.log(`delivered session=${inbox.sessionId}`)
   }
 }
+
+if (import.meta.main) await run(process.argv.slice(2))

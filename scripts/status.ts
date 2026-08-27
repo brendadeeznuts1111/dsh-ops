@@ -158,13 +158,13 @@ function renderFrame(rows: Row[]): string {
   return `${table}\n${"─".repeat(60)}\n${verdict} · ${new Date().toISOString()}`
 }
 
-async function main(): Promise<number> {
-  const watchFlag = process.argv.indexOf("--watch")
+export async function main(argv: string[]): Promise<number> {
+  const watchFlag = argv.indexOf("--watch")
   if (watchFlag === -1) {
     console.log(renderFrame(await gatherRows()))
     return 0
   }
-  const seconds = Math.max(1, Number(process.argv[watchFlag + 1] ?? 5) || 5)
+  const seconds = Math.max(1, Number(argv[watchFlag + 1] ?? 5) || 5)
   for (;;) {
     const frame = renderFrame(await gatherRows())
     // repaint in place: home cursor + clear, no scroll flicker
@@ -173,5 +173,6 @@ async function main(): Promise<number> {
   }
 }
 
-export const __internals = { renderTable, gatherRows, renderFrame }
-if (import.meta.main) process.exit(await main())
+export const runStatus = main
+
+if (import.meta.main) process.exit(await main(process.argv.slice(2)))

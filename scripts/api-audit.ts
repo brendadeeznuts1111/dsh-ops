@@ -291,15 +291,16 @@ export function renderTable(rows: readonly AuditRow[]): string {
   return [header, ...lines].join("\n")
 }
 
-const files = import.meta.main ? await scanWorkspace() : new Map<string, string>()
-const rows = classify(files)
+/** CLI entry: runs the audit and prints the table (or --json). */
+export async function run(argv: string[]): Promise<number> {
+  const files = await scanWorkspace()
+  const rows = classify(files)
 
-const used = rows.filter((r) => r.status === "used").length
-const unused = rows.filter((r) => r.status === "unused").length
-const violations = rows.filter((r) => r.status === "violation")
+  const used = rows.filter((r) => r.status === "used").length
+  const unused = rows.filter((r) => r.status === "unused").length
+  const violations = rows.filter((r) => r.status === "violation")
 
-if (import.meta.main) {
-  if (process.argv.includes("--json")) {
+  if (argv.includes("--json")) {
     console.log(JSON.stringify({ entries: rows.length, used, unused, violations: violations.length, rows }, null, 2))
   } else {
     console.log(renderTable(rows))
@@ -309,5 +310,7 @@ if (import.meta.main) {
     ))
   }
   for (const v of violations) console.error(`violation: ${v.api} in ${v.violations.join(", ")}`)
-  process.exit(violations.length === 0 ? 0 : 1)
+  return violations.length === 0 ? 0 : 1
 }
+
+if (import.meta.main) process.exit(await run(process.argv.slice(2)))

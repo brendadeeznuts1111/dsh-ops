@@ -121,7 +121,7 @@ type CoverageRow = {
   anomaly: "ok" | "undocumented" | "docs-ahead" | "phantom" | "runtime-n/a"
 }
 
-async function main(): Promise<void> {
+export async function main(): Promise<void> {
   const [docs, table] = await Promise.all([fetchDocs(), fetchTable()])
   const tableTokens = [...table.linked, ...table.unlinked]
 
@@ -176,4 +176,5 @@ async function main(): Promise<void> {
 }
 
 import { styleText } from "node:util"
-await main()
+
+if (import.meta.main) await main()

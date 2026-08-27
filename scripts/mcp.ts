@@ -216,7 +216,8 @@ export async function handleMessage(line: string): Promise<string | null> {
 
 // --- stdio loop ------------------------------------------------------------
 
-if (import.meta.main) {
+/** Serve the MCP stdio transport (long-lived; reads stdin until EOF). */
+export async function serve(): Promise<void> {
   const decoder = new TextDecoder()
   let buffer = ""
   for await (const chunk of Bun.stdin.stream()) {
@@ -231,3 +232,5 @@ if (import.meta.main) {
     }
   }
 }
+
+if (import.meta.main) await serve()

@@ -117,6 +117,9 @@ export default {
   },
 }
 
-if (import.meta.main) {
+/** One watch cycle: snapshot, and deliver a report only on real change. */
+export async function runWatchOnce(): Promise<void> {
   await maybeDeliver(await runWatch())
 }
+
+if (import.meta.main) await runWatchOnce()
