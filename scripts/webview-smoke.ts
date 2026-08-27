@@ -29,7 +29,8 @@ if (token === undefined || !(await tokenValid(token))) {
   process.exit(1)
 }
 
-const results: Array<{ step: string; ok: boolean; check: string; evidence: string }> = []
+const results: Array<{ step: string; ok: boolean; check: string; evidence: string; observed: unknown }> = []
+const startedAt = performance.now()
 
 await using view = new Bun.WebView({ width: 1280, height: 900 })
 
@@ -43,6 +44,7 @@ results.push({
   ok: path === "/",
   check: "pathname === /",
   evidence: path,
+  observed: loc,
 })
 
 // 2. Privilege global: injected head row, read by the connection client.
@@ -52,6 +54,7 @@ results.push({
   ok: privileged === true,
   check: "globalThis.__DSH_PRIVILEGED_PAGE__ === true",
   evidence: String(privileged),
+  observed: privileged,
 })
 
 // 3. The page's own session performs the privileged RPC the settings UI needs.
@@ -74,6 +77,7 @@ results.push({
   ok: rpc.status === 200 && rpc.ok === true && rpc.namespaces > 0,
   check: "HTTP 200 · result.ok · namespaces > 0",
   evidence: `status=${rpc.status} ok=${rpc.ok} namespaces=${rpc.namespaces}`,
+  observed: rpc,
 })
 
 await Bun.sleep(1_500)
@@ -89,29 +93,9 @@ results.push({
   ok: onAccess,
   check: "hostname is the Access interstitial",
   evidence: String(pubHost),
+  observed: pubHost,
 })
 await Bun.write(new URL("public-access.png", SHOTS), await view.screenshot())
-
-function renderTable(rows: typeof results): string {
-  const width = (cells: string[]): number => Math.max(...cells.map((cell) => Bun.stringWidth(cell)))
-  const stepW = width(["STEP", ...rows.map((r) => r.step)])
-  const resultW = width(["RESULT", ...rows.map(() => "PASS")])
-  const header = [
-    styleText("bold", pad("STEP", stepW)),
-    styleText("bold", pad("RESULT", resultW)),
-    styleText("bold", "EVIDENCE"),
-  ].join("  ")
-  const body = rows
-    .map((row) =>
-      [
-        pad(row.step, stepW),
-        pad(styleText(row.ok ? "green" : "red", row.ok ? "PASS" : "FAIL"), resultW),
-        row.evidence,
-      ].join("  "),
-    )
-    .join("\n")
-  return `${header}\n${body}`
-}
 
 function pad(cell: string, width: number): string {
   return cell + " ".repeat(Math.max(0, width - Bun.stringWidth(cell)))
@@ -120,11 +104,50 @@ function pad(cell: string, width: number): string {
 let failed = 0
 for (const row of results) if (!row.ok) failed++
 
+/**
+ * `console.log(report)` renders the columnar table through Bun's native
+ * inspect pipeline (Bun.inspect.custom), so any debug print of the report
+ * gets the same human surface as the CLI.
+ */
+const report = {
+  passed: failed === 0,
+  failed,
+  durationMs: Math.round(performance.now() - startedAt),
+  results,
+  [Bun.inspect.custom](): string {
+    const width = (cells: string[]): number => Math.max(...cells.map((cell) => Bun.stringWidth(cell)))
+    const stepW = width(["STEP", ...results.map((r) => r.step)])
+    const resultW = width(["RESULT", "PASS"])
+    const header = [
+      styleText("bold", pad("STEP", stepW)),
+      styleText("bold", pad("RESULT", resultW)),
+      styleText("bold", "EVIDENCE"),
+    ].join("  ")
+    const body = results
+      .map((row) =>
+        [
+          pad(row.step, stepW),
+          pad(styleText(row.ok ? "green" : "red", row.ok ? "PASS" : "FAIL"), resultW),
+          row.evidence,
+        ].join("  "),
+      )
+      .join("\n")
+    return `${header}\n${body}\n${styleText(failed === 0 ? "green" : "red", `${results.length - failed}/${results.length} checks passed`)}`
+  },
+}
+
 if (process.argv.includes("--json")) {
-  console.log(JSON.stringify({ passed: failed === 0, failed, results }, null, 2))
+  console.log(JSON.stringify(report, null, 2))
 } else {
-  console.log(renderTable(results))
-  console.log(styleText(failed === 0 ? "green" : "red", `${results.length - failed}/${results.length} checks passed`))
+  console.log(report)
+  // A failed check dumps the complete observed value through Bun.inspect —
+  // the one-line evidence is not enough to debug a regression.
+  for (const row of results) {
+    if (!row.ok) {
+      console.log(`--- ${row.step}: expected ${row.check}, observed:`)
+      console.log(Bun.inspect(row.observed, { colors: true, depth: 4 }))
+    }
+  }
   console.log(`screenshots: ${SHOTS.pathname}`)
 }
 process.exit(failed === 0 ? 0 : 1)
