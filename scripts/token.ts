@@ -73,6 +73,43 @@ async function renew(): Promise<TokenInfo> {
   return { token: undefined, valid: false, localUrl: undefined, publicUrl: undefined }
 }
 
+const ROTATION_STATE = new URL("../targets/token.rotation.json", import.meta.url)
+
+export type RotationResult = {
+  token: string | undefined
+  rotated: boolean
+  opened: boolean
+  firstRecord?: boolean
+}
+
+/**
+ * Track token rotation for the watchdog: every restart mints a new token and
+ * silently invalidates every browser cookie. On a rotation, open the public
+ * redemption URL in the default browser (macOS `open`) so access is one click.
+ * First observation only records state — no tab popping on install.
+ */
+export async function syncRotation(): Promise<RotationResult> {
+  const info = await tokenInfo()
+  if (!info.valid || info.token === undefined) return { token: info.token, rotated: false, opened: false }
+
+  const stored = await Bun.file(ROTATION_STATE).json().catch(() => null) as { token?: string } | null
+  if (stored?.token === info.token) return { token: info.token, rotated: false, opened: false }
+
+  const record = JSON.stringify({ token: info.token, recordedAt: new Date().toISOString() })
+  if (stored === null) {
+    await Bun.write(ROTATION_STATE, record)
+    return { token: info.token, rotated: false, opened: false, firstRecord: true }
+  }
+
+  let opened = false
+  if (process.platform === "darwin" && info.publicUrl !== undefined) {
+    const proc = Bun.spawnSync(["open", info.publicUrl], { stdout: "pipe", stderr: "pipe" })
+    opened = proc.exitCode === 0
+  }
+  await Bun.write(ROTATION_STATE, record)
+  return { token: info.token, rotated: true, opened }
+}
+
 if (import.meta.main) {
   const info = process.argv.includes("--renew") ? await renew() : await tokenInfo()
   if (!info.valid) {

@@ -11,6 +11,7 @@
 
 import { styleText } from "node:util"
 import { LABELS, serviceLoaded, webUp, type Target } from "./heal.ts"
+import { lastLoggedToken, tokenValid } from "./token.ts"
 
 type Row = {
   component: string
@@ -98,6 +99,17 @@ async function gatherRows(): Promise<Row[]> {
 
   rows.push(await serviceRow("dsh-web service", "web"))
   rows.push(await serviceRow("cloudflared tunnel", "tunnel"))
+
+  const token = await lastLoggedToken()
+  const tokenOk = token !== undefined && await tokenValid(token)
+  rows.push({
+    component: "browser token",
+    ok: tokenOk,
+    status: tokenOk ? "VALID" : "STALE",
+    detail: tokenOk
+      ? "30-day cookie · redeem per authority via: bun run token"
+      : "restart minted a new token — run: bun run token (or --renew)",
+  })
 
   const state = await Bun.file(new URL("../state.json", import.meta.url)).json().catch(() => null) as null | {
     officialMaster?: string

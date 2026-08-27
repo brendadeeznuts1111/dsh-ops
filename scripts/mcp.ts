@@ -44,6 +44,7 @@ async function toolHealth(): Promise<Record<string, unknown>> {
   const up = await webUp()
   const web = await serviceSnapshot(LABELS.web)
   const tunnel = await serviceSnapshot(LABELS.tunnel)
+  const token = await tokenInfo()
   const verdict = up ? "origin serving" : "origin down"
   const service = "loaded" in web && !web.loaded ? "SERVICE UNLOADED — the 2026-08-27 outage mode" : "service loaded"
   return {
@@ -53,6 +54,7 @@ async function toolHealth(): Promise<Record<string, unknown>> {
     origin: { up, verdict },
     webService: { ...web, note: service },
     tunnelService: tunnel,
+    browserToken: token,
     healthy: up && "loaded" in web && web.loaded === true,
   }
 }

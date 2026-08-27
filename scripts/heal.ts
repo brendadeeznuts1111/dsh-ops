@@ -107,4 +107,15 @@ export function healTunnel(): void {
 if (import.meta.main) {
   await healWeb()
   healTunnel()
+  // A web restart mints a new browser-auth token and silently invalidates all
+  // cookies. Open the redemption URL so access is always one click away.
+  const { syncRotation } = await import("./token.ts")
+  const rotation = await syncRotation()
+  if (rotation.firstRecord === true) {
+    console.log("heal: token rotation watcher armed")
+  } else if (rotation.rotated) {
+    console.log(rotation.opened
+      ? "heal: token rotated — redemption URL opened in browser"
+      : "heal: token rotated — run `bun run token` to redeem")
+  }
 }
