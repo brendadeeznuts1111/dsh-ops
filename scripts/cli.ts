@@ -94,7 +94,8 @@ const COMMANDS: Cmd[] = [
       const pkg = await Bun.file(new URL("../package.json", import.meta.url)).json() as { version?: string }
       const bin = Bun.which("bun") ?? process.execPath
       console.log(`dsh-ops    ${pkg.version ?? "0.0.0"}`)
-      console.log(`bun        ${Bun.version} (${String(Bun.revision).slice(0, 12)})`)
+      // Same combined form as `bun --revision`.
+      console.log(`bun        ${Bun.version}+${String(Bun.revision).slice(0, 9)}`)
       console.log(`binary     ${bin}`)
       return 0
     },
