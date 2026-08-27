@@ -18,7 +18,7 @@ describe("api-audit classify", () => {
     expect(row).toMatchObject({ api: "Bun.file", status: "used", files: ["scripts/heal.ts", "scripts/mcp.ts"] })
   })
 
-  test("Bun.* in a host-loaded module is a violation that wins over usage", () => {
+  test("Bun.* in a host-loaded module is a violation; legit usage stays listed", () => {
     const files = new Map([
       ["deliver.ts", "const f = Bun.file('x') // host-loaded"],
       ["scripts/heal.ts", "Bun.file('y')"],
@@ -26,7 +26,7 @@ describe("api-audit classify", () => {
     const [row] = classify(files, CATALOG)
     expect(row.status).toBe("violation")
     expect(row.violations).toEqual(["deliver.ts"])
-    expect(row.files).toEqual([])
+    expect(row.files).toEqual(["scripts/heal.ts"])
   })
 
   test("multi-needle entries are any-match", () => {

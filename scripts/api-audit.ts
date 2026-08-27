@@ -263,21 +263,23 @@ export function renderTable(rows: readonly AuditRow[]): string {
   return [header, ...lines].join("\n")
 }
 
-const files = await scanWorkspace()
+const files = import.meta.main ? await scanWorkspace() : new Map<string, string>()
 const rows = classify(files)
 
 const used = rows.filter((r) => r.status === "used").length
 const unused = rows.filter((r) => r.status === "unused").length
 const violations = rows.filter((r) => r.status === "violation")
 
-if (process.argv.includes("--json")) {
-  console.log(JSON.stringify({ entries: rows.length, used, unused, violations: violations.length, rows }, null, 2))
-} else {
-  console.log(renderTable(rows))
-  console.log(styleText(
-    violations.length === 0 ? "green" : "red",
-    `${used} used · ${unused} unused · ${violations.length} portability violations · ${rows.length} API entries`,
-  ))
+if (import.meta.main) {
+  if (process.argv.includes("--json")) {
+    console.log(JSON.stringify({ entries: rows.length, used, unused, violations: violations.length, rows }, null, 2))
+  } else {
+    console.log(renderTable(rows))
+    console.log(styleText(
+      violations.length === 0 ? "green" : "red",
+      `${used} used · ${unused} unused · ${violations.length} portability violations · ${rows.length} API entries`,
+    ))
+  }
+  for (const v of violations) console.error(`violation: ${v.api} in ${v.violations.join(", ")}`)
+  process.exit(violations.length === 0 ? 0 : 1)
 }
-for (const v of violations) console.error(`violation: ${v.api} in ${v.violations.join(", ")}`)
-process.exit(violations.length === 0 ? 0 : 1)
