@@ -21,11 +21,13 @@
  *   Bun-only members (dir/path — violation lane), because they have opposite
  *   portability.
  * - Grounding: the catalog mirrors the /docs/runtime/bun-apis reference table.
- *   APIs the table lists WITHOUT a /docs/runtime link (Bun.stdin/stdout/
- *   stderr, Bun.sha, Bun.sql tagged, Bun.redis, zstd family, the five
- *   readableStreamTo* exports, the memory trio, mmap/gc/generateHeapSnapshot,
- *   deepMatch, indexOfLine) are guide-documented — still first-class entries
- *   here.
+ *   APIs the table lists WITHOUT a /docs/runtime anchor (verified 2026-08-27,
+ *   25 entries): Bun.stdin/stdout/stderr, Bun.sha, Bun.sql tagged, Bun.redis,
+ *   Bun.dns.prefetch, Bun.dns.getCacheStats, Bun.deepMatch, Bun.indexOfLine,
+ *   the four zstd* helpers, the five named readableStreamTo* exports, the
+ *   memory trio (ArrayBufferSink, allocUnsafe, concatArrayBuffers), and the
+ *   low-level trio (mmap, gc, generateHeapSnapshot). They are guide- or
+ *   side-documented — still first-class entries here.
  */
 
 import { styleText } from "node:util"
