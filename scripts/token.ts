@@ -24,18 +24,54 @@ export type TokenInfo = {
   valid: boolean
   localUrl: string | undefined
   publicUrl: string | undefined
+  cookie: CookieFacts | undefined
+}
+
+/** Facts decoded from the minted browser-auth cookie's signed payload. */
+export type CookieFacts = {
+  /** The authority the cookie is bound to (Host at redemption time). */
+  authority: string
+  /** Absolute expiry as ISO timestamp. */
+  expiresAt: string
+  daysLeft: number
 }
 
 /** Redemption mints a cookie for the request authority — 303 means the token is live. */
 export async function tokenValid(token: string): Promise<boolean> {
+  return (await redeem(token)).valid
+}
+
+type RedeemResult = { valid: boolean; cookie?: CookieFacts }
+
+async function redeem(token: string): Promise<RedeemResult> {
   try {
     const res = await fetch(`${LOCAL_ORIGIN}/?token=${token}`, {
       redirect: "manual",
       signal: AbortSignal.timeout(3_000),
     })
-    return res.status === 303
+    if (res.status !== 303) return { valid: false }
+    const setCookie = res.headers.get("set-cookie")
+    if (setCookie === null) return { valid: true }
+    const cookie = Bun.Cookie.parse(setCookie)
+    const [version, payload] = cookie.value.split(".")
+    if (version !== "v1") return { valid: true }
+    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString()) as {
+      authority?: unknown
+      expiresAt?: unknown
+    }
+    if (typeof decoded.authority !== "string" || typeof decoded.expiresAt !== "number") {
+      return { valid: true }
+    }
+    return {
+      valid: true,
+      cookie: {
+        authority: decoded.authority,
+        expiresAt: new Date(decoded.expiresAt).toISOString(),
+        daysLeft: Math.max(0, Math.round((decoded.expiresAt - Date.now()) / 86_400_000)),
+      },
+    }
   } catch {
-    return false
+    return { valid: false }
   }
 }
 
@@ -49,11 +85,12 @@ export async function lastLoggedToken(): Promise<string | undefined> {
 
 export async function tokenInfo(): Promise<TokenInfo> {
   const token = await lastLoggedToken()
-  if (token === undefined) return { token, valid: false, localUrl: undefined, publicUrl: undefined }
-  const valid = await tokenValid(token)
+  if (token === undefined) return { token, valid: false, localUrl: undefined, publicUrl: undefined, cookie: undefined }
+  const { valid, cookie } = await redeem(token)
   return {
     token,
     valid,
+    cookie,
     localUrl: valid ? `${LOCAL_ORIGIN}/?token=${token}` : undefined,
     publicUrl: valid ? `${PUBLIC_ORIGIN}/?token=${token}` : undefined,
   }
@@ -66,11 +103,13 @@ async function renew(): Promise<TokenInfo> {
   for (let attempt = 0; attempt < 10; attempt++) {
     await Bun.sleep(2_000)
     const token = await lastLoggedToken()
-    if (token !== undefined && await tokenValid(token)) {
-      return { token, valid: true, localUrl: `${LOCAL_ORIGIN}/?token=${token}`, publicUrl: `${PUBLIC_ORIGIN}/?token=${token}` }
+    if (token === undefined) continue
+    const { valid, cookie } = await redeem(token)
+    if (valid) {
+      return { token, valid: true, cookie, localUrl: `${LOCAL_ORIGIN}/?token=${token}`, publicUrl: `${PUBLIC_ORIGIN}/?token=${token}` }
     }
   }
-  return { token: undefined, valid: false, localUrl: undefined, publicUrl: undefined }
+  return { token: undefined, valid: false, localUrl: undefined, publicUrl: undefined, cookie: undefined }
 }
 
 const ROTATION_STATE = new URL("../targets/token.rotation.json", import.meta.url)
@@ -108,7 +147,9 @@ if (import.meta.main) {
     console.error("no valid token — run: bun run token --renew")
     process.exit(1)
   }
+  const cookie = info.cookie === undefined ? "" : ` (${info.cookie.authority} · ${info.cookie.daysLeft}d left)`
   console.log(`token:  ${info.token}`)
   console.log(`public: ${info.publicUrl}   ← redeem here after Cloudflare Access login`)
   console.log(`local:  ${info.localUrl}`)
+  console.log(`mint:   probe redeemed for ${cookie.trim()} — each authority mints its own`)
 }
