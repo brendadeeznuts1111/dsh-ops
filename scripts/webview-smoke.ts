@@ -14,6 +14,7 @@
  */
 
 import { mkdir } from "node:fs/promises"
+import { styleText } from "node:util"
 import { lastLoggedToken, tokenValid } from "./token.ts"
 
 const BASE = "http://127.0.0.1:3080"
@@ -28,7 +29,7 @@ if (token === undefined || !(await tokenValid(token))) {
   process.exit(1)
 }
 
-const results: Array<{ step: string; ok: boolean; detail: string }> = []
+const results: Array<{ step: string; ok: boolean; check: string; evidence: string }> = []
 
 await using view = new Bun.WebView({ width: 1280, height: 900 })
 
@@ -40,7 +41,8 @@ const path = typeof loc === "string" ? new URL(loc).pathname : "?"
 results.push({
   step: "token redemption",
   ok: path === "/",
-  detail: `landed on ${path}`,
+  check: "pathname === /",
+  evidence: path,
 })
 
 // 2. Privilege global: injected head row, read by the connection client.
@@ -48,7 +50,8 @@ const privileged = await view.evaluate("globalThis.__DSH_PRIVILEGED_PAGE__ === t
 results.push({
   step: "privileged page global",
   ok: privileged === true,
-  detail: `__DSH_PRIVILEGED_PAGE__ === ${JSON.stringify(privileged)}`,
+  check: "globalThis.__DSH_PRIVILEGED_PAGE__ === true",
+  evidence: String(privileged),
 })
 
 // 3. The page's own session performs the privileged RPC the settings UI needs.
@@ -67,9 +70,10 @@ const rpc = await view.evaluate(`(async () => {
   return { status: res.status, ok: body?.result?.ok === true, namespaces: body?.result?.value?.namespaces?.length ?? 0 }
 })()`) as unknown as { status: number; ok: boolean; namespaces: number }
 results.push({
-  step: "in-page settings/describe RPC",
+  step: "in-page settings/describe",
   ok: rpc.status === 200 && rpc.ok === true && rpc.namespaces > 0,
-  detail: `HTTP ${rpc.status}, ok=${rpc.ok}, namespaces=${rpc.namespaces}`,
+  check: "HTTP 200 · result.ok · namespaces > 0",
+  evidence: `status=${rpc.status} ok=${rpc.ok} namespaces=${rpc.namespaces}`,
 })
 
 await Bun.sleep(1_500)
@@ -83,14 +87,44 @@ const onAccess = pubHost === "cloudflareaccess.com" || pubHost === "factory-wage
 results.push({
   step: "public origin behind Access",
   ok: onAccess,
-  detail: `landed on host: ${String(pubHost)}`,
+  check: "hostname is the Access interstitial",
+  evidence: String(pubHost),
 })
 await Bun.write(new URL("public-access.png", SHOTS), await view.screenshot())
 
-let failed = 0
-for (const r of results) {
-  console.log(`${r.ok ? "✓" : "✗"} ${r.step}: ${r.detail}`)
-  if (!r.ok) failed++
+function renderTable(rows: typeof results): string {
+  const width = (cells: string[]): number => Math.max(...cells.map((cell) => Bun.stringWidth(cell)))
+  const stepW = width(["STEP", ...rows.map((r) => r.step)])
+  const resultW = width(["RESULT", ...rows.map(() => "PASS")])
+  const header = [
+    styleText("bold", pad("STEP", stepW)),
+    styleText("bold", pad("RESULT", resultW)),
+    styleText("bold", "EVIDENCE"),
+  ].join("  ")
+  const body = rows
+    .map((row) =>
+      [
+        pad(row.step, stepW),
+        pad(styleText(row.ok ? "green" : "red", row.ok ? "PASS" : "FAIL"), resultW),
+        row.evidence,
+      ].join("  "),
+    )
+    .join("\n")
+  return `${header}\n${body}`
 }
-console.log(`screenshots: ${SHOTS.pathname}`)
+
+function pad(cell: string, width: number): string {
+  return cell + " ".repeat(Math.max(0, width - Bun.stringWidth(cell)))
+}
+
+let failed = 0
+for (const row of results) if (!row.ok) failed++
+
+if (process.argv.includes("--json")) {
+  console.log(JSON.stringify({ passed: failed === 0, failed, results }, null, 2))
+} else {
+  console.log(renderTable(results))
+  console.log(styleText(failed === 0 ? "green" : "red", `${results.length - failed}/${results.length} checks passed`))
+  console.log(`screenshots: ${SHOTS.pathname}`)
+}
 process.exit(failed === 0 ? 0 : 1)
