@@ -1,0 +1,71 @@
+/**
+ * Docs drift radar for the Bun API surface. Fetches the raw markdown of the
+ * two grounding pages, extracts mechanically (no visual parsing):
+ *
+ *   bun run docs-drift
+ *
+ * - every linked /docs entry in the API table
+ * - every unlinked backtick token in the table (no /docs/runtime anchor)
+ * - every documented section on /docs/runtime/utils
+ *
+ * Stores a snapshot in targets/docs-drift.json and reports NEW / GONE since
+ * the last run — the tripwire for Bun docs restructuring between releases.
+ */
+
+const APIS_MD = "https://bun.com/docs/runtime/bun-apis.md"
+const UTILS_MD = "https://bun.com/docs/runtime/utils.md"
+const SNAPSHOT = new URL("../targets/docs-drift.json", import.meta.url)
+
+type Extracted = {
+  fetchedAt: string
+  linked: string[]
+  unlinked: string[]
+  utilsSections: string[]
+}
+
+async function extract(): Promise<Extracted> {
+  const [apis, utils] = await Promise.all([
+    (await fetch(APIS_MD)).text(),
+    (await fetch(UTILS_MD)).text(),
+  ])
+
+  const linked = [...apis.matchAll(/\[`([^`]+)`\]\((\/[^)]+)\)/g)].map((m) => m[1])
+
+  const linkLabels = new Set(linked)
+  const unlinked: string[] = []
+  for (const line of apis.split("\n")) {
+    if (!line.startsWith("|") || !line.includes("`") || line.includes("---")) continue
+    for (const cell of line.split("|").map((c) => c.trim())) {
+      for (const m of cell.matchAll(/`([^`]+)`/g)) {
+        if (!linkLabels.has(m[1]) && !unlinked.includes(m[1])) unlinked.push(m[1])
+      }
+    }
+  }
+
+  const utilsSections = [...utils.matchAll(/^##+ `?([^`\n]+)`?$/gm)].map((m) => m[1])
+
+  return { fetchedAt: new Date().toISOString(), linked, unlinked, utilsSections }
+}
+
+function diff(previous: string[] | undefined, current: string[], label: string): void {
+  if (previous === undefined) return
+  const added = current.filter((x) => !previous.includes(x))
+  const gone = previous.filter((x) => !current.includes(x))
+  for (const x of added) console.log(`+ ${label}: ${x}`)
+  for (const x of gone) console.log(`- ${label}: ${x}`)
+}
+
+const current = await extract()
+
+const stored = await Bun.file(SNAPSHOT).json().catch(() => null) as Extracted | null
+if (stored !== null) {
+  diff(stored.unlinked, current.unlinked, "unlinked")
+  diff(stored.linked, current.linked, "linked")
+  diff(stored.utilsSections, current.utilsSections, "utils section")
+} else {
+  console.log("first run — snapshot stored, no diff baseline yet")
+}
+
+await Bun.write(SNAPSHOT, JSON.stringify(current, null, 2))
+console.log(`linked=${current.linked.length} unlinked=${current.unlinked.length} utilsSections=${current.utilsSections.length}`)
+console.log(`snapshot: ${SNAPSHOT.pathname}`)

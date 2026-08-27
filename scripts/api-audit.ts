@@ -20,17 +20,19 @@
  * - `import.meta` splits into standard members (url/main — portable) and
  *   Bun-only members (dir/path — violation lane), because they have opposite
  *   portability.
- * - Grounding: the catalog mirrors the /docs/runtime/bun-apis reference table,
- *   PLUS five APIs documented on /docs/runtime/utils but missing from the
- *   table entirely (openInEditor, stripANSI, wrapAnsi, readableStreamToText,
- *   readableStreamToArrayBuffer) — verified 2026-08-27. The table is a curated
- *   subset of the documented surface, incomplete in both directions: 25 table
- *   entries lack /docs/runtime anchors (guide- or side-documented: Bun.stdin/
- *   stdout/stderr, Bun.sha, Bun.sql tagged, Bun.redis, Bun.dns.prefetch,
- *   Bun.dns.getCacheStats, Bun.deepMatch, Bun.indexOfLine, the four zstd*
- *   helpers, the five named readableStreamTo* exports, the memory trio, the
- *   low-level trio), while the zstd and readableStreamTo* families are fully
- *   documented on the parent utils page — unlinked ≠ undocumented.
+ * - Grounding (mechanically verified against the raw .md sources, see
+ *   scripts/docs-drift.ts): 61 table entries link into /docs/runtime, 27 do
+ *   not (bun:jsc links into /reference; new WebSocket() is a web standard).
+ *   The unlinked set: Bun.stdin/stdout/stderr, Bun.sha, Bun.sql tagged,
+ *   Bun.redis, Bun.dns.prefetch, Bun.dns.getCacheStats, Bun.deepMatch,
+ *   Bun.indexOfLine, the four zstd* helpers, the five named
+ *   readableStreamTo* exports, the memory trio, Bun.mmap, Bun.gc, and
+ *   Bun.generateHeapSnapshot. utils.md documents 28 sections — the zstd and
+ *   readableStreamTo* families are fully documented there (unlinked ≠
+ *   undocumented), while sha, deepMatch, indexOfLine, and the memory/low-level
+ *   trios have no utils.md section. The table additionally omits five
+ *   documented APIs (openInEditor, stripANSI, wrapAnsi, readableStreamToText,
+ *   readableStreamToArrayBuffer) — curated subset in both directions.
  */
 
 import { styleText } from "node:util"
@@ -141,7 +143,10 @@ export const TOPICS: Topic[] = [
     entry("Comparison & Inspection", "Bun.peek()", ["Bun.peek"]),
     entry("Comparison & Inspection", "Bun.deepEquals()", ["Bun.deepEquals"]),
     entry("Comparison & Inspection", "Bun.deepMatch", ["Bun.deepMatch"]),
-    entry("Comparison & Inspection", "Bun.inspect()", ["Bun.inspect"]),
+    entry("Comparison & Inspection", "Bun.inspect()", ["Bun.inspect("]),
+    // Per-member: utils.md documents custom and table as their own sections.
+    entry("Comparison & Inspection", "Bun.inspect.custom", ["Bun.inspect.custom"]),
+    entry("Comparison & Inspection", "Bun.inspect.table()", ["Bun.inspect.table"]),
   ]),
   topic("String & Text Processing", [
     entry("String & Text Processing", "Bun.escapeHTML()", ["Bun.escapeHTML"]),
