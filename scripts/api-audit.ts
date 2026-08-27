@@ -20,14 +20,17 @@
  * - `import.meta` splits into standard members (url/main — portable) and
  *   Bun-only members (dir/path — violation lane), because they have opposite
  *   portability.
- * - Grounding: the catalog mirrors the /docs/runtime/bun-apis reference table.
- *   APIs the table lists WITHOUT a /docs/runtime anchor (verified 2026-08-27,
- *   25 entries): Bun.stdin/stdout/stderr, Bun.sha, Bun.sql tagged, Bun.redis,
- *   Bun.dns.prefetch, Bun.dns.getCacheStats, Bun.deepMatch, Bun.indexOfLine,
- *   the four zstd* helpers, the five named readableStreamTo* exports, the
- *   memory trio (ArrayBufferSink, allocUnsafe, concatArrayBuffers), and the
- *   low-level trio (mmap, gc, generateHeapSnapshot). They are guide- or
- *   side-documented — still first-class entries here.
+ * - Grounding: the catalog mirrors the /docs/runtime/bun-apis reference table,
+ *   PLUS five APIs documented on /docs/runtime/utils but missing from the
+ *   table entirely (openInEditor, stripANSI, wrapAnsi, readableStreamToText,
+ *   readableStreamToArrayBuffer) — verified 2026-08-27. The table is a curated
+ *   subset of the documented surface, incomplete in both directions: 25 table
+ *   entries lack /docs/runtime anchors (guide- or side-documented: Bun.stdin/
+ *   stdout/stderr, Bun.sha, Bun.sql tagged, Bun.redis, Bun.dns.prefetch,
+ *   Bun.dns.getCacheStats, Bun.deepMatch, Bun.indexOfLine, the four zstd*
+ *   helpers, the five named readableStreamTo* exports, the memory trio, the
+ *   low-level trio), while the zstd and readableStreamTo* families are fully
+ *   documented on the parent utils page — unlinked ≠ undocumented.
  */
 
 import { styleText } from "node:util"
@@ -122,6 +125,10 @@ export const TOPICS: Topic[] = [
     entry("Utilities", "Bun.revision", ["Bun.revision"]),
     entry("Utilities", "Bun.env", ["Bun.env"]),
     entry("Utilities", "Bun.main", ["Bun.main"]),
+    // Documented on /docs/runtime/utils but absent from the API table.
+    entry("Utilities", "Bun.openInEditor()", ["Bun.openInEditor"]),
+    entry("Utilities", "Bun.stripANSI()", ["Bun.stripANSI"]),
+    entry("Utilities", "Bun.wrapAnsi()", ["Bun.wrapAnsi"]),
   ]),
   topic("Sleep & Timing", [
     entry("Sleep & Timing", "Bun.sleep()", ["Bun.sleep("]),
@@ -161,6 +168,9 @@ export const TOPICS: Topic[] = [
     entry("Stream Processing", "Bun.readableStreamToFormData()", ["Bun.readableStreamToFormData"]),
     entry("Stream Processing", "Bun.readableStreamToJSON()", ["Bun.readableStreamToJSON"]),
     entry("Stream Processing", "Bun.readableStreamToArray()", ["Bun.readableStreamToArray"]),
+    // Documented on /docs/runtime/utils but absent from the API table.
+    entry("Stream Processing", "Bun.readableStreamToText()", ["Bun.readableStreamToText"]),
+    entry("Stream Processing", "Bun.readableStreamToArrayBuffer()", ["Bun.readableStreamToArrayBuffer"]),
   ]),
   topic("Memory & Buffer Management", [
     entry("Memory & Buffer Management", "Bun.ArrayBufferSink", ["Bun.ArrayBufferSink"]),
