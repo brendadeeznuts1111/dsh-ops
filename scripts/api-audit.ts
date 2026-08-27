@@ -17,43 +17,51 @@ type Row = {
   topic: string
   /** Literal needles searched in source; any hit counts. */
   needles: string[]
+  /** Needles that are web-standard (or harmless guards) and never violate host portability. */
+  portable?: string[]
   description: string
 }
 
 const CATALOG: Row[] = [
   { topic: "HTTP Server", needles: ["Bun.serve"], description: "one-call HTTP/WebSocket server" },
   { topic: "Shell", needles: ["$`"], description: "tagged-template shell" },
+  { topic: "Bundler", needles: ["Bun.build"], description: "bundle TS/JS to disk or memory" },
   { topic: "File I/O", needles: ["Bun.file", "Bun.write", "Bun.stdin", "Bun.stdout"], description: "read/write files and stdio" },
   { topic: "Child Processes", needles: ["Bun.spawn"], description: "subprocesses, sync + async" },
   { topic: "TCP Sockets", needles: ["Bun.listen", "Bun.connect"], description: "TCP client/server" },
   { topic: "UDP Sockets", needles: ["Bun.udpSocket"], description: "UDP with multicast" },
-  { topic: "Headless Browser", needles: ["Bun.WebView"], description: "WebKit browser automation" },
-  { topic: "Hashing", needles: ["Bun.password", "Bun.hash", "Bun.CryptoHasher", "Bun.sha"], description: "password + fast hashes" },
-  { topic: "SQLite", needles: ["bun:sqlite"], description: "embedded database" },
-  { topic: "SQL Client", needles: ["Bun.SQL", "Bun.sql`"], description: "Postgres/MySQL client" },
-  { topic: "Redis", needles: ["Bun.RedisClient", "Bun.redis"], description: "Redis/Valkey client" },
-  { topic: "FFI", needles: ["bun:ffi"], description: "native library calls" },
-  { topic: "DNS", needles: ["Bun.dns"], description: "lookup, prefetch, cache stats" },
-  { topic: "Module Loaders", needles: ["Bun.plugin"], description: "runtime plugin loader" },
-  { topic: "Glob", needles: ["Bun.Glob"], description: "file-pattern matching" },
-  { topic: "Cookies", needles: ["Bun.Cookie"], description: "cookie parse/build" },
+  { topic: "WebSockets", needles: ["new WebSocket("], description: "client sockets (server via Bun.serve)" },
   { topic: "Transpiler", needles: ["Bun.Transpiler"], description: "TS/JSX → JS" },
   { topic: "Routing", needles: ["Bun.FileSystemRouter"], description: "file-system routes" },
   { topic: "Streaming HTML", needles: ["HTMLRewriter"], description: "HTML transform streams" },
+  { topic: "Headless Browser", needles: ["Bun.WebView"], description: "WebKit browser automation" },
+  { topic: "Hashing", needles: ["Bun.password", "Bun.hash", "Bun.CryptoHasher", "Bun.sha"], description: "password + fast hashes" },
+  { topic: "CSRF Protection", needles: ["Bun.CSRF"], description: "token generate/verify" },
+  { topic: "SQLite", needles: ["bun:sqlite"], description: "embedded database" },
+  { topic: "SQL Client", needles: ["Bun.SQL", "Bun.sql`"], description: "Postgres/MySQL client" },
+  { topic: "Redis (Valkey) Client", needles: ["Bun.RedisClient", "Bun.redis"], description: "Redis/Valkey client" },
+  { topic: "FFI (Foreign Function Interface)", needles: ["bun:ffi"], description: "native library calls" },
+  { topic: "DNS", needles: ["Bun.dns"], description: "lookup, prefetch, cache stats" },
+  { topic: "Testing", needles: ["bun:test"], description: "test runner module" },
   { topic: "Workers", needles: ["new Worker("], description: "worker threads" },
+  { topic: "Module Loaders", needles: ["Bun.plugin"], description: "runtime plugin loader" },
+  { topic: "Glob", needles: ["Bun.Glob"], description: "file-pattern matching" },
+  { topic: "Cookies", needles: ["Bun.Cookie"], description: "cookie parse/build" },
+  { topic: "Node-API", needles: ["Node-API"], description: "native add-on surface" },
+  { topic: "import.meta", needles: ["import.meta.dir", "import.meta.url", "import.meta.main", "import.meta.path"], portable: ["import.meta.url", "import.meta.main"], description: "module context (dir/url/main)" },
+  { topic: "Utilities", needles: ["Bun.version", "Bun.revision", "Bun.env", "Bun.main"], description: "version, env, entry module" },
   { topic: "Sleep & Timing", needles: ["Bun.sleep"], description: "promise + sync sleep" },
   { topic: "Random & UUID", needles: ["Bun.randomUUIDv7"], description: "time-sortable UUIDv7" },
-  { topic: "System & Environment", needles: ["Bun.which", "Bun.env", "Bun.main"], description: "PATH lookup, env, entry" },
+  { topic: "System & Environment", needles: ["Bun.which"], description: "PATH executable lookup" },
   { topic: "Comparison & Inspection", needles: ["Bun.inspect", "Bun.deepEquals", "Bun.deepMatch", "Bun.peek"], description: "value printing, deep compare" },
-  { topic: "String & Text", needles: ["Bun.stringWidth", "Bun.escapeHTML", "Bun.indexOfLine"], description: "display width, HTML escape" },
-  { topic: "URL & Path", needles: ["Bun.fileURLToPath", "Bun.pathToFileURL"], description: "URL ↔ path conversion" },
+  { topic: "String & Text Processing", needles: ["Bun.stringWidth", "Bun.escapeHTML", "Bun.indexOfLine"], description: "display width, HTML escape" },
+  { topic: "URL & Path Utilities", needles: ["Bun.fileURLToPath", "Bun.pathToFileURL"], description: "URL ↔ path conversion" },
   { topic: "Compression", needles: ["Bun.gzipSync", "Bun.gunzipSync", "Bun.deflateSync", "Bun.inflateSync", "Bun.zstd"], description: "gzip/deflate/zstd" },
   { topic: "Stream Processing", needles: ["Bun.readableStreamTo"], description: "stream → bytes/json/…" },
-  { topic: "Byte Assembly", needles: ["Bun.ArrayBufferSink", "Bun.concatArrayBuffers", "Bun.allocUnsafe"], description: "buffer concat/alloc" },
+  { topic: "Memory & Buffer Management", needles: ["Bun.ArrayBufferSink", "Bun.concatArrayBuffers", "Bun.allocUnsafe"], description: "buffer concat/alloc" },
   { topic: "Module Resolution", needles: ["Bun.resolveSync"], description: "specifier → path" },
   { topic: "Parsing & Formatting", needles: ["Bun.semver", "Bun.TOML", "Bun.XML", "Bun.markdown", "Bun.color", "Bun.Image"], description: "semver, TOML, XML, md, color, image" },
-  { topic: "Low-level", needles: ["Bun.mmap", "Bun.gc", "Bun.generateHeapSnapshot", "bun:jsc"], description: "memory + engine internals" },
-  { topic: "Testing", needles: ["bun:test"], description: "test runner module" },
+  { topic: "Low-level / Internals", needles: ["Bun.mmap", "Bun.gc", "Bun.generateHeapSnapshot", "bun:jsc"], description: "memory + engine internals" },
 ]
 
 /** Modules the DeepSeek Harness host loads under Node — Bun.* is forbidden here. */
@@ -68,29 +76,32 @@ export type AuditRow = {
   status: AuditStatus
   /** Bun-context files using the API (empty for unused/violation rows). */
   files: string[]
-  /** Host-loaded files using the API (non-empty only for violations). */
+  /** Host-loaded files using a non-portable needle: "needle @ file". */
   violations: string[]
 }
 
 /**
  * Pure classification over an already-read file map: repo-relative name →
- * content. Host-loaded matches win over Bun-context matches.
+ * content. Host-loaded matches win over Bun-context matches, and
+ * `portable` needles (web-standard forms) never violate.
  */
 export function classify(files: ReadonlyMap<string, string>, catalog: readonly Row[] = CATALOG): AuditRow[] {
   return catalog.map((row) => {
-    const hit = (name: string): boolean =>
-      row.needles.some((needle) => name.includes(needle))
+    const portable = new Set(row.portable ?? [])
     const bunFiles: string[] = []
     const violations: string[] = []
     for (const [name, content] of files) {
-      if (!hit(content)) continue
       const base = name.split("/").pop() ?? name
-      if (HOST_LOADED.has(base)) violations.push(name)
-      else bunFiles.push(name)
+      const isHost = HOST_LOADED.has(base)
+      for (const needle of row.needles) {
+        if (!content.includes(needle)) continue
+        if (isHost && !portable.has(needle)) violations.push(`${needle} @ ${name}`)
+        else if (!bunFiles.includes(name)) bunFiles.push(name)
+      }
     }
     return {
       topic: row.topic,
-      api: row.needles[0].replace("|", " / "),
+      api: row.needles[0],
       description: row.description,
       status: violations.length > 0 ? "violation" : bunFiles.length > 0 ? "used" : "unused",
       files: bunFiles,

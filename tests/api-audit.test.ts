@@ -4,6 +4,12 @@ import { classify } from "../scripts/api-audit.ts"
 const CATALOG = [
   { topic: "File I/O", needles: ["Bun.file"], description: "files" },
   { topic: "SQL Client", needles: ["Bun.SQL", "Bun.sql`"], description: "sql" },
+  {
+    topic: "import.meta",
+    needles: ["import.meta.dir", "import.meta.url"],
+    portable: ["import.meta.url"],
+    description: "module context",
+  },
 ]
 
 describe("api-audit classify", () => {
@@ -38,5 +44,19 @@ describe("api-audit classify", () => {
     const [row] = classify(new Map([["scripts/heal.ts", "Bun.sleep(1)"]]), CATALOG)
     expect(row.status).toBe("unused")
     expect(row.files).toEqual([])
+  })
+
+  test("portable needles in host-loaded modules never violate", () => {
+    const files = new Map([["deliver.ts", "new URL('./t.json', import.meta.url)"]])
+    const [, , meta] = classify(files, CATALOG)
+    expect(meta.status).toBe("used")
+    expect(meta.violations).toEqual([])
+  })
+
+  test("Bun-only needles in host-loaded modules name the needle and file", () => {
+    const files = new Map([["watch.ts", "const p = import.meta.dir"]])
+    const [, , meta] = classify(files, CATALOG)
+    expect(meta.status).toBe("violation")
+    expect(meta.violations).toEqual(["import.meta.dir @ watch.ts"])
   })
 })
