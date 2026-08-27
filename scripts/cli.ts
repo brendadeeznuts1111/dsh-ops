@@ -88,6 +88,11 @@ const COMMANDS: Cmd[] = [
     run: async () => (await import("./api-coverage.ts")).main(),
   },
   {
+    name: "fences",
+    description: "docs code-fence census: messy info strings separated + inspect.table",
+    run: async () => (await import("./fence-audit.ts")).run(),
+  },
+  {
     name: "version",
     description: "CLI version, bun runtime version/revision, resolved binary",
     run: async () => {

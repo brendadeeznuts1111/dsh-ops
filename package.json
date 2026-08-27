@@ -28,7 +28,8 @@
     "api-audit": "bun run scripts/api-audit.ts",
     "docs-drift": "bun run scripts/docs-drift.ts",
     "api-coverage": "bun run scripts/api-coverage.ts",
-    "ops": "bun run scripts/cli.ts"
+    "ops": "bun run scripts/cli.ts",
+    "fences": "bun run scripts/fence-audit.ts"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",

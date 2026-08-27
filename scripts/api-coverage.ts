@@ -68,7 +68,7 @@ function mentionsWord(md: string, word: string): boolean {
 
 // --- docs pages --------------------------------------------------------------
 
-const DOC_PAGES = [
+export const DOC_PAGES = [
   "file-io", "child-process", "networking/tcp", "networking/udp", "networking/dns",
   "http/server", "http/websockets", "transpiler", "file-system-router", "html-rewriter",
   "webview", "hashing", "csrf", "sqlite", "sql", "redis", "ffi",
