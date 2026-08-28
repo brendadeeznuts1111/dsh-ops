@@ -58,9 +58,14 @@ describe("api-audit classify", () => {
 
   test("catalog covers the 39 official topics plus documented extras", () => {
     const topics = new Set(ENTRIES.map((e) => e.topic))
-    // 39 official topics + "S3 (File Storage)" (documented page, absent from table).
-    expect(topics.size).toBe(40)
-    for (const official of ["HTTP Server", "Bundler", "S3 (File Storage)", "Low-level / Internals"]) {
+    // 39 official topics + extras: S3 (own page), Globals, Node Compatibility,
+    // Package Management (CLI surface), per-member splits.
+    expect(topics.size).toBeGreaterThanOrEqual(43)
+    for (const official of [
+      "HTTP Server", "Bundler", "File I/O", "S3 (File Storage)",
+      "Globals (web standards)", "Node Compatibility", "Testing", "Package Management",
+      "Low-level / Internals",
+    ]) {
       expect(topics.has(official)).toBe(true)
     }
   })

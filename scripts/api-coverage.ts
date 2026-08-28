@@ -37,11 +37,38 @@ const RUNTIME_SPECIAL: Record<string, () => boolean> = {
   "import.meta.dir / path": () => typeof (import.meta as { dir?: unknown }).dir === "string",
   "Bun.inspect.custom": () => typeof (Bun.inspect as { custom?: unknown }).custom === "symbol",
   "Bun.inspect.table()": () => typeof (Bun.inspect as { table?: unknown }).table === "function",
+  "S3File": () => typeof (Bun as { s3?: { file?: unknown } }).s3?.file === "function",
+  "bun:test module": () => true,
+  "expect()": () => true,
+  "describe()": () => true,
+  "bun install / add / remove": () => typeof Bun.which("bun") === "string",
+  "bun audit": () => typeof Bun.which("bun") === "string",
+  "bun pm (pack, why, …)": () => typeof Bun.which("bun") === "string",
+  "bun outdated": () => typeof Bun.which("bun") === "string",
 }
 
 function runtimePresent(api: string, needles: string[]): boolean {
   const special = RUNTIME_SPECIAL[api]
   if (special !== undefined) return special()
+  // Node compat: probe module resolution from this workspace.
+  if (api.startsWith("node:")) {
+    try {
+      Bun.resolveSync(api, process.cwd())
+      return true
+    } catch {
+      return false
+    }
+  }
+  // Web-standard globals: live on globalThis.
+  if (api === "fetch" || api === "structuredClone" || api === "queueMicrotask") {
+    return typeof (globalThis as Record<string, unknown>)[api] === "function"
+  }
+  if (["Request", "Response", "Headers", "WebSocket", "Worker", "TextEncoder"].includes(api)) {
+    return typeof (globalThis as Record<string, unknown>)[api] === "function"
+  }
+  if (api === "crypto") {
+    return typeof (globalThis as { crypto?: unknown }).crypto === "object"
+  }
   const core = (needles[0] ?? "").replace(/^Bun\./, "").replace(/\(.*$/, "").replace(/`.*$/, "")
   const parts = core.split(".").filter((p) => p.length > 0)
   if (parts.length === 0) return false
@@ -76,6 +103,9 @@ export const DOC_PAGES = [
   "utils", "semver", "xml", "markdown", "color", "image", "test", "bundler",
   // Dedicated pages absent from the 39-topic API table but fully documented.
   "s3",
+  "nodejs-compat",
+  // PM docs live under /docs/pm, not /docs/runtime — full subpath support below.
+  "/pm/cli/install", "/pm/cli/audit",
 ]
 
 async function fetchDocs(): Promise<Array<{ page: string; md: string }>> {

@@ -236,6 +236,41 @@ export const TOPICS: Topic[] = [
     entry("S3 (File Storage)", "Bun.S3Client", ["Bun.S3Client"]),
     entry("S3 (File Storage)", "S3File", ["S3File"]),
   ]),
+  topic("Globals (web standards)", [
+    entry("Globals (web standards)", "fetch", ["fetch("]),
+    entry("Globals (web standards)", "Request", ["new Request("]),
+    entry("Globals (web standards)", "Response", ["new Response("]),
+    entry("Globals (web standards)", "Headers", ["new Headers("]),
+    entry("Globals (web standards)", "WebSocket", ["new WebSocket("]),
+    entry("Globals (web standards)", "Worker", ["new Worker("]),
+    entry("Globals (web standards)", "crypto", ["crypto.subtle", "crypto.randomUUID"]),
+    entry("Globals (web standards)", "TextEncoder", ["new TextEncoder"]),
+    entry("Globals (web standards)", "structuredClone", ["structuredClone("]),
+    entry("Globals (web standards)", "queueMicrotask", ["queueMicrotask("]),
+  ]),
+  topic("Node Compatibility", [
+    entry("Node Compatibility", "node:fs", ["node:fs"]),
+    entry("Node Compatibility", "node:crypto", ["node:crypto"]),
+    entry("Node Compatibility", "node:path", ["node:path"]),
+    entry("Node Compatibility", "node:util", ["node:util"]),
+    entry("Node Compatibility", "node:os", ["node:os"]),
+    entry("Node Compatibility", "node:zlib", ["node:zlib"]),
+    entry("Node Compatibility", "node:http", ["node:http"]),
+    entry("Node Compatibility", "node:stream", ["node:stream"]),
+    entry("Node Compatibility", "node:events", ["node:events"]),
+    entry("Node Compatibility", "node:child_process", ["node:child_process"]),
+  ]),
+  topic("Testing", [
+    entry("Testing", "bun:test module", ["bun:test"]),
+    entry("Testing", "expect()", ["expect("]),
+    entry("Testing", "describe()", ["describe("]),
+  ]),
+  topic("Package Management", [
+    entry("Package Management", "bun install / add / remove", ["bun install"]),
+    entry("Package Management", "bun audit", ["bun audit"]),
+    entry("Package Management", "bun pm (pack, why, …)", ["bun pm "]),
+    entry("Package Management", "bun outdated", ["bun outdated"]),
+  ]),
 ]
 
 export const ENTRIES: ApiEntry[] = TOPICS.flatMap((t) => t.entries)
@@ -265,9 +300,21 @@ export function classify(files: ReadonlyMap<string, string>, entries: readonly A
     const bunFiles: string[] = []
     const violations: string[] = []
     for (const [name, content] of files) {
-      if (!e.needles.some((needle) => content.includes(needle))) continue
       const base = name.split("/").pop() ?? name
-      if (HOST_LOADED.has(base) && e.portable !== true) violations.push(name)
+      const isHost = HOST_LOADED.has(base)
+      let matchedViolation = false
+      let matched = false
+      for (const needle of e.needles) {
+        if (!content.includes(needle)) continue
+        matched = true
+        // Portability rule: only Bun-only needles violate in host-loaded
+        // modules. Web standards (fetch, import.meta.url) and node: imports
+        // are the portable choices there.
+        const bunOnly = needle.startsWith("Bun.") || needle.startsWith("import.meta.dir") || needle.startsWith("import.meta.path")
+        if (isHost && bunOnly && e.portable !== true) matchedViolation = true
+      }
+      if (!matched) continue
+      if (matchedViolation) violations.push(name)
       else bunFiles.push(name)
     }
     return {
