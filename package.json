@@ -34,7 +34,8 @@
     "radar": "bun run scripts/radar.ts",
     "types": "bun run scripts/type-surface.ts",
     "symbols": "bun run scripts/symbol-validate.ts",
-    "ffi": "bun run scripts/ffi.ts"
+    "ffi": "bun run scripts/ffi.ts",
+    "conformance": "bun run scripts/conformance.ts"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",

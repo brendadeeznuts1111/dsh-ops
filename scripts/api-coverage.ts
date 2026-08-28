@@ -18,8 +18,10 @@ import { ENTRIES } from "./api-audit.ts"
 
 // --- runtime probe -----------------------------------------------------------
 
-/** bun:ffi module surface — the FFI entry family probes the real module object. */
+/** bun:ffi + bun:sqlite + bun:test module surfaces — entry families probe the real module objects. */
 const FFI = (await import("bun:ffi")) as unknown as Record<string, unknown>
+const SQLITE = (await import("bun:sqlite")) as unknown as Record<string, unknown>
+const TEST_MOD = (await import("bun:test")) as unknown as Record<string, unknown>
 
 /** Entries whose runtime presence is not a Bun.* property walk. */
 const RUNTIME_SPECIAL: Record<string, () => boolean> = {
@@ -27,7 +29,16 @@ const RUNTIME_SPECIAL: Record<string, () => boolean> = {
   "new WebSocket()": () => typeof WebSocket === "function",
   "new Worker()": () => typeof Worker === "function",
   HTMLRewriter: () => typeof HTMLRewriter === "function",
-  "bun:sqlite": () => typeof Bun.sqlite === "function",
+  // Bun.sqlite does not exist on the Bun global in 1.4 — sqlite is module-only.
+  "bun:sqlite": () => typeof SQLITE.Database === "function",
+  "bun:sqlite Database": () => typeof SQLITE.Database === "function",
+  "bun:sqlite Statement": () => typeof SQLITE.Statement === "function",
+  "bun:sqlite SQLiteError": () => typeof SQLITE.SQLiteError === "function",
+  "bun:sqlite constants": () => typeof SQLITE.constants === "object",
+  "bun:test": () => typeof TEST_MOD.test === "object" || typeof TEST_MOD.test === "function",
+  "bun:test expect": () => typeof TEST_MOD.expect === "function",
+  "bun:test mock": () => typeof TEST_MOD.mock === "function" || typeof TEST_MOD.mock === "object",
+  "bun:test spyOn": () => typeof TEST_MOD.spyOn === "function",
   "bun:ffi": () => typeof FFI.dlopen === "function",
   "bun:ffi cc": () => typeof FFI.cc === "function",
   "bun:ffi read": () => typeof FFI.read === "object",

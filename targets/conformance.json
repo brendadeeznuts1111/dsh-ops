@@ -1,0 +1,755 @@
+{
+  "generatedAt": "2026-08-28T11:35:12.612Z",
+  "modules": [
+    {
+      "module": "bun:sqlite",
+      "reference": {
+        "counts": {
+          "Classes": 3,
+          "Interfaces": 2,
+          "Types": 1,
+          "Variables": 1,
+          "Namespaces": 1
+        },
+        "mismatches": []
+      },
+      "runtimeExports": [
+        "Database",
+        "SQLiteError",
+        "Statement",
+        "__esModule",
+        "constants",
+        "default"
+      ],
+      "typedValueSymbols": [
+        "Database",
+        "SQLiteError",
+        "Statement",
+        "constants",
+        "native"
+      ],
+      "undocumented": [],
+      "absentValueSymbols": [],
+      "matrix": [
+        {
+          "symbol": "Changes",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "Database",
+          "types": "class",
+          "runtime": "function",
+          "reference": true,
+          "catalog": true,
+          "state": "valid"
+        },
+        {
+          "symbol": "DatabaseOptions",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "SQLQueryBindings",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": true,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "SQLiteError",
+          "types": "class",
+          "runtime": "function",
+          "reference": true,
+          "catalog": true,
+          "state": "valid"
+        },
+        {
+          "symbol": "Statement",
+          "types": "class",
+          "runtime": "function",
+          "reference": true,
+          "catalog": true,
+          "state": "valid"
+        },
+        {
+          "symbol": "__esModule",
+          "types": null,
+          "runtime": "boolean",
+          "reference": false,
+          "catalog": false,
+          "state": "module marker (expected)"
+        },
+        {
+          "symbol": "constants",
+          "types": "namespace",
+          "runtime": "object",
+          "reference": true,
+          "catalog": false,
+          "state": "valid — not in audit catalog (informational)"
+        },
+        {
+          "symbol": "default",
+          "types": null,
+          "runtime": "function",
+          "reference": false,
+          "catalog": false,
+          "state": "compat re-export of Database (CommonJS default)"
+        },
+        {
+          "symbol": "native",
+          "types": "var",
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "declared but absent at runtime (known gap — upstream finding)"
+        }
+      ],
+      "tiers": [
+        {
+          "tier": "open",
+          "ok": true,
+          "detail": "in-memory db, select 42 → 42"
+        },
+        {
+          "tier": "dml",
+          "ok": true,
+          "detail": "named + positional params → {\"id\":1,\"v\":\"hello\"}"
+        },
+        {
+          "tier": "types",
+          "ok": true,
+          "detail": "null/-7/2.5/text/blob(3B)"
+        },
+        {
+          "tier": "prepare",
+          "ok": true,
+          "detail": "all 2 · iterate 2"
+        },
+        {
+          "tier": "transaction",
+          "ok": true,
+          "detail": "fn ran 3× → 5 rows"
+        },
+        {
+          "tier": "serialize",
+          "ok": true,
+          "detail": "12288B → 5 rows restored"
+        },
+        {
+          "tier": "pragma",
+          "ok": true,
+          "detail": "user_version = 7"
+        },
+        {
+          "tier": "errors",
+          "ok": true,
+          "detail": "SQLITE_ERROR"
+        }
+      ]
+    },
+    {
+      "module": "bun:test",
+      "reference": {
+        "counts": {
+          "Functions": 8,
+          "Interfaces": 10,
+          "Types": 7,
+          "Variables": 8,
+          "Namespaces": 1
+        },
+        "mismatches": []
+      },
+      "runtimeExports": [
+        "afterAll",
+        "afterEach",
+        "beforeAll",
+        "beforeEach",
+        "default",
+        "describe",
+        "expect",
+        "expectTypeOf",
+        "it",
+        "jest",
+        "mock",
+        "onTestFinished",
+        "setDefaultTimeout",
+        "setSystemTime",
+        "spyOn",
+        "test",
+        "vi",
+        "xdescribe",
+        "xit",
+        "xtest"
+      ],
+      "typedValueSymbols": [
+        "JestMock",
+        "__internal",
+        "afterAll",
+        "afterEach",
+        "beforeAll",
+        "beforeEach",
+        "describe",
+        "expect",
+        "expectTypeOf",
+        "jest",
+        "mock",
+        "onTestFinished",
+        "setDefaultTimeout",
+        "setSystemTime",
+        "spyOn",
+        "test",
+        "vi",
+        "xdescribe",
+        "xtest"
+      ],
+      "undocumented": [
+        "default",
+        "it",
+        "xit"
+      ],
+      "absentValueSymbols": [],
+      "matrix": [
+        {
+          "symbol": "AsymmetricMatcher",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "AsymmetricMatchers",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "AsymmetricMatchersBuiltin",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "CustomMatcher",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "CustomMatchersDetected",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "Describe",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "EqualsFunction",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "Expect",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "ExpectExtendMatchers",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "JestMock",
+          "types": "namespace",
+          "runtime": null,
+          "reference": false,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "MatcherResult",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "Matchers",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "MatchersBuiltin",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "Mock",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "Test",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "TestOptions",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "Tester",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "TesterContext",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "__internal",
+          "types": "namespace",
+          "runtime": null,
+          "reference": false,
+          "catalog": false,
+          "state": "type-only (interface/type/brand — no runtime value — expected)"
+        },
+        {
+          "symbol": "afterAll",
+          "types": "function",
+          "runtime": "function",
+          "reference": true,
+          "catalog": false,
+          "state": "valid — not in audit catalog (informational)"
+        },
+        {
+          "symbol": "afterEach",
+          "types": "function",
+          "runtime": "function",
+          "reference": true,
+          "catalog": false,
+          "state": "valid — not in audit catalog (informational)"
+        },
+        {
+          "symbol": "beforeAll",
+          "types": "function",
+          "runtime": "function",
+          "reference": true,
+          "catalog": false,
+          "state": "valid — not in audit catalog (informational)"
+        },
+        {
+          "symbol": "beforeEach",
+          "types": "function",
+          "runtime": "function",
+          "reference": true,
+          "catalog": false,
+          "state": "valid — not in audit catalog (informational)"
+        },
+        {
+          "symbol": "default",
+          "types": null,
+          "runtime": "object",
+          "reference": false,
+          "catalog": false,
+          "state": "runtime export with no bun-types declaration; no /reference page"
+        },
+        {
+          "symbol": "describe",
+          "types": "const",
+          "runtime": "function",
+          "reference": true,
+          "catalog": true,
+          "state": "valid"
+        },
+        {
+          "symbol": "expect",
+          "types": "const",
+          "runtime": "function",
+          "reference": true,
+          "catalog": true,
+          "state": "valid"
+        },
+        {
+          "symbol": "expectTypeOf",
+          "types": "const",
+          "runtime": "function",
+          "reference": true,
+          "catalog": false,
+          "state": "valid — not in audit catalog (informational)"
+        },
+        {
+          "symbol": "it",
+          "types": null,
+          "runtime": "function",
+          "reference": false,
+          "catalog": true,
+          "state": "runtime export with no bun-types declaration; no /reference page"
+        },
+        {
+          "symbol": "jest",
+          "types": "namespace",
+          "runtime": "object",
+          "reference": true,
+          "catalog": false,
+          "state": "valid — not in audit catalog (informational)"
+        },
+        {
+          "symbol": "mock",
+          "types": "const",
+          "runtime": "function",
+          "reference": true,
+          "catalog": true,
+          "state": "valid"
+        },
+        {
+          "symbol": "onTestFinished",
+          "types": "function",
+          "runtime": "function",
+          "reference": true,
+          "catalog": false,
+          "state": "valid — not in audit catalog (informational)"
+        },
+        {
+          "symbol": "setDefaultTimeout",
+          "types": "function",
+          "runtime": "function",
+          "reference": true,
+          "catalog": false,
+          "state": "valid — not in audit catalog (informational)"
+        },
+        {
+          "symbol": "setSystemTime",
+          "types": "function",
+          "runtime": "function",
+          "reference": true,
+          "catalog": false,
+          "state": "valid — not in audit catalog (informational)"
+        },
+        {
+          "symbol": "spyOn",
+          "types": "function",
+          "runtime": "function",
+          "reference": true,
+          "catalog": true,
+          "state": "valid"
+        },
+        {
+          "symbol": "test",
+          "types": "const",
+          "runtime": "function",
+          "reference": true,
+          "catalog": true,
+          "state": "valid"
+        },
+        {
+          "symbol": "vi",
+          "types": "const",
+          "runtime": "object",
+          "reference": true,
+          "catalog": true,
+          "state": "valid"
+        },
+        {
+          "symbol": "xdescribe",
+          "types": "const",
+          "runtime": "function",
+          "reference": true,
+          "catalog": false,
+          "state": "valid — not in audit catalog (informational)"
+        },
+        {
+          "symbol": "xit",
+          "types": null,
+          "runtime": "function",
+          "reference": false,
+          "catalog": false,
+          "state": "runtime export with no bun-types declaration; no /reference page"
+        },
+        {
+          "symbol": "xtest",
+          "types": "const",
+          "runtime": "function",
+          "reference": true,
+          "catalog": false,
+          "state": "valid — not in audit catalog (informational)"
+        }
+      ],
+      "tiers": [
+        {
+          "tier": "bun test binary",
+          "ok": true,
+          "detail": "exit 0 · 7 tier tests passed"
+        },
+        {
+          "tier": "tier coverage",
+          "ok": true,
+          "detail": "all 7 tiers ran (matchers, mocks, async, lifecycle, each×3)"
+        }
+      ]
+    },
+    {
+      "module": "workers",
+      "reference": {
+        "counts": {
+          "Members": 11
+        },
+        "mismatches": []
+      },
+      "runtimeExports": [
+        "Worker"
+      ],
+      "typedValueSymbols": [
+        "Worker"
+      ],
+      "undocumented": [],
+      "absentValueSymbols": [],
+      "matrix": [
+        {
+          "symbol": "Worker",
+          "types": "var",
+          "runtime": "function",
+          "reference": true,
+          "catalog": true,
+          "state": "valid"
+        },
+        {
+          "symbol": "addEventListener",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "class instance member (no module-level export — validated in tiers)"
+        },
+        {
+          "symbol": "dispatchEvent",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "class instance member (no module-level export — validated in tiers)"
+        },
+        {
+          "symbol": "onerror",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "class instance member (no module-level export — validated in tiers)"
+        },
+        {
+          "symbol": "onmessage",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "class instance member (no module-level export — validated in tiers)"
+        },
+        {
+          "symbol": "onmessageerror",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "class instance member (no module-level export — validated in tiers)"
+        },
+        {
+          "symbol": "postMessage",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "class instance member (no module-level export — validated in tiers)"
+        },
+        {
+          "symbol": "ref",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": true,
+          "state": "class instance member (no module-level export — validated in tiers)"
+        },
+        {
+          "symbol": "removeEventListener",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "class instance member (no module-level export — validated in tiers)"
+        },
+        {
+          "symbol": "terminate",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "class instance member (no module-level export — validated in tiers)"
+        },
+        {
+          "symbol": "threadId",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "class instance member (no module-level export — validated in tiers)"
+        },
+        {
+          "symbol": "unref",
+          "types": null,
+          "runtime": null,
+          "reference": true,
+          "catalog": false,
+          "state": "class instance member (no module-level export — validated in tiers)"
+        }
+      ],
+      "tiers": [
+        {
+          "tier": "message",
+          "ok": true,
+          "detail": "structured clone both ways (object/Map/Set/Uint8Array)"
+        },
+        {
+          "tier": "identity",
+          "ok": true,
+          "detail": "worker Bun.isMainThread=false · main-side Worker#threadId=1"
+        },
+        {
+          "tier": "listeners",
+          "ok": true,
+          "detail": "self.addEventListener + onmessage both live"
+        },
+        {
+          "tier": "class surface",
+          "ok": true,
+          "detail": "11 referenced members · missing: none"
+        },
+        {
+          "tier": "terminate",
+          "ok": true,
+          "detail": "terminate() resolved (exitCode undefined)"
+        }
+      ]
+    },
+    {
+      "module": "fetch",
+      "reference": {
+        "counts": {},
+        "mismatches": []
+      },
+      "runtimeExports": [
+        "fetch"
+      ],
+      "typedValueSymbols": [
+        "fetch"
+      ],
+      "undocumented": [],
+      "absentValueSymbols": [],
+      "matrix": [
+        {
+          "symbol": "fetch",
+          "types": "function",
+          "runtime": "function",
+          "reference": true,
+          "catalog": true,
+          "state": "valid"
+        }
+      ],
+      "tiers": [
+        {
+          "tier": "streaming",
+          "ok": true,
+          "detail": "4 chunks · \"first-second-third-fourth\""
+        },
+        {
+          "tier": "backpressure",
+          "ok": true,
+          "detail": "rss during 16MB-body stall: +1.9MB (buffering would be ≥8MB) — canary, heuristic"
+        },
+        {
+          "tier": "header-casing",
+          "ok": true,
+          "detail": "Content-Type: text/plain | X-CaSe: v"
+        },
+        {
+          "tier": "keep-alive",
+          "ok": true,
+          "detail": "1 connection(s) for 2 sequential fetches"
+        },
+        {
+          "tier": "proxy-env",
+          "ok": true,
+          "detail": "1 hit(s) after runtime set · absolute-form: true"
+        },
+        {
+          "tier": "preconnect",
+          "ok": true,
+          "detail": "typeof fetch.preconnect = function"
+        },
+        {
+          "tier": "proxy-env-delete",
+          "ok": false,
+          "detail": "delete-then-set never picks up HTTP_PROXY — upstream bug (#28614 follow-up)"
+        }
+      ],
+      "notes": [
+        "CONNECT-tunnel reuse through HTTPS proxies (#37715) needs a TLS mitm harness — not tiered",
+        "custom-TLS-options connection interning (v1.3.10) needs a TLS mitm harness — not tiered"
+      ]
+    }
+  ]
+}

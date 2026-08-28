@@ -5,8 +5,8 @@ import {
   buildSurface,
   runConformance,
   globalAliasTier,
-  type ReferenceInventory,
 } from "../scripts/ffi.ts"
+import type { ReferenceInventory } from "../scripts/module-surface.ts"
 
 // Fixture shaped like the live /reference/bun/ffi HTML (section blocks with
 // kind counts in the h2 and members as /reference/bun/ffi/<name> hrefs).
@@ -117,7 +117,7 @@ describe("buildSurface", () => {
     const native = rows.find((r) => r.symbol === "native")!
     expect(native.types).toBeNull()
     expect(native.state).toContain("no bun-types declaration")
-    expect(native.state).toContain("no /reference/bun/ffi page")
+    expect(native.state).toContain("no /reference page")
   })
 
   test("declared-but-absent symbol is flagged", () => {
@@ -132,8 +132,17 @@ describe("buildSurface", () => {
     expect(lib.state).toBe("type-only (interface/type/brand — no runtime value — expected)")
   })
 
-  test("default export reported as undocumented namespace copy", () => {
-    const rows = buildSurface({ reference, runtime: { ...runtime, default: runtime }, typed, catalog })
+  test("compat alias is classified via resolveAlias", () => {
+    const rows = buildSurface({
+      reference,
+      runtime: { ...runtime, default: runtime },
+      typed,
+      catalog,
+      resolveAlias: (name, rt) =>
+        name === "default" && typeof rt.default === "object" && rt.default !== null
+          ? `undocumented namespace copy (${Object.keys(rt.default as object).length} members)`
+          : null,
+    })
     const def = rows.find((r) => r.symbol === "default")!
     expect(def.state).toContain("namespace copy")
   })

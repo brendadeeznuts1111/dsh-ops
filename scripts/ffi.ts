@@ -19,153 +19,14 @@
 
 import { styleText } from "node:util"
 import { TYPES_DIR } from "./types-dir.ts"
-import { ENTRIES } from "./api-audit.ts"
+import { parseModuleDeclarations, parseReferenceModule, buildSurface, catalogCovered } from "./module-surface.ts"
 
-// --- reference page ----------------------------------------------------------
+// Back-compat exports (tests import the ffi-flavored names).
+export const parseFfiDeclarations = (md: string) => parseModuleDeclarations(md, "bun:ffi")
+export const parseReferencePage = (html: string) => parseReferenceModule(html, "ffi")
+export { buildSurface, catalogCovered }
 
-export type ReferenceInventory = Map<string, string[]>
-
-/**
- * Parse the live /reference/bun/ffi HTML (plain fetch returns HTML — no
- * markdown content negotiation): `<section id="functions">` blocks with the
- * kind count in the `<h2>` and members as `/reference/bun/ffi/<name>` hrefs.
- */
-export function parseReferencePage(html: string): { inventory: ReferenceInventory; counts: Record<string, number>; mismatches: string[] } {
-  const inventory: ReferenceInventory = new Map()
-  const counts: Record<string, number> = {}
-  const mismatches: string[] = []
-  const sectionRe = /<section id="\w+"[^>]*>[\s\S]*?<h2[^>]*>(\w+) <span[^>]*>(\d+)<\/span>[\s\S]*?<\/section>/g
-  for (const match of html.matchAll(sectionRe)) {
-    const kind = match[1]!
-    counts[kind] = Number(match[2])
-    const members = [...new Set([...match[0].matchAll(/href="\/reference\/bun\/ffi\/(\w+)"/g)].map((m) => m[1]!))]
-    inventory.set(kind, members)
-    if (members.length !== counts[kind]) mismatches.push(`${kind}: header says ${counts[kind]}, lists ${members.length}`)
-  }
-  return { inventory, counts, mismatches }
-}
-
-// --- bun-types module block --------------------------------------------------
-
-export type FfiDeclarations = { values: Map<string, string>; nested: Map<string, Set<string>>; types: Set<string> }
-
-/**
- * Parse the `declare module "bun:ffi"` block: 2-space members (functions,
- * consts, classes, enums, namespaces) + one nested level (namespace read),
- * plus the type-only surface (interfaces/types).
- */
-export function parseFfiDeclarations(md: string): FfiDeclarations {
-  const start = md.indexOf(`declare module "bun:ffi"`)
-  if (start === -1) throw new Error(`declare module "bun:ffi" not found`)
-  const body = md.slice(md.indexOf("{", start) + 1, md.lastIndexOf("}"))
-  const values = new Map<string, string>()
-  const nested = new Map<string, Set<string>>()
-  const types = new Set<string>()
-  let currentNs: string | undefined
-  for (const line of body.split("\n")) {
-    const ns = /^  (?:declare )?namespace (\w+)/.exec(line)
-    if (ns !== null) {
-      values.set(ns[1], "namespace")
-      nested.set(ns[1], new Set())
-      currentNs = ns[1]
-      continue
-    }
-    if (currentNs !== undefined && /^  \}/.test(line)) {
-      currentNs = undefined
-      continue
-    }
-    const member = /^    (?:declare )?(function|const|var|class) (\w+)/.exec(line)
-    if (member !== null && currentNs !== undefined) {
-      nested.get(currentNs)!.add(member[2])
-      continue
-    }
-    const decl = /^  (?:declare )?(function|const|var|class|enum) (\w+)/.exec(line)
-    if (decl !== null) {
-      values.set(decl[2], decl[1])
-      continue
-    }
-    const typeDecl = /^  (?:export )?(interface|type) (\w+)/.exec(line)
-    if (typeDecl !== null) types.add(typeDecl[2])
-  }
-  return { values, nested, types }
-}
-
-// --- surface matrix ----------------------------------------------------------
-
-export type SurfaceRow = {
-  symbol: string
-  types: string | null
-  runtime: string | null
-  reference: boolean
-  catalog: boolean
-  state: string
-}
-
-/** Declared module symbols that intentionally have no runtime export. */
-const TYPE_LEVEL_SYMBOLS = new Set(["FFIFunctionCallableSymbol"])
-
-/** Kind agreement between the declared kind and the runtime typeof. */
-function kindAgrees(kind: string, runtimeType: string): boolean | null {
-  if (kind === "function" || kind === "class") return runtimeType === "function"
-  if (kind === "enum" || kind === "namespace") return runtimeType === "object"
-  if (["const", "var"].includes(kind)) {
-    return ["function", "object", "string", "number", "boolean", "symbol", "bigint"].includes(runtimeType)
-  }
-  return null
-}
-
-export function buildSurface(args: {
-  reference: ReferenceInventory
-  runtime: Record<string, unknown>
-  typed: FfiDeclarations
-  catalog: (symbol: string) => boolean
-}): SurfaceRow[] {
-  const referenceNames = new Set([...args.reference.values()].flat())
-  const names = [...new Set([...args.typed.values.keys(), ...Object.keys(args.runtime), ...referenceNames])]
-    .filter((n) => n !== "default")
-    .sort()
-  const rows: SurfaceRow[] = []
-  for (const name of names) {
-    const declared = args.typed.values.get(name) ?? null
-    const value = args.runtime[name]
-    const runtimeType = value === undefined ? null : typeof value
-    const onReference = referenceNames.has(name)
-    const inCatalog = args.catalog(name)
-    const failures: string[] = []
-    let state = "valid"
-    if (runtimeType === null) {
-      if (TYPE_LEVEL_SYMBOLS.has(name) || args.typed.types.has(name)) {
-        failures.push("type-only (interface/type/brand — no runtime value — expected)")
-      } else {
-        failures.push("declared + referenced but absent from the runtime module")
-      }
-    } else if (declared === null) {
-      failures.push("runtime export with no bun-types declaration")
-    } else if (kindAgrees(declared, runtimeType) === false) {
-      failures.push(`declared ${declared}, runtime typeof ${runtimeType}`)
-    }
-    if (runtimeType !== null && declared === null) failures.push("untyped")
-    if (!onReference && runtimeType !== null) failures.push("no /reference/bun/ffi page")
-    if (failures.length === 0 && !inCatalog) failures.push("valid — not in audit catalog (informational)")
-    state = failures.length === 0 ? "valid" : failures.join("; ")
-    rows.push({ symbol: name, types: declared, runtime: runtimeType, reference: onReference, catalog: inCatalog, state })
-  }
-  // The stale default namespace copy: present, undocumented, narrower than the module.
-  const def = args.runtime.default as Record<string, unknown> | undefined
-  if (def !== undefined && typeof def === "object") {
-    rows.push({
-      symbol: "default",
-      types: null,
-      runtime: typeof def,
-      reference: false,
-      catalog: false,
-      state: `undocumented namespace copy (${Object.keys(def).length} members, omits cc/viewSource)`,
-    })
-  }
-  return rows
-}
-
-// --- conformance -------------------------------------------------------------
+// --- conformance ------------------------------------------------------------
 
 export type Tier = { tier: string; ok: boolean; detail: string }
 
@@ -305,11 +166,6 @@ export async function globalAliasTier(): Promise<Tier & { missing: string[] }> {
 
 // --- CLI ---------------------------------------------------------------------
 
-function catalogCovered(symbol: string): boolean {
-  const needles = ENTRIES.flatMap((e) => e.needles)
-  return needles.some((n) => n.includes(symbol) || symbol.includes(n.replace(/^Bun\./, "")))
-}
-
 export async function run(args: string[]): Promise<number> {
   const json = args.includes("--json")
   const [referenceHtml, ffiMd] = await Promise.all([
@@ -319,7 +175,19 @@ export async function run(args: string[]): Promise<number> {
   const { inventory, counts, mismatches } = parseReferencePage(referenceHtml)
   const runtime = (await import("bun:ffi")) as unknown as Record<string, unknown>
   const typed = parseFfiDeclarations(ffiMd)
-  const rows = buildSurface({ reference: inventory, runtime, typed, catalog: catalogCovered })
+  const rows = buildSurface({
+    reference: inventory,
+    runtime,
+    typed,
+    catalog: catalogCovered,
+    typeLevel: new Set(["FFIFunctionCallableSymbol"]),
+    resolveAlias: (name) => {
+      if (name === "default" && typeof runtime.default === "object" && runtime.default !== null) {
+        return `undocumented namespace copy (${Object.keys(runtime.default).length} members, omits cc/viewSource)`
+      }
+      return null
+    },
+  })
   const alias = await globalAliasTier()
   const conformance = await runConformance()
 

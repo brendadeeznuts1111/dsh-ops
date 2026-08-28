@@ -133,6 +133,12 @@ const COMMANDS: Cmd[] = [
     flags: "[--json]",
     run: (args) => spawnScript("ffi.ts", args),
   },
+  {
+    name: "conformance",
+    description: "module conformance registry: sqlite, test, workers, fetch (surface + tiers)",
+    flags: "[module] [--json]",
+    run: (args) => spawnScript("conformance.ts", args),
+  },
 ]
 
 function pad(cell: string, width: number): string {

@@ -97,7 +97,13 @@ export const TOPICS: Topic[] = [
     entry("CSRF Protection", "Bun.CSRF.generate", ["Bun.CSRF.generate"]),
     entry("CSRF Protection", "Bun.CSRF.verify", ["Bun.CSRF.verify"]),
   ]),
-  topic("SQLite", [entry("SQLite", "bun:sqlite", ["bun:sqlite"])]),
+  topic("SQLite", [
+    entry("SQLite", "bun:sqlite", ["bun:sqlite"]),
+    entry("SQLite", "bun:sqlite Database", ["new Database("]),
+    entry("SQLite", "bun:sqlite Statement", ["Statement"]),
+    entry("SQLite", "bun:sqlite SQLiteError", ["SQLiteError"]),
+    entry("SQLite", "bun:sqlite constants", ["SQLITE_"]),
+  ]),
   topic("SQL Client", [
     entry("SQL Client", "Bun.SQL", ["Bun.SQL"]),
     entry("SQL Client", "Bun.sql (tagged)", ["Bun.sql`"]),
@@ -129,7 +135,12 @@ export const TOPICS: Topic[] = [
     entry("DNS", "Bun.dns.prefetch", ["Bun.dns.prefetch"]),
     entry("DNS", "Bun.dns.getCacheStats", ["Bun.dns.getCacheStats"]),
   ]),
-  topic("Testing", [entry("Testing", "bun:test", ["bun:test"])]),
+  topic("Testing", [
+    entry("Testing", "bun:test", ["bun:test"]),
+    entry("Testing", "bun:test expect", ["expect("]),
+    entry("Testing", "bun:test mock", ["mock("]),
+    entry("Testing", "bun:test spyOn", ["spyOn("]),
+  ]),
   topic("Workers", [
     entry("Workers", "new Worker()", ["new Worker("]),
     entry("Workers", "Bun.isMainThread", ["Bun.isMainThread"]),

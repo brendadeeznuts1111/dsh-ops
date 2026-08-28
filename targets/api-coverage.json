@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-08-28T10:48:47.810Z",
+  "generatedAt": "2026-08-28T11:32:14.187Z",
   "docsPagesFetched": 30,
   "rows": [
     {
@@ -369,14 +369,58 @@
     {
       "api": "bun:sqlite",
       "topic": "SQLite",
-      "runtime": false,
+      "runtime": true,
       "docsPages": [
         "http/server",
         "sqlite",
         "nodejs-compat"
       ],
       "inTable": true,
-      "anomaly": "runtime-n/a"
+      "anomaly": "ok"
+    },
+    {
+      "api": "bun:sqlite Database",
+      "topic": "SQLite",
+      "runtime": true,
+      "docsPages": [
+        "http/server",
+        "sqlite"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
+    },
+    {
+      "api": "bun:sqlite Statement",
+      "topic": "SQLite",
+      "runtime": true,
+      "docsPages": [
+        "sqlite",
+        "sql",
+        "module-resolution"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
+    },
+    {
+      "api": "bun:sqlite SQLiteError",
+      "topic": "SQLite",
+      "runtime": true,
+      "docsPages": [
+        "sql"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
+    },
+    {
+      "api": "bun:sqlite constants",
+      "topic": "SQLite",
+      "runtime": true,
+      "docsPages": [
+        "sqlite",
+        "sql"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
     },
     {
       "api": "Bun.SQL",
@@ -620,6 +664,41 @@
       ],
       "inTable": true,
       "anomaly": "ok"
+    },
+    {
+      "api": "bun:test expect",
+      "topic": "Testing",
+      "runtime": true,
+      "docsPages": [
+        "networking/tcp",
+        "webview",
+        "sqlite",
+        "sql",
+        "redis",
+        "ffi",
+        "utils",
+        "nodejs-compat"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
+    },
+    {
+      "api": "bun:test mock",
+      "topic": "Testing",
+      "runtime": false,
+      "docsPages": [
+        "nodejs-compat"
+      ],
+      "inTable": false,
+      "anomaly": "runtime-n/a"
+    },
+    {
+      "api": "bun:test spyOn",
+      "topic": "Testing",
+      "runtime": true,
+      "docsPages": [],
+      "inTable": false,
+      "anomaly": "undocumented"
     },
     {
       "api": "new Worker()",
