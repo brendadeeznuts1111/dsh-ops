@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-08-28T00:11:31.800Z",
+  "fetchedAt": "2026-08-28T05:59:06.911Z",
   "linkCoverage": 0.6931818181818182,
   "prose": [
     "child-process :: ts See Typescript Definitions expandable",
@@ -40,6 +40,33 @@
     "csrf :: Bun.serve: Bun.serve without a fetch handler",
     "cookies :: Bun.serve: Bun.serve without a fetch handler",
     "image :: Bun.serve: Bun.serve without a fetch handler"
+  ],
+  "brokenSyntax": [
+    "networking/dns :: ts :: AggregateError: Parse error",
+    "http/websockets :: ts server.ts icon=\"/icons/typescript.svg\" :: AggregateError: Parse error",
+    "transpiler :: ts transpile.ts icon=\"/icons/typescript.svg\" :: AggregateError: Parse error",
+    "transpiler :: ts See Typescript Definitions expandable :: AggregateError: Parse error",
+    "file-system-router :: ts router.ts :: AggregateError: Parse error",
+    "file-system-router :: ts :: AggregateError: Parse error",
+    "file-system-router :: ts :: AggregateError: Parse error",
+    "file-system-router :: ts :: BuildMessage: Unexpected {",
+    "sqlite :: ts db.ts icon=\"/icons/typescript.svg\" :: AggregateError: Parse error",
+    "sqlite :: ts db.ts icon=\"/icons/typescript.svg\" :: BuildMessage: \"query\" has already been declared",
+    "sql :: ts :: BuildMessage: \"result\" has already been declared",
+    "sql :: ts :: AggregateError: Parse error",
+    "sql :: ts :: AggregateError: Parse error",
+    "sql :: ts :: AggregateError: Parse error",
+    "sql :: ts :: BuildMessage: \"sql\" has already been declared",
+    "ffi :: ts :: AggregateError: Parse error",
+    "ffi :: ts :: BuildMessage: Unexpected const",
+    "workers :: ts :: AggregateError: Parse error",
+    "workers :: js :: AggregateError: Parse error",
+    "cookies :: ts title=\"constructors.ts\" icon=\"/icons/typescript.svg\" :: AggregateError: Parse error",
+    "module-resolution :: ts index.ts icon=\"/icons/typescript.svg\" :: BuildMessage: \"hello\" has already been declared",
+    "module-resolution :: ts index.ts icon=\"/icons/typescript.svg\" :: AggregateError: Parse error",
+    "module-resolution :: ts index.ts icon=\"/icons/typescript.svg\" :: BuildMessage: \"stuff\" has already been declared",
+    "module-resolution :: ts :: BuildMessage: \"hello\" has already been declared",
+    "utils :: ts :: BuildMessage: Unexpected ❯"
   ],
   "fenceCount": 646
 }

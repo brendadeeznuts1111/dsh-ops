@@ -15,6 +15,10 @@
     <string>web</string>
     <string>--trusted-host</string>
     <string>dsh.misson-control.com</string>
+    <string>--cloudflare-access-issuer</string>
+    <string>https://factory-wager.cloudflareaccess.com</string>
+    <string>--cloudflare-access-audience</string>
+    <string>788a7abba2909575afd6f2d44b2a27802373ea23b91bcfc6b073494c272308cf</string>
     <string>--no-open</string>
   </array>
   <key>EnvironmentVariables</key>

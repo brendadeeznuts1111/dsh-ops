@@ -139,12 +139,31 @@ export async function run(args: string[] = []): Promise<void> {
   }
   const linkCoverage = linked.length / (linked.length + unlinked.length)
 
-  // P0: prose + content rules
+  // P0: prose + content rules + syntax validation
   const proseFences = fences.filter((f) => f.meta.prose.length > 0)
   const violations: Array<{ page: string; info: string; violation: string }> = []
   for (const fence of fences) {
     const violation = contentViolations(fence)
     if (violation !== null) violations.push({ page: fence.page, info: fence.info, violation })
+  }
+
+  // Syntax validation: every code-language fence must transpile. Doc snippets
+  // use `...` as an omission placeholder — normalized before parsing.
+  const TRANSPILE: Record<string, "ts" | "tsx" | "js" | "jsx"> = {
+    ts: "ts", typescript: "ts", tsx: "tsx", js: "js", jsx: "jsx",
+  }
+  const broken: Array<{ page: string; info: string; error: string }> = []
+  for (const fence of fences) {
+    const loader = TRANSPILE[fence.meta.language]
+    if (loader === undefined) continue
+    const code = fence.code
+      .replace(/^[ \t]*\.\.\.[ \t]*$/gm, "null")
+      .replace(/\{\s*\.\.\.\s*\}/g, "{}")
+    try {
+      new Bun.Transpiler({ loader }).transformSync(code)
+    } catch (error) {
+      broken.push({ page: fence.page, info: fence.info, error: String(error).split("\n")[0] })
+    }
   }
 
   // P1: cross-reference
@@ -175,6 +194,7 @@ export async function run(args: string[] = []): Promise<void> {
     orphaned,
     hidden,
     contentViolations: violations.map((v) => `${v.page} :: ${v.violation}`),
+    brokenSyntax: broken.map((b) => `${b.page} :: ${b.info} :: ${b.error}`),
     fenceCount: fences.length,
   }
   await Bun.write(SNAPSHOT, JSON.stringify(current, null, 2))
@@ -190,7 +210,14 @@ export async function run(args: string[] = []): Promise<void> {
     return
   }
 
-  console.log(`radar: ${fences.length} fences across ${pages.filter((p) => p.md.length > 0).length} pages · link coverage ${pct(linkCoverage)}`)
+  console.log(`radar: ${fences.length} fences across ${pages.filter((p) => p.md.length > 0).length} pages`)
+
+  if (broken.length > 0) {
+    console.log(styleText("red", `\n💥 broken examples — fail Bun.Transpiler parsing (${broken.length}):`))
+    for (const b of broken) console.log(styleText("red", `  💥 [${b.page}] \`${b.info}\` → ${b.error.slice(0, 120)}`))
+  } else {
+    console.log(styleText("green", "\n✅ syntax validation: every code fence transpiles"))
+  }
 
   if (violations.length > 0) {
     console.log(styleText("red", `\n🚨 content-rule violations (${violations.length}):`))

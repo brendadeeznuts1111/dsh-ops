@@ -1,0 +1,188 @@
+{
+  "generatedAt": "2026-08-28T06:06:13.331Z",
+  "typesDir": "/Users/nolarose/code/PPH-Opps/node_modules/bun-types",
+  "typedMembers": [
+    "__internal",
+    "env",
+    "argv",
+    "which",
+    "stringWidth",
+    "stripANSI",
+    "sliceAnsi",
+    "wrapAnsi",
+    "TOML",
+    "XML",
+    "JSONC",
+    "JSONL",
+    "YAML",
+    "markdown",
+    "JSON5",
+    "resolveSync",
+    "resolve",
+    "write",
+    "concatArrayBuffers",
+    "readableStreamToArrayBuffer",
+    "readableStreamToFormData",
+    "readableStreamToArray",
+    "escapeHTML",
+    "pathToFileURL",
+    "peek",
+    "fileURLToPath",
+    "ArrayBufferSink",
+    "dns",
+    "CSRF",
+    "hash",
+    "deepEquals",
+    "deepMatch",
+    "Transpiler",
+    "Build",
+    "Password",
+    "password",
+    "secrets",
+    "build",
+    "file",
+    "embeddedFiles",
+    "isStandaloneExecutable",
+    "allocUnsafe",
+    "inspect",
+    "mmap",
+    "stdout",
+    "stderr",
+    "stdin",
+    "color",
+    "semver",
+    "unsafe",
+    "enableANSIColors",
+    "main",
+    "gc",
+    "nanoseconds",
+    "generateHeapSnapshot",
+    "shrink",
+    "openInEditor",
+    "fetch",
+    "CryptoHasher",
+    "sleep",
+    "sleepSync",
+    "sha",
+    "SHA1",
+    "MD5",
+    "MD4",
+    "SHA224",
+    "SHA512",
+    "SHA384",
+    "SHA256",
+    "SHA512_256",
+    "deflateSync",
+    "gzipSync",
+    "inflateSync",
+    "gunzipSync",
+    "zstdCompressSync",
+    "zstdCompress",
+    "zstdDecompressSync",
+    "zstdDecompress",
+    "plugin",
+    "isMainThread",
+    "connect",
+    "listen",
+    "udp",
+    "Spawn",
+    "spawn",
+    "spawnSync",
+    "cron",
+    "Terminal",
+    "FileSystemRouter",
+    "version",
+    "version_with_sha",
+    "revision",
+    "indexOfLine",
+    "Image",
+    "WebView",
+    "randomUUIDv7",
+    "randomUUIDv5",
+    "Cookie",
+    "CookieMap"
+  ],
+  "typedMissingRuntime": [
+    "__internal",
+    "Build",
+    "Password",
+    "udp",
+    "Spawn"
+  ],
+  "runtimeUntyped": [
+    "$",
+    "Archive",
+    "FFI",
+    "Glob",
+    "S3Client",
+    "s3",
+    "udpSocket",
+    "readableStreamToBytes",
+    "readableStreamToBlob",
+    "readableStreamToJSON",
+    "readableStreamToText",
+    "sql",
+    "postgres",
+    "SQL",
+    "serve",
+    "RedisClient",
+    "redis"
+  ],
+  "catalogGaps": [],
+  "nested": [
+    {
+      "name": "XML",
+      "nested": [
+        "parse",
+        "stringify"
+      ]
+    },
+    {
+      "name": "peek",
+      "nested": [
+        "status"
+      ]
+    },
+    {
+      "name": "dns",
+      "nested": [
+        "ADDRCONFIG",
+        "ALL",
+        "V4MAPPED",
+        "getCacheStats",
+        "lookup",
+        "prefetch"
+      ]
+    },
+    {
+      "name": "CSRF",
+      "nested": [
+        "generate",
+        "verify"
+      ]
+    },
+    {
+      "name": "inspect",
+      "nested": [
+        "custom",
+        "table"
+      ]
+    },
+    {
+      "name": "semver",
+      "nested": [
+        "order",
+        "satisfies"
+      ]
+    },
+    {
+      "name": "unsafe",
+      "nested": [
+        "arrayBufferToString",
+        "gcAggressionLevel",
+        "memoryFootprint",
+        "mimallocDump"
+      ]
+    }
+  ]
+}

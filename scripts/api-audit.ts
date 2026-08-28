@@ -69,6 +69,7 @@ export const TOPICS: Topic[] = [
   topic("Child Processes", [
     entry("Child Processes", "Bun.spawn", ["Bun.spawn("]),
     entry("Child Processes", "Bun.spawnSync", ["Bun.spawnSync"]),
+    entry("Child Processes", "Bun.Terminal (PTY)", ["Bun.Terminal"]),
   ]),
   topic("TCP Sockets", [
     entry("TCP Sockets", "Bun.listen", ["Bun.listen"]),
@@ -88,6 +89,9 @@ export const TOPICS: Topic[] = [
     entry("Hashing", "Bun.hash", ["Bun.hash("]),
     entry("Hashing", "Bun.CryptoHasher", ["Bun.CryptoHasher"]),
     entry("Hashing", "Bun.sha", ["Bun.sha("]),
+    // Typed hash-algorithm constants (bun.d.ts): SHA-2 family + SHA-1/MD.
+    entry("Hashing", "SHA-2 constants", ["Bun.SHA224", "Bun.SHA256", "Bun.SHA384", "Bun.SHA512", "Bun.SHA512_256"]),
+    entry("Hashing", "SHA-1 / MD constants", ["Bun.SHA1", "Bun.MD4", "Bun.MD5"]),
   ]),
   topic("CSRF Protection", [
     entry("CSRF Protection", "Bun.CSRF.generate", ["Bun.CSRF.generate"]),
@@ -97,6 +101,7 @@ export const TOPICS: Topic[] = [
   topic("SQL Client", [
     entry("SQL Client", "Bun.SQL", ["Bun.SQL"]),
     entry("SQL Client", "Bun.sql (tagged)", ["Bun.sql`"]),
+    entry("SQL Client", "Bun.postgres", ["Bun.postgres"]),
   ]),
   topic("Redis (Valkey) Client", [
     entry("Redis (Valkey) Client", "Bun.RedisClient", ["Bun.RedisClient"]),
@@ -109,7 +114,10 @@ export const TOPICS: Topic[] = [
     entry("DNS", "Bun.dns.getCacheStats", ["Bun.dns.getCacheStats"]),
   ]),
   topic("Testing", [entry("Testing", "bun:test", ["bun:test"])]),
-  topic("Workers", [entry("Workers", "new Worker()", ["new Worker("])]),
+  topic("Workers", [
+    entry("Workers", "new Worker()", ["new Worker("]),
+    entry("Workers", "Bun.isMainThread", ["Bun.isMainThread"]),
+  ]),
   topic("Module Loaders", [entry("Module Loaders", "Bun.plugin", ["Bun.plugin"])]),
   topic("Glob", [entry("Glob", "Bun.Glob", ["Bun.Glob"])]),
   topic("Cookies", [
@@ -133,12 +141,23 @@ export const TOPICS: Topic[] = [
     entry("Utilities", "Bun.wrapAnsi()", ["Bun.wrapAnsi"]),
   ]),
   topic("Sleep & Timing", [
+    entry("Sleep & Timing", "Bun.cron()", ["Bun.cron("]),
     entry("Sleep & Timing", "Bun.sleep()", ["Bun.sleep("]),
     entry("Sleep & Timing", "Bun.sleepSync()", ["Bun.sleepSync"]),
     entry("Sleep & Timing", "Bun.nanoseconds()", ["Bun.nanoseconds"]),
   ]),
-  topic("Random & UUID", [entry("Random & UUID", "Bun.randomUUIDv7()", ["Bun.randomUUIDv7"])]),
-  topic("System & Environment", [entry("System & Environment", "Bun.which()", ["Bun.which"])]),
+  topic("Random & UUID", [
+    entry("Random & UUID", "Bun.randomUUIDv7()", ["Bun.randomUUIDv7"]),
+    entry("Random & UUID", "Bun.randomUUIDv5()", ["Bun.randomUUIDv5"]),
+  ]),
+  topic("System & Environment", [
+    entry("System & Environment", "Bun.which()", ["Bun.which"]),
+    entry("System & Environment", "Bun.argv", ["Bun.argv"]),
+    entry("System & Environment", "Bun.secrets", ["Bun.secrets"]),
+    entry("System & Environment", "Bun.enableANSIColors", ["Bun.enableANSIColors"]),
+    entry("System & Environment", "Bun.isStandaloneExecutable", ["Bun.isStandaloneExecutable"]),
+    entry("System & Environment", "Bun.embeddedFiles", ["Bun.embeddedFiles"]),
+  ]),
   topic("Comparison & Inspection", [
     entry("Comparison & Inspection", "Bun.peek()", ["Bun.peek"]),
     entry("Comparison & Inspection", "Bun.deepEquals()", ["Bun.deepEquals"]),
@@ -151,6 +170,7 @@ export const TOPICS: Topic[] = [
   topic("String & Text Processing", [
     entry("String & Text Processing", "Bun.escapeHTML()", ["Bun.escapeHTML"]),
     entry("String & Text Processing", "Bun.stringWidth()", ["Bun.stringWidth"]),
+    entry("String & Text Processing", "Bun.sliceAnsi()", ["Bun.sliceAnsi"]),
     entry("String & Text Processing", "Bun.indexOfLine", ["Bun.indexOfLine"]),
   ]),
   topic("URL & Path Utilities", [
@@ -158,6 +178,7 @@ export const TOPICS: Topic[] = [
     entry("URL & Path Utilities", "Bun.pathToFileURL()", ["Bun.pathToFileURL"]),
   ]),
   topic("Compression", [
+    entry("Compression", "Bun.Archive (tar)", ["Bun.Archive"]),
     entry("Compression", "Bun.gzipSync()", ["Bun.gzipSync"]),
     entry("Compression", "Bun.gunzipSync()", ["Bun.gunzipSync"]),
     entry("Compression", "Bun.deflateSync()", ["Bun.deflateSync"]),
@@ -186,6 +207,10 @@ export const TOPICS: Topic[] = [
   topic("Parsing & Formatting", [
     entry("Parsing & Formatting", "Bun.semver", ["Bun.semver"]),
     entry("Parsing & Formatting", "Bun.TOML.parse", ["Bun.TOML"]),
+    entry("Parsing & Formatting", "Bun.YAML.parse", ["Bun.YAML"]),
+    entry("Parsing & Formatting", "Bun.JSON5.parse", ["Bun.JSON5"]),
+    entry("Parsing & Formatting", "Bun.JSONC.parse", ["Bun.JSONC"]),
+    entry("Parsing & Formatting", "Bun.JSONL.parse", ["Bun.JSONL"]),
     entry("Parsing & Formatting", "Bun.XML", ["Bun.XML"]),
     // Per-member: the runtime exposes four; /docs/runtime/markdown documents
     // three — .ansi exists at runtime but is only shown as a render() example.
@@ -199,6 +224,8 @@ export const TOPICS: Topic[] = [
   topic("Low-level / Internals", [
     entry("Low-level / Internals", "Bun.mmap", ["Bun.mmap"]),
     entry("Low-level / Internals", "Bun.gc", ["Bun.gc"]),
+    entry("Low-level / Internals", "Bun.shrink", ["Bun.shrink"]),
+    entry("Low-level / Internals", "Bun.unsafe", ["Bun.unsafe"]),
     entry("Low-level / Internals", "Bun.generateHeapSnapshot", ["Bun.generateHeapSnapshot"]),
     entry("Low-level / Internals", "bun:jsc", ["bun:jsc"]),
   ]),
