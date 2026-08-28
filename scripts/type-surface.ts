@@ -13,8 +13,7 @@
 
 import { ENTRIES } from "./api-audit.ts"
 import { styleText } from "node:util"
-
-const TYPES_DIR = "/Users/nolarose/code/PPH-Opps/node_modules/bun-types"
+import { TYPES_DIR } from "./types-dir.ts"
 
 type Member = { name: string; kind: string; nested: Set<string> }
 

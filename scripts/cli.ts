@@ -127,6 +127,12 @@ const COMMANDS: Cmd[] = [
     flags: "[--json]",
     run: async (args) => (await import("./flags.ts")).run(args),
   },
+  {
+    name: "ffi",
+    description: "bun:ffi full conformance: 4-way surface matrix + execution tiers",
+    flags: "[--json]",
+    run: (args) => spawnScript("ffi.ts", args),
+  },
 ]
 
 function pad(cell: string, width: number): string {

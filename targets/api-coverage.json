@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-08-28T06:11:47.218Z",
+  "generatedAt": "2026-08-28T10:48:47.810Z",
   "docsPagesFetched": 30,
   "rows": [
     {
@@ -23,27 +23,8 @@
       "topic": "Shell",
       "runtime": false,
       "docsPages": [
-        "child-process",
-        "networking/tcp",
-        "networking/udp",
-        "networking/dns",
-        "http/server",
-        "http/websockets",
-        "transpiler",
-        "html-rewriter",
-        "webview",
-        "hashing",
-        "csrf",
         "sqlite",
-        "sql",
-        "redis",
-        "ffi",
-        "cookies",
-        "module-resolution",
-        "utils",
-        "xml",
-        "markdown",
-        "image"
+        "markdown"
       ],
       "inTable": true,
       "anomaly": "runtime-n/a"
@@ -458,6 +439,145 @@
         "ffi"
       ],
       "inTable": true,
+      "anomaly": "ok"
+    },
+    {
+      "api": "Bun.FFI",
+      "topic": "FFI (Foreign Function Interface)",
+      "runtime": true,
+      "docsPages": [
+        "ffi"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
+    },
+    {
+      "api": "bun:ffi dlopen",
+      "topic": "FFI (Foreign Function Interface)",
+      "runtime": true,
+      "docsPages": [
+        "ffi",
+        "node-api"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
+    },
+    {
+      "api": "bun:ffi linkSymbols",
+      "topic": "FFI (Foreign Function Interface)",
+      "runtime": true,
+      "docsPages": [
+        "ffi"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
+    },
+    {
+      "api": "bun:ffi CFunction",
+      "topic": "FFI (Foreign Function Interface)",
+      "runtime": true,
+      "docsPages": [
+        "ffi"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
+    },
+    {
+      "api": "bun:ffi JSCallback",
+      "topic": "FFI (Foreign Function Interface)",
+      "runtime": true,
+      "docsPages": [
+        "ffi"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
+    },
+    {
+      "api": "bun:ffi CString",
+      "topic": "FFI (Foreign Function Interface)",
+      "runtime": true,
+      "docsPages": [
+        "ffi"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
+    },
+    {
+      "api": "bun:ffi FFIType",
+      "topic": "FFI (Foreign Function Interface)",
+      "runtime": true,
+      "docsPages": [
+        "ffi"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
+    },
+    {
+      "api": "bun:ffi suffix",
+      "topic": "FFI (Foreign Function Interface)",
+      "runtime": true,
+      "docsPages": [
+        "ffi"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
+    },
+    {
+      "api": "bun:ffi ptr",
+      "topic": "FFI (Foreign Function Interface)",
+      "runtime": true,
+      "docsPages": [
+        "ffi"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
+    },
+    {
+      "api": "bun:ffi toBuffer",
+      "topic": "FFI (Foreign Function Interface)",
+      "runtime": true,
+      "docsPages": [
+        "ffi"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
+    },
+    {
+      "api": "bun:ffi toArrayBuffer",
+      "topic": "FFI (Foreign Function Interface)",
+      "runtime": true,
+      "docsPages": [
+        "ffi"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
+    },
+    {
+      "api": "bun:ffi viewSource",
+      "topic": "FFI (Foreign Function Interface)",
+      "runtime": true,
+      "docsPages": [],
+      "inTable": false,
+      "anomaly": "undocumented"
+    },
+    {
+      "api": "bun:ffi cc",
+      "topic": "FFI (Foreign Function Interface)",
+      "runtime": true,
+      "docsPages": [
+        "ffi"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
+    },
+    {
+      "api": "bun:ffi read",
+      "topic": "FFI (Foreign Function Interface)",
+      "runtime": true,
+      "docsPages": [
+        "ffi"
+      ],
+      "inTable": false,
       "anomaly": "ok"
     },
     {
@@ -1722,6 +1842,16 @@
     },
     {
       "api": "node:child_process",
+      "topic": "Node Compatibility",
+      "runtime": true,
+      "docsPages": [
+        "nodejs-compat"
+      ],
+      "inTable": false,
+      "anomaly": "ok"
+    },
+    {
+      "api": "node:vm",
       "topic": "Node Compatibility",
       "runtime": true,
       "docsPages": [

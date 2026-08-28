@@ -18,6 +18,9 @@ import { ENTRIES } from "./api-audit.ts"
 
 // --- runtime probe -----------------------------------------------------------
 
+/** bun:ffi module surface — the FFI entry family probes the real module object. */
+const FFI = (await import("bun:ffi")) as unknown as Record<string, unknown>
+
 /** Entries whose runtime presence is not a Bun.* property walk. */
 const RUNTIME_SPECIAL: Record<string, () => boolean> = {
   "$ (shell)": () => typeof ($ as unknown) === "function",
@@ -25,7 +28,21 @@ const RUNTIME_SPECIAL: Record<string, () => boolean> = {
   "new Worker()": () => typeof Worker === "function",
   HTMLRewriter: () => typeof HTMLRewriter === "function",
   "bun:sqlite": () => typeof Bun.sqlite === "function",
-  "bun:ffi": () => true, // module presence probed via import below
+  "bun:ffi": () => typeof FFI.dlopen === "function",
+  "bun:ffi cc": () => typeof FFI.cc === "function",
+  "bun:ffi read": () => typeof FFI.read === "object",
+  "bun:ffi dlopen": () => typeof FFI.dlopen === "function",
+  "bun:ffi linkSymbols": () => typeof FFI.linkSymbols === "function",
+  "bun:ffi CFunction": () => typeof FFI.CFunction === "function",
+  "bun:ffi JSCallback": () => typeof FFI.JSCallback === "function",
+  "bun:ffi CString": () => typeof FFI.CString === "function",
+  "bun:ffi FFIType": () => typeof FFI.FFIType === "object",
+  "bun:ffi suffix": () => typeof FFI.suffix === "string",
+  "bun:ffi ptr": () => typeof FFI.ptr === "function",
+  "bun:ffi toBuffer": () => typeof FFI.toBuffer === "function",
+  "bun:ffi toArrayBuffer": () => typeof FFI.toArrayBuffer === "function",
+  "bun:ffi viewSource": () => typeof FFI.viewSource === "function",
+  "Bun.FFI": () => typeof (Bun as { FFI?: unknown }).FFI === "object",
   "bun:jsc": () => true,
   "bun:test": () => true,
   "Node-API": () => true, // native add-on surface; not a JS-visible global
@@ -161,7 +178,12 @@ export async function main(): Promise<void> {
     const runtime = runtimePresent(e.api, e.needles)
     const docsPages = docs
       .filter((p) => {
-        const direct = e.needles.some((needle) => p.md.includes(needle.replace(/[(`].*$/, "")))
+        // Short needles (e.g. "cc(") must keep their parens — stripping would
+        // leave a generic substring ("cc") that matches prose like "according".
+        const direct = e.needles.some((needle) => {
+          const stripped = needle.replace(/[(`].*$/, "")
+          return p.md.includes(stripped.length <= 3 ? needle : stripped)
+        })
         const alias = aliases(e.api, e.needles).some((word) => mentionsWord(p.md, word))
         return direct || alias
       })

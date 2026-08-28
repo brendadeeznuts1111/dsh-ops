@@ -1,0 +1,305 @@
+{
+  "generatedAt": "2026-08-28T10:46:11.715Z",
+  "reference": {
+    "counts": {
+      "Functions": 8,
+      "Classes": 1,
+      "Interfaces": 6,
+      "Types": 6,
+      "Variables": 3,
+      "Enums": 1,
+      "Namespaces": 1
+    },
+    "mismatches": []
+  },
+  "runtimeExports": [
+    "CFunction",
+    "CString",
+    "FFIType",
+    "JSCallback",
+    "cc",
+    "default",
+    "dlopen",
+    "linkSymbols",
+    "native",
+    "ptr",
+    "read",
+    "suffix",
+    "toArrayBuffer",
+    "toBuffer",
+    "viewSource"
+  ],
+  "undocumentedRuntimeExports": [
+    "native",
+    "default"
+  ],
+  "matrix": [
+    {
+      "symbol": "CFunction",
+      "types": "function",
+      "runtime": "function",
+      "reference": true,
+      "catalog": true,
+      "state": "valid"
+    },
+    {
+      "symbol": "CString",
+      "types": "const",
+      "runtime": "function",
+      "reference": true,
+      "catalog": true,
+      "state": "valid"
+    },
+    {
+      "symbol": "CStringConstructor",
+      "types": null,
+      "runtime": null,
+      "reference": true,
+      "catalog": true,
+      "state": "type-only (interface/type/brand — no runtime value — expected)"
+    },
+    {
+      "symbol": "ConvertFns",
+      "types": null,
+      "runtime": null,
+      "reference": true,
+      "catalog": false,
+      "state": "type-only (interface/type/brand — no runtime value — expected)"
+    },
+    {
+      "symbol": "FFIFunction",
+      "types": null,
+      "runtime": null,
+      "reference": true,
+      "catalog": true,
+      "state": "type-only (interface/type/brand — no runtime value — expected)"
+    },
+    {
+      "symbol": "FFIFunctionCallableSymbol",
+      "types": "const",
+      "runtime": null,
+      "reference": true,
+      "catalog": true,
+      "state": "type-only (interface/type/brand — no runtime value — expected)"
+    },
+    {
+      "symbol": "FFIType",
+      "types": "enum",
+      "runtime": "object",
+      "reference": true,
+      "catalog": true,
+      "state": "valid"
+    },
+    {
+      "symbol": "FFITypeOrString",
+      "types": null,
+      "runtime": null,
+      "reference": true,
+      "catalog": true,
+      "state": "type-only (interface/type/brand — no runtime value — expected)"
+    },
+    {
+      "symbol": "FFITypeStringToType",
+      "types": null,
+      "runtime": null,
+      "reference": true,
+      "catalog": true,
+      "state": "type-only (interface/type/brand — no runtime value — expected)"
+    },
+    {
+      "symbol": "FFITypeToArgsType",
+      "types": null,
+      "runtime": null,
+      "reference": true,
+      "catalog": true,
+      "state": "type-only (interface/type/brand — no runtime value — expected)"
+    },
+    {
+      "symbol": "FFITypeToReturnsType",
+      "types": null,
+      "runtime": null,
+      "reference": true,
+      "catalog": true,
+      "state": "type-only (interface/type/brand — no runtime value — expected)"
+    },
+    {
+      "symbol": "JSCallback",
+      "types": "class",
+      "runtime": "function",
+      "reference": true,
+      "catalog": true,
+      "state": "valid"
+    },
+    {
+      "symbol": "Library",
+      "types": null,
+      "runtime": null,
+      "reference": true,
+      "catalog": false,
+      "state": "type-only (interface/type/brand — no runtime value — expected)"
+    },
+    {
+      "symbol": "Pointer",
+      "types": null,
+      "runtime": null,
+      "reference": true,
+      "catalog": false,
+      "state": "type-only (interface/type/brand — no runtime value — expected)"
+    },
+    {
+      "symbol": "Symbols",
+      "types": null,
+      "runtime": null,
+      "reference": true,
+      "catalog": true,
+      "state": "type-only (interface/type/brand — no runtime value — expected)"
+    },
+    {
+      "symbol": "ToFFIType",
+      "types": null,
+      "runtime": null,
+      "reference": true,
+      "catalog": true,
+      "state": "type-only (interface/type/brand — no runtime value — expected)"
+    },
+    {
+      "symbol": "cc",
+      "types": "function",
+      "runtime": "function",
+      "reference": true,
+      "catalog": true,
+      "state": "valid"
+    },
+    {
+      "symbol": "dlopen",
+      "types": "function",
+      "runtime": "function",
+      "reference": true,
+      "catalog": true,
+      "state": "valid"
+    },
+    {
+      "symbol": "linkSymbols",
+      "types": "function",
+      "runtime": "function",
+      "reference": true,
+      "catalog": true,
+      "state": "valid"
+    },
+    {
+      "symbol": "native",
+      "types": null,
+      "runtime": "object",
+      "reference": false,
+      "catalog": false,
+      "state": "runtime export with no bun-types declaration; untyped; no /reference/bun/ffi page"
+    },
+    {
+      "symbol": "ptr",
+      "types": "function",
+      "runtime": "function",
+      "reference": true,
+      "catalog": true,
+      "state": "valid"
+    },
+    {
+      "symbol": "read",
+      "types": "namespace",
+      "runtime": "object",
+      "reference": true,
+      "catalog": true,
+      "state": "valid"
+    },
+    {
+      "symbol": "suffix",
+      "types": "const",
+      "runtime": "string",
+      "reference": true,
+      "catalog": true,
+      "state": "valid"
+    },
+    {
+      "symbol": "toArrayBuffer",
+      "types": "function",
+      "runtime": "function",
+      "reference": true,
+      "catalog": true,
+      "state": "valid"
+    },
+    {
+      "symbol": "toBuffer",
+      "types": "function",
+      "runtime": "function",
+      "reference": true,
+      "catalog": true,
+      "state": "valid"
+    },
+    {
+      "symbol": "viewSource",
+      "types": "function",
+      "runtime": "function",
+      "reference": true,
+      "catalog": true,
+      "state": "valid"
+    },
+    {
+      "symbol": "default",
+      "types": null,
+      "runtime": "object",
+      "reference": false,
+      "catalog": false,
+      "state": "undocumented namespace copy (14 members, omits cc/viewSource)"
+    }
+  ],
+  "globalAlias": {
+    "tier": "Bun.FFI global",
+    "ok": false,
+    "detail": "hidden alias with 8/15 module members (omits CFunction, FFIType, JSCallback, cc, default, native, suffix) — untyped + undocumented",
+    "missing": [
+      "CFunction",
+      "FFIType",
+      "JSCallback",
+      "cc",
+      "default",
+      "native",
+      "suffix"
+    ]
+  },
+  "conformance": [
+    {
+      "tier": "dlopen",
+      "ok": true,
+      "detail": "sqlite3 3.51.0 (libversion_number 3051000)"
+    },
+    {
+      "tier": "cstring",
+      "ok": true,
+      "detail": "CString(\"dsh-ffi-ok\") length 10 · cstring return = plain string"
+    },
+    {
+      "tier": "memory",
+      "ok": true,
+      "detail": "read.i32 42 · toBuffer alias true · toArrayBuffer 16B"
+    },
+    {
+      "tier": "cc",
+      "ok": true,
+      "detail": "TinyCC add7(35) = 42"
+    },
+    {
+      "tier": "callback",
+      "ok": true,
+      "detail": "apply_cb(jsCb.ptr, 21) = 142 (native → JS round trip)"
+    },
+    {
+      "tier": "viewSource",
+      "ok": true,
+      "detail": "1 generated line(s)"
+    },
+    {
+      "tier": "enum/suffix",
+      "ok": true,
+      "detail": "suffix \"dylib\" · FFIType cstring=14 function=17"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
-  "validatedAt": "2026-08-28T07:00:03.720Z",
-  "total": 132,
+  "validatedAt": "2026-08-28T10:46:22.699Z",
+  "total": 158,
   "errors": 0,
-  "warnings": 15,
+  "warnings": 16,
   "tableRows": [
     {
       "symbol": "__internal",
@@ -1062,9 +1062,9 @@
       "kind": "untyped",
       "runtime": "✓",
       "reference": "✗",
-      "catalog": "—",
+      "catalog": "✓",
       "severity": "warning",
-      "state": "no /reference page"
+      "state": "no /reference page; hidden global alias of bun:ffi (subset surface, omits FFIType/suffix/JSCallback/cc/CFunction) — upstream finding"
     },
     {
       "symbol": "Glob",
@@ -1186,6 +1186,240 @@
     {
       "symbol": "redis",
       "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.FFIType",
+      "kind": "enum",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.FFIFunctionCallableSymbol",
+      "kind": "const",
+      "runtime": "✗",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "warning",
+      "state": "declared, no runtime value — expected; unique-symbol brand const (no runtime export — expected)"
+    },
+    {
+      "symbol": "bun:ffi.dlopen",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.cc",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.CFunction",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.linkSymbols",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.toBuffer",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.toArrayBuffer",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.read",
+      "kind": "namespace",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.ptr",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.CString",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.JSCallback",
+      "kind": "class",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.viewSource",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.suffix",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.read.u8",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.read.i8",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.read.u16",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.read.i16",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.read.u32",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.read.i32",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.read.f32",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.read.u64",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.read.i64",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.read.f64",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.read.ptr",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "bun:ffi.read.intptr",
+      "kind": "function",
       "runtime": "✓",
       "reference": "✓",
       "catalog": "✓",

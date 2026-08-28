@@ -15,9 +15,9 @@
 
 import { styleText } from "node:util"
 import { parseDeclarations } from "./type-surface.ts"
+import { parseFfiDeclarations } from "./ffi.ts"
 import { ENTRIES } from "./api-audit.ts"
-
-const TYPES_DIR = "/Users/nolarose/code/PPH-Opps/node_modules/bun-types"
+import { TYPES_DIR } from "./types-dir.ts"
 
 type SymbolCheck = {
   symbol: string
@@ -56,12 +56,22 @@ export async function run(): Promise<number> {
     catalogNeedles.some((n) => n.includes(name) || name.includes(n.replace(/^Bun\./, "")))
 
   const checks: SymbolCheck[] = []
-  function check(symbol: string, kind: string, runtimeValue: unknown, runtimeExists: boolean): void {
+  function check(
+    symbol: string,
+    kind: string,
+    runtimeValue: unknown,
+    runtimeExists: boolean,
+    opts: { referencePath?: string; note?: string; expectedAbsent?: boolean } = {},
+  ): void {
     const failures: string[] = []
     let severity: SymbolCheck["severity"] = "none"
     if (!runtimeExists) {
-      if (TYPE_ONLY_NAMESPACES.has(symbol)) {
-        failures.push("type-side namespace (no runtime value — expected)")
+      if (TYPE_ONLY_NAMESPACES.has(symbol) || opts.expectedAbsent === true) {
+        failures.push(
+          TYPE_ONLY_NAMESPACES.has(symbol)
+            ? "type-side namespace (no runtime value — expected)"
+            : "declared, no runtime value — expected",
+        )
         severity = "warning"
       } else {
         failures.push("declared but absent at runtime")
@@ -74,6 +84,7 @@ export async function run(): Promise<number> {
       kindMatch =
         kind === "class" ? runtimeType === "function"
         : kind === "function" ? runtimeType === "function"
+        : kind === "enum" ? runtimeType === "object"
         : ["const", "var"].includes(kind) ? ["function", "object", "string", "number", "boolean", "symbol"].includes(runtimeType)
         : null
       if (kindMatch === false) {
@@ -82,8 +93,10 @@ export async function run(): Promise<number> {
       }
     }
     const hasReference =
-      referenceMembers.has(symbol) ||
-      referenceUrls.has(`${symbol.split(".")[0]}/${symbol.split(".")[1] ?? ""}`)
+      opts.referencePath !== undefined
+        ? referenceUrls.has(opts.referencePath)
+        : referenceMembers.has(symbol) ||
+          referenceUrls.has(`${symbol.split(".")[0]}/${symbol.split(".")[1] ?? ""}`)
     if (!hasReference) {
       failures.push("no /reference page")
       // Members ahead of published types have no generated reference page —
@@ -91,6 +104,7 @@ export async function run(): Promise<number> {
       if (severity === "none") severity = "warning"
     }
     const catalog = catalogCovered(symbol)
+    if (opts.note !== undefined) failures.push(opts.note)
     checks.push({ symbol, kind, runtime: runtimeExists, kindMatch, reference: hasReference, catalog, severity, failures })
   }
 
@@ -111,7 +125,33 @@ export async function run(): Promise<number> {
   // 3. Runtime-ahead-of-types: present in Bun, never declared.
   for (const key of Object.keys(Bun)) {
     if (typed.has(key)) continue
-    check(key, "untyped", (Bun as unknown as Record<string, unknown>)[key], true)
+    const note = key === "FFI"
+      ? "hidden global alias of bun:ffi (subset surface, omits FFIType/suffix/JSCallback/cc/CFunction) — upstream finding"
+      : undefined
+    check(key, "untyped", (Bun as unknown as Record<string, unknown>)[key], true, { note })
+  }
+
+  // 4. Module surface: bun:ffi — declared module exports vs the runtime module.
+  const ffiMd = await Bun.file(`${TYPES_DIR}/ffi.d.ts`).text()
+  const ffiTyped = parseFfiDeclarations(ffiMd)
+  const ffiModule = (await import("bun:ffi")) as unknown as Record<string, unknown>
+  for (const [name, kind] of ffiTyped.values) {
+    const value = ffiModule[name]
+    check(
+      `bun:ffi.${name}`,
+      kind,
+      value,
+      name in ffiModule,
+      {
+        referencePath: `ffi/${name}`,
+        expectedAbsent: name === "FFIFunctionCallableSymbol",
+        note: name === "FFIFunctionCallableSymbol" ? "unique-symbol brand const (no runtime export — expected)" : undefined,
+      },
+    )
+  }
+  for (const nested of ffiTyped.nested.get("read") ?? []) {
+    const host = ffiModule.read as Record<string, unknown>
+    check(`bun:ffi.read.${nested}`, "function", host[nested], nested in host, { referencePath: "ffi/read" })
   }
 
   // --- report ---
