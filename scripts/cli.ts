@@ -93,6 +93,12 @@ const COMMANDS: Cmd[] = [
     run: async () => (await import("./fence-audit.ts")).run(),
   },
   {
+    name: "radar",
+    description: "docs intelligence: content rules, cross-reference, prose, coverage delta",
+    flags: "[--json]",
+    run: async (args) => (await import("./radar.ts")).run(args),
+  },
+  {
     name: "version",
     description: "CLI version, bun runtime version/revision, resolved binary",
     run: async () => {

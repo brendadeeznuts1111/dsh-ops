@@ -1,0 +1,43 @@
+{
+  "fetchedAt": "2026-08-28T00:06:02.398Z",
+  "linkCoverage": 0.6931818181818182,
+  "prose": [
+    "child-process :: ts See Typescript Definitions expandable",
+    "http/server :: ts Bun",
+    "http/server :: ts expandable See TypeScript Definitions",
+    "http/websockets :: ts See Typescript Definitions expandable",
+    "transpiler :: ts See Typescript Definitions expandable",
+    "sqlite :: ts Type Reference icon=\"/icons/typescript.svg\" expandable"
+  ],
+  "orphaned": [
+    "Bun.dns.lookup",
+    "Bun.plugin",
+    "Bun.env",
+    "Bun.peek()",
+    "Bun.escapeHTML()",
+    "Bun.semver",
+    "Bun.TOML.parse",
+    "Bun.XML"
+  ],
+  "hidden": [
+    "Bun.HeadersInit",
+    "Bun.Terminal",
+    "Bun.isMainThread",
+    "Bun.openInEditor",
+    "Bun.readableStreamToArrayBuffer",
+    "Bun.readableStreamToText",
+    "Bun.s3",
+    "Bun.stripANSI",
+    "Bun.wrapAnsi"
+  ],
+  "contentViolations": [
+    "http/server :: Bun.serve: Bun.serve without a fetch handler",
+    "http/server :: Bun.serve: Bun.serve without a fetch handler",
+    "http/server :: Bun.serve: Bun.serve without a fetch handler",
+    "http/server :: Bun.serve: Bun.serve without a fetch handler",
+    "csrf :: Bun.serve: Bun.serve without a fetch handler",
+    "cookies :: Bun.serve: Bun.serve without a fetch handler",
+    "image :: Bun.serve: Bun.serve without a fetch handler"
+  ],
+  "fenceCount": 609
+}
