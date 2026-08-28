@@ -19,8 +19,14 @@ const TYPES_DIR = "/Users/nolarose/code/PPH-Opps/node_modules/bun-types"
 type Member = { name: string; kind: string; nested: Set<string> }
 
 /** Extract declared Bun members + nested namespace members from bun.d.ts. */
-export function parseDeclarations(md: string): Map<string, Member> {
+export function parseDeclarations(md: string): {
+  members: Map<string, Member>
+  typeMembers: Map<string, string>
+  declarationLines: number
+} {
   const members = new Map<string, Member>()
+  const typeMembers = new Map<string, string>()
+  let declarationLines = 0
   let currentNs: Member | undefined
   for (const line of md.split("\n")) {
     const nsOpen = /^  (?:declare )?namespace (\w+)/.exec(line)
@@ -45,15 +51,19 @@ export function parseDeclarations(md: string): Map<string, Member> {
       currentNs.nested.add(nested[2])
       continue
     }
-    const top = /^  (?:declare )?(function|const|var|class) (\w+)/.exec(line)
-    if (top !== null) {
-      const name = top[2]
+    const valueDecl = /^  (?:declare )?(function|const|var|class) (\w+)/.exec(line)
+    if (valueDecl !== null) {
+      declarationLines++
+      const name = valueDecl[2]
       const existing = members.get(name)
-      if (existing === undefined) members.set(name, { name, kind: top[1], nested: new Set() })
-      else existing.kind = top[1]
+      if (existing === undefined) members.set(name, { name, kind: valueDecl[1], nested: new Set() })
+      else existing.kind = valueDecl[1]
+      continue
     }
+    const typeDecl = /^  (interface|type) (\w+)/.exec(line)
+    if (typeDecl !== null) typeMembers.set(typeDecl[2], typeDecl[1])
   }
-  return members
+  return { members, typeMembers, declarationLines }
 }
 
 /** Runtime surface: top-level keys, plus one nested level for object members. */
@@ -71,7 +81,7 @@ function runtimeSurface(): Map<string, Set<string>> {
 
 export async function main(): Promise<void> {
   const md = await Bun.file(`${TYPES_DIR}/bun.d.ts`).text()
-  const typed = parseDeclarations(md)
+  const { members: typed, typeMembers, declarationLines } = parseDeclarations(md)
   const runtime = runtimeSurface()
 
   // 1. typed ∧ ¬runtime — declared but absent from the binary
@@ -96,6 +106,7 @@ export async function main(): Promise<void> {
   const typedMissing = styleText(typedMissingRuntime.length === 0 ? "green" : "yellow",
     `typed ∧ ¬runtime: ${typedMissingRuntime.length === 0 ? "none" : typedMissingRuntime.join(", ")}`)
   console.log(`typed surface: ${typedNames.length} runtime-visible members · runtime surface: ${runtime.size} keys`)
+  console.log(`module "bun": ${declarationLines} value declarations → ${typedNames.length} unique members (${declarationLines - typedNames.length} overload lines) · ${typeMembers.size} type-only members (interfaces/types)`)
   console.log(typedMissing)
   console.log(`runtime ∧ ¬typed (ahead of published types): ${runtimeUntyped.length === 0 ? "none" : runtimeUntyped.join(", ")}`)
   console.log(`catalog gaps (typed+runtime, not in our ${ENTRIES.length} entries): ${catalogGaps.length === 0 ? "none" : ""}`)
