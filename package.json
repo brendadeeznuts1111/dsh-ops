@@ -31,7 +31,8 @@
     "ops": "bun run scripts/cli.ts",
     "fences": "bun run scripts/fence-audit.ts",
     "radar": "bun run scripts/radar.ts",
-    "types": "bun run scripts/type-surface.ts"
+    "types": "bun run scripts/type-surface.ts",
+    "symbols": "bun run scripts/symbol-validate.ts"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",

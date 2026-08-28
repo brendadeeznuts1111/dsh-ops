@@ -93,6 +93,11 @@ const COMMANDS: Cmd[] = [
     run: async () => (await import("./type-surface.ts")).main(),
   },
   {
+    name: "symbols",
+    description: "validate every Bun API symbol: runtime, kind, reference page, catalog",
+    run: async (args) => (await import("./symbol-validate.ts")).run(args),
+  },
+  {
     name: "fences",
     description: "docs code-fence census: messy info strings separated + inspect.table",
     run: async () => (await import("./fence-audit.ts")).run(),

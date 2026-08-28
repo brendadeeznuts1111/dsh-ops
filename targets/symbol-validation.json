@@ -1,0 +1,1196 @@
+{
+  "validatedAt": "2026-08-28T07:00:03.720Z",
+  "total": 132,
+  "errors": 0,
+  "warnings": 15,
+  "tableRows": [
+    {
+      "symbol": "__internal",
+      "kind": "namespace",
+      "runtime": "✗",
+      "reference": "✓",
+      "catalog": "—",
+      "severity": "warning",
+      "state": "type-side namespace (no runtime value — expected)"
+    },
+    {
+      "symbol": "env",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "argv",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "which",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "stringWidth",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "stripANSI",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "sliceAnsi",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "wrapAnsi",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "TOML",
+      "kind": "namespace",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "XML",
+      "kind": "namespace",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "XML.parse",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "XML.stringify",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "JSONC",
+      "kind": "namespace",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "JSONL",
+      "kind": "namespace",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "YAML",
+      "kind": "namespace",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "markdown",
+      "kind": "namespace",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "JSON5",
+      "kind": "namespace",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "resolveSync",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "resolve",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "write",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "concatArrayBuffers",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "readableStreamToArrayBuffer",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "readableStreamToFormData",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "readableStreamToArray",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "escapeHTML",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "pathToFileURL",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "peek",
+      "kind": "namespace",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "fileURLToPath",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "ArrayBufferSink",
+      "kind": "class",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "dns",
+      "kind": "namespace",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "dns.lookup",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "dns.prefetch",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "dns.getCacheStats",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "dns.ADDRCONFIG",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "—",
+      "severity": "warning",
+      "state": "declared function, runtime typeof number"
+    },
+    {
+      "symbol": "dns.ALL",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "—",
+      "severity": "warning",
+      "state": "declared function, runtime typeof number"
+    },
+    {
+      "symbol": "dns.V4MAPPED",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "—",
+      "severity": "warning",
+      "state": "declared function, runtime typeof number"
+    },
+    {
+      "symbol": "CSRF",
+      "kind": "namespace",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "CSRF.generate",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "CSRF.verify",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "hash",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "deepEquals",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "deepMatch",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "Transpiler",
+      "kind": "class",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "Build",
+      "kind": "namespace",
+      "runtime": "✗",
+      "reference": "✓",
+      "catalog": "—",
+      "severity": "warning",
+      "state": "type-side namespace (no runtime value — expected)"
+    },
+    {
+      "symbol": "Password",
+      "kind": "namespace",
+      "runtime": "✗",
+      "reference": "✓",
+      "catalog": "—",
+      "severity": "warning",
+      "state": "type-side namespace (no runtime value — expected)"
+    },
+    {
+      "symbol": "password",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "secrets",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "build",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "file",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "embeddedFiles",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "isStandaloneExecutable",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "allocUnsafe",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "inspect",
+      "kind": "namespace",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "mmap",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "stdout",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "stderr",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "stdin",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "color",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "semver",
+      "kind": "namespace",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "semver.satisfies",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "semver.order",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "unsafe",
+      "kind": "namespace",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "unsafe.arrayBufferToString",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "unsafe.gcAggressionLevel",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "unsafe.mimallocDump",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "unsafe.memoryFootprint",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "enableANSIColors",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "main",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "gc",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "nanoseconds",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "generateHeapSnapshot",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "shrink",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✗",
+      "catalog": "✓",
+      "severity": "warning",
+      "state": "no /reference page"
+    },
+    {
+      "symbol": "openInEditor",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "fetch",
+      "kind": "var",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "CryptoHasher",
+      "kind": "class",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "sleep",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "sleepSync",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "sha",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "SHA1",
+      "kind": "class",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "MD5",
+      "kind": "class",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "MD4",
+      "kind": "class",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "SHA224",
+      "kind": "class",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "SHA512",
+      "kind": "class",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "SHA384",
+      "kind": "class",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "SHA256",
+      "kind": "class",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "SHA512_256",
+      "kind": "class",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "deflateSync",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "gzipSync",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "inflateSync",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "gunzipSync",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "zstdCompressSync",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "zstdCompress",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "zstdDecompressSync",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "zstdDecompress",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "plugin",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "isMainThread",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "connect",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "listen",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "udp",
+      "kind": "namespace",
+      "runtime": "✗",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "warning",
+      "state": "type-side namespace (no runtime value — expected)"
+    },
+    {
+      "symbol": "Spawn",
+      "kind": "namespace",
+      "runtime": "✗",
+      "reference": "✓",
+      "catalog": "—",
+      "severity": "warning",
+      "state": "type-side namespace (no runtime value — expected)"
+    },
+    {
+      "symbol": "spawn",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "spawnSync",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "cron",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "Terminal",
+      "kind": "class",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "FileSystemRouter",
+      "kind": "class",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "version",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "version_with_sha",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "revision",
+      "kind": "const",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "indexOfLine",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "Image",
+      "kind": "namespace",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "WebView",
+      "kind": "class",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "randomUUIDv7",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "randomUUIDv5",
+      "kind": "function",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "Cookie",
+      "kind": "class",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "CookieMap",
+      "kind": "class",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "$",
+      "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "Archive",
+      "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "FFI",
+      "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✗",
+      "catalog": "—",
+      "severity": "warning",
+      "state": "no /reference page"
+    },
+    {
+      "symbol": "Glob",
+      "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "S3Client",
+      "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "s3",
+      "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "udpSocket",
+      "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "readableStreamToBytes",
+      "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✗",
+      "catalog": "✓",
+      "severity": "warning",
+      "state": "no /reference page"
+    },
+    {
+      "symbol": "readableStreamToBlob",
+      "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✗",
+      "catalog": "✓",
+      "severity": "warning",
+      "state": "no /reference page"
+    },
+    {
+      "symbol": "readableStreamToJSON",
+      "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✗",
+      "catalog": "✓",
+      "severity": "warning",
+      "state": "no /reference page"
+    },
+    {
+      "symbol": "readableStreamToText",
+      "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✗",
+      "catalog": "✓",
+      "severity": "warning",
+      "state": "no /reference page"
+    },
+    {
+      "symbol": "sql",
+      "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "postgres",
+      "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✗",
+      "catalog": "✓",
+      "severity": "warning",
+      "state": "no /reference page"
+    },
+    {
+      "symbol": "SQL",
+      "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "serve",
+      "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "RedisClient",
+      "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    },
+    {
+      "symbol": "redis",
+      "kind": "untyped",
+      "runtime": "✓",
+      "reference": "✓",
+      "catalog": "✓",
+      "severity": "none",
+      "state": "valid"
+    }
+  ]
+}
