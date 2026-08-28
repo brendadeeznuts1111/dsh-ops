@@ -121,6 +121,12 @@ const COMMANDS: Cmd[] = [
       return 0
     },
   },
+  {
+    name: "flags",
+    description: "empirically verified Bun runtime/package-manager flags (72)",
+    flags: "[--json]",
+    run: async (args) => (await import("./flags.ts")).run(args),
+  },
 ]
 
 function pad(cell: string, width: number): string {
