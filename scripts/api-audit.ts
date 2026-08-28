@@ -202,6 +202,13 @@ export const TOPICS: Topic[] = [
     entry("Low-level / Internals", "Bun.generateHeapSnapshot", ["Bun.generateHeapSnapshot"]),
     entry("Low-level / Internals", "bun:jsc", ["bun:jsc"]),
   ]),
+  // Beyond the official 39 topics: fully documented on its own page but
+  // absent from the API table (see the upstream issue draft).
+  topic("S3 (File Storage)", [
+    entry("S3 (File Storage)", "Bun.s3", ["Bun.s3"]),
+    entry("S3 (File Storage)", "Bun.S3Client", ["Bun.S3Client"]),
+    entry("S3 (File Storage)", "S3File", ["S3File"]),
+  ]),
 ]
 
 export const ENTRIES: ApiEntry[] = TOPICS.flatMap((t) => t.entries)

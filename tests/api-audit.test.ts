@@ -56,9 +56,13 @@ describe("api-audit classify", () => {
     expect(dir.violations).toEqual(["watch.ts"])
   })
 
-  test("catalog covers the official 39 topics", () => {
+  test("catalog covers the 39 official topics plus documented extras", () => {
     const topics = new Set(ENTRIES.map((e) => e.topic))
-    expect(topics.size).toBe(39)
+    // 39 official topics + "S3 (File Storage)" (documented page, absent from table).
+    expect(topics.size).toBe(40)
+    for (const official of ["HTTP Server", "Bundler", "S3 (File Storage)", "Low-level / Internals"]) {
+      expect(topics.has(official)).toBe(true)
+    }
   })
 
   test("spawn/spawnSync needles do not cross-match", () => {

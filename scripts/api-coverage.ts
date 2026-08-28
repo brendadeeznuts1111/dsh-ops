@@ -74,6 +74,8 @@ export const DOC_PAGES = [
   "webview", "hashing", "csrf", "sqlite", "sql", "redis", "ffi",
   "workers", "glob", "cookies", "node-api", "module-resolution",
   "utils", "semver", "xml", "markdown", "color", "image", "test", "bundler",
+  // Dedicated pages absent from the 39-topic API table but fully documented.
+  "s3",
 ]
 
 async function fetchDocs(): Promise<Array<{ page: string; md: string }>> {
