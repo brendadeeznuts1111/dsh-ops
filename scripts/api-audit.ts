@@ -340,38 +340,6 @@ async function scanWorkspace(): Promise<Map<string, string>> {
   return files
 }
 
-function pad(cell: string, width: number): string {
-  return cell + " ".repeat(Math.max(0, width - Bun.stringWidth(cell)))
-}
-
-export function renderTable(rows: readonly AuditRow[]): string {
-  const statusOf = (row: AuditRow): string =>
-    row.status === "violation"
-      ? styleText("red", "VIOLATION")
-      : row.status === "used"
-        ? styleText("green", `USED ${row.files.length}`)
-        : styleText("dim", "—")
-  const topicW = Math.max(...rows.map((r) => Bun.stringWidth(r.topic)), "TOPIC".length)
-  const apiW = Math.max(...rows.map((r) => Bun.stringWidth(r.api)), "API".length)
-  const statusW = Math.max(...rows.map((r) => Bun.stringWidth(statusOf(r))), "STATUS".length)
-  let lastTopic = ""
-  const lines = rows.map((row) => {
-    const topicCell = row.topic === lastTopic ? "" : row.topic
-    lastTopic = row.topic
-    return [
-      pad(topicCell, topicW),
-      pad(row.api, apiW),
-      pad(statusOf(row), statusW) + (row.status === "violation" ? ` ${row.violations.join(", ")}` : ""),
-    ].join("  ")
-  })
-  const header = [
-    styleText("bold", pad("TOPIC", topicW)),
-    styleText("bold", pad("API", apiW)),
-    styleText("bold", "STATUS"),
-  ].join("  ")
-  return [header, ...lines].join("\n")
-}
-
 /** CLI entry: runs the audit and prints the table (or --json). */
 export async function run(argv: string[]): Promise<number> {
   const files = await scanWorkspace()
@@ -379,19 +347,52 @@ export async function run(argv: string[]): Promise<number> {
 
   const used = rows.filter((r) => r.status === "used").length
   const unused = rows.filter((r) => r.status === "unused").length
-  const violations = rows.filter((r) => r.status === "violation")
+  const violationRows = rows.filter((r) => r.status === "violation")
+  const topics = new Set(rows.map((r) => r.topic))
+  const passed = violationRows.length === 0
+
+  // Scoped report rendered through the native inspect pipeline:
+  // console.log(report) → summary + Bun.inspect.table body.
+  const report = {
+    scope: {
+      entries: rows.length,
+      topics: topics.size,
+      filesScanned: files.size,
+      hostLoadedModulesChecked: HOST_LOADED.size,
+      groundTruths: ["runtime", "bun-types declarations", "docs table", "docs pages"],
+    },
+    used,
+    unused,
+    violations: violationRows.length,
+    passed,
+    rows,
+    [Bun.inspect.custom](): string {
+      const table = Bun.inspect.table(
+        rows.map((r) => ({
+          topic: r.topic,
+          api: r.api,
+          status: r.status,
+          usage: r.files.length > 0 ? r.files.join(", ") : r.violations.join(", "),
+        })),
+        ["topic", "api", "status", "usage"],
+        { colors: true },
+      )
+      const summary = styleText(
+        passed ? "green" : "red",
+        `${used} used · ${unused} unused · ${violationRows.length} violations · ${rows.length} entries · ${topics.size} topics · ${files.size} files scanned`,
+      )
+      return `${summary}\n\n${table}`
+    },
+  }
 
   if (argv.includes("--json")) {
-    console.log(JSON.stringify({ entries: rows.length, used, unused, violations: violations.length, rows }, null, 2))
+    const { [Bun.inspect.custom]: _omit, ...serializable } = report
+    console.log(JSON.stringify(serializable, null, 2))
   } else {
-    console.log(renderTable(rows))
-    console.log(styleText(
-      violations.length === 0 ? "green" : "red",
-      `${used} used · ${unused} unused · ${violations.length} portability violations · ${rows.length} API entries`,
-    ))
+    console.log(report)
   }
-  for (const v of violations) console.error(`violation: ${v.api} in ${v.violations.join(", ")}`)
-  return violations.length === 0 ? 0 : 1
+  for (const v of violationRows) console.error(`violation: ${v.api} in ${v.violations.join(", ")}`)
+  return passed ? 0 : 1
 }
 
 if (import.meta.main) process.exit(await run(process.argv.slice(2)))
