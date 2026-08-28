@@ -18,13 +18,20 @@ export type FenceMeta = {
   language: string
   /** Bare token that looks like a filename (contains an extension). */
   file: string | undefined
+  /** Semantic presentation layer: terminal / expandable / <ext> / <language>. */
+  layer: string
   /** Bare tokens that are neither the language nor a file (e.g. terminal, expandable). */
   flags: string[]
   /** key="value" attributes (e.g. icon="/icons/typescript.svg"). */
   attrs: Record<string, string>
 }
 
-/** Separate one messy info string into typed fields. */
+const EXT_LAYER: Record<string, string> = {
+  ts: "typescript", tsx: "typescript", toml: "toml", json: "json",
+  sh: "shell", css: "css", html: "html",
+}
+
+/** Separate one messy info string into typed fields + derived layer. */
 export function parseInfo(info: string): FenceMeta {
   const tokens = info.split(/\s+/).filter((t) => t.length > 0)
   const [language = "", ...rest] = tokens
@@ -37,7 +44,13 @@ export function parseInfo(info: string): FenceMeta {
     const eq = t.indexOf("=")
     attrs[t.slice(0, eq)] = t.slice(eq + 1).replaceAll('"', "")
   }
-  return { language, file, flags, attrs }
+  // Layer precedence: explicit flag > file extension > the language itself.
+  let layer = file !== undefined
+    ? (EXT_LAYER[file.split(".").pop()?.toLowerCase() ?? ""] ?? "file")
+    : language
+  if (flags.includes("expandable")) layer = "expandable"
+  if (flags.includes("terminal")) layer = "terminal"
+  return { language, file, layer, flags, attrs }
 }
 
 type LangStat = { language: string; fences: number; files: number; flags: string; attrs: string }
@@ -97,7 +110,7 @@ export async function run(): Promise<void> {
   const sample = fences.find((f) => f.meta.file !== undefined && Object.keys(f.meta.attrs).length > 0)
   if (sample !== undefined) {
     console.log(`example: \`${sample.info}\` →`)
-    console.log(Bun.inspect({ language: sample.meta.language, file: sample.meta.file, flags: sample.meta.flags, attrs: sample.meta.attrs }))
+    console.log(Bun.inspect({ language: sample.meta.language, file: sample.meta.file, layer: sample.meta.layer, flags: sample.meta.flags, attrs: sample.meta.attrs }))
   }
 
   console.log("\nper-language census:")
@@ -106,6 +119,19 @@ export async function run(): Promise<void> {
     ["language", "fences", "withFile", "topFlags", "topAttrs"],
     { colors: true },
   ))
+
+  // Combination census: language → layer → file → flag signature, most common first.
+  const combos = new Map<string, number>()
+  for (const f of fences) {
+    const key = `[${f.meta.language}] layer=${f.meta.layer} · file=${f.meta.file ?? "none"} · flags=[${f.meta.flags.join(",") || "none"}]`
+    combos.set(key, (combos.get(key) ?? 0) + 1)
+  }
+  const comboRows = [...combos.entries()]
+    .map(([description, count]) => ({ description, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 15)
+  console.log("\ntop fence patterns (combination census):")
+  console.log(Bun.inspect.table(comboRows, ["description", "count"], { colors: true }))
 }
 
 if (import.meta.main) await run()
