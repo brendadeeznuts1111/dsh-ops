@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-08-28T00:06:02.398Z",
+  "fetchedAt": "2026-08-28T00:11:31.800Z",
   "linkCoverage": 0.6931818181818182,
   "prose": [
     "child-process :: ts See Typescript Definitions expandable",
@@ -7,7 +7,8 @@
     "http/server :: ts expandable See TypeScript Definitions",
     "http/websockets :: ts See Typescript Definitions expandable",
     "transpiler :: ts See Typescript Definitions expandable",
-    "sqlite :: ts Type Reference icon=\"/icons/typescript.svg\" expandable"
+    "sqlite :: ts Type Reference icon=\"/icons/typescript.svg\" expandable",
+    "s3 :: ts Type Reference icon=\"/icons/typescript.svg\" expandable"
   ],
   "orphaned": [
     "Bun.dns.lookup",
@@ -21,6 +22,7 @@
   ],
   "hidden": [
     "Bun.HeadersInit",
+    "Bun.S3Client",
     "Bun.Terminal",
     "Bun.isMainThread",
     "Bun.openInEditor",
@@ -39,5 +41,5 @@
     "cookies :: Bun.serve: Bun.serve without a fetch handler",
     "image :: Bun.serve: Bun.serve without a fetch handler"
   ],
-  "fenceCount": 609
+  "fenceCount": 646
 }
