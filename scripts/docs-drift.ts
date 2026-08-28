@@ -22,6 +22,7 @@ type Extracted = {
   unlinked: string[]
   utilsSections: string[]
   utilsSubSections: string[]
+  referenceMembers: string[]
 }
 
 async function extract(): Promise<Extracted> {
@@ -47,8 +48,14 @@ async function extract(): Promise<Extracted> {
   // (inspect.custom, inspect.table, wrapAnsi's Options) — counted separately.
   const utilsSections = [...utils.matchAll(/^## `?([^`\n]+)`?$/gm)].map((m) => m[1])
   const utilsSubSections = [...utils.matchAll(/^### `?([^`\n]+)`?$/gm)].map((m) => m[1])
+  // Reference tree (auto-generated from types): the complete member surface.
+  const sitemap = await (await fetch("https://bun.com/sitemap.xml")).text()
+  const referenceMembers = [...sitemap.matchAll(/<loc>(https:\/\/bun\.com\/reference\/bun\/[^<]*)<\/loc>/g)]
+    .map((m) => m[1])
+    .filter((u) => u.split("/").length === 6)
+    .map((u) => u.split("/")[5])
 
-  return { fetchedAt: new Date().toISOString(), linked, unlinked, utilsSections, utilsSubSections }
+  return { fetchedAt: new Date().toISOString(), linked, unlinked, utilsSections, utilsSubSections, referenceMembers }
 }
 
 function diff(previous: string[] | undefined, current: string[], label: string): void {
@@ -69,12 +76,13 @@ export async function run(): Promise<void> {
     diff(stored.linked, current.linked, "linked")
     diff(stored.utilsSections, current.utilsSections, "utils section")
     diff(stored.utilsSubSections, current.utilsSubSections, "utils sub-section")
+    diff(stored.referenceMembers, current.referenceMembers, "reference member")
   } else {
     console.log("first run — snapshot stored, no diff baseline yet")
   }
 
   await Bun.write(SNAPSHOT, JSON.stringify(current, null, 2))
-  console.log(`linked=${current.linked.length} unlinked=${current.unlinked.length} utilsSections=${current.utilsSections.length} utilsSubSections=${current.utilsSubSections.length}`)
+  console.log(`linked=${current.linked.length} unlinked=${current.unlinked.length} utilsSections=${current.utilsSections.length} utilsSubSections=${current.utilsSubSections.length} referenceMembers=${current.referenceMembers.length}`)
   console.log(`snapshot: ${SNAPSHOT.pathname}`)
 }
 
