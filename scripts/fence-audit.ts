@@ -12,6 +12,7 @@
  *      `ts expandable`, `toml bunfig.toml icon="settings"`.
  */
 
+import { styleText } from "node:util"
 import { DOC_PAGES } from "./api-coverage.ts"
 
 export type FenceMeta = {
@@ -22,6 +23,8 @@ export type FenceMeta = {
   layer: string
   /** Bare tokens that are neither the language nor a file (e.g. terminal, expandable). */
   flags: string[]
+  /** Flag tokens that look like editorial prose (capitalized, non-standard). */
+  prose: string[]
   /** key="value" attributes (e.g. icon="/icons/typescript.svg"). */
   attrs: Record<string, string>
 }
@@ -29,6 +32,14 @@ export type FenceMeta = {
 const EXT_LAYER: Record<string, string> = {
   ts: "typescript", tsx: "typescript", toml: "toml", json: "json",
   sh: "shell", css: "css", html: "html",
+}
+
+/** Structured flags the docs pipeline is known to use. Anything else is suspect. */
+const KNOWN_FLAGS = new Set(["terminal", "expandable", "output", "results", "definitions", "collapse"])
+
+/** Tokens that look like editorial prose: capitalized words outside the known-flag set. */
+export function proseSuspect(flags: string[]): string[] {
+  return flags.filter((flag) => !KNOWN_FLAGS.has(flag) && /^[A-Z]/.test(flag))
 }
 
 /** Separate one messy info string into typed fields + derived layer. */
@@ -50,7 +61,8 @@ export function parseInfo(info: string): FenceMeta {
     : language
   if (flags.includes("expandable")) layer = "expandable"
   if (flags.includes("terminal")) layer = "terminal"
-  return { language, file, layer, flags, attrs }
+  const prose = proseSuspect(flags)
+  return { language, file, layer, flags, prose, attrs }
 }
 
 type LangStat = { language: string; fences: number; files: number; flags: string; attrs: string }
@@ -111,6 +123,14 @@ export async function run(): Promise<void> {
   if (sample !== undefined) {
     console.log(`example: \`${sample.info}\` →`)
     console.log(Bun.inspect({ language: sample.meta.language, file: sample.meta.file, layer: sample.meta.layer, flags: sample.meta.flags, attrs: sample.meta.attrs }))
+  }
+
+  const proseFences = fences.filter((f) => f.meta.prose.length > 0)
+  if (proseFences.length > 0) {
+    console.log(styleText("yellow", `\n⚠️  PROSE_DETECTED — editorial text in machine-readable metadata (${proseFences.length} fences):`))
+    for (const f of proseFences) {
+      console.log(styleText("yellow", `  ⚠️  [${f.page}] \`${f.info}\` → prose tokens: ${f.meta.prose.join(", ")}`))
+    }
   }
 
   console.log("\nper-language census:")
