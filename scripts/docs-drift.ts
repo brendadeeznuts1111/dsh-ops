@@ -23,6 +23,8 @@ type Extracted = {
   utilsSections: string[]
   utilsSubSections: string[]
   referenceMembers: string[]
+  referenceNodeModules: string[]
+  referenceNodeMembers: string[]
 }
 
 async function extract(): Promise<Extracted> {
@@ -54,8 +56,26 @@ async function extract(): Promise<Extracted> {
     .map((m) => m[1])
     .filter((u) => u.split("/").length === 6)
     .map((u) => u.split("/")[5])
+  // The node: compat surface — a separate, 4× larger reference tree.
+  const referenceNodeModules = [...new Set(
+    [...sitemap.matchAll(/<loc>(https:\/\/bun\.com\/reference\/node\/[^<]*)<\/loc>/g)]
+      .map((m) => m[1])
+      .filter((u) => u.split("/").length === 6)
+      .map((u) => u.split("/")[5]),
+  )].sort()
+  // Member-level paths (module/member), e.g. node/vm/DynamicModuleLoader —
+  // catches capabilities appearing inside an already-tracked module.
+  const referenceNodeMembers = [...new Set(
+    [...sitemap.matchAll(/<loc>(https:\/\/bun\.com\/reference\/node\/[^<]*)<\/loc>/g)]
+      .map((m) => m[1].replace("https://bun.com/reference/", ""))
+      .filter((p) => p.split("/").length >= 3 && p.split("/")[1] !== ""),
+  )].sort()
 
-  return { fetchedAt: new Date().toISOString(), linked, unlinked, utilsSections, utilsSubSections, referenceMembers }
+  return {
+    fetchedAt: new Date().toISOString(),
+    linked, unlinked, utilsSections, utilsSubSections, referenceMembers, referenceNodeModules,
+    referenceNodeMembers,
+  }
 }
 
 function diff(previous: string[] | undefined, current: string[], label: string): void {
@@ -77,6 +97,8 @@ export async function run(): Promise<void> {
     diff(stored.utilsSections, current.utilsSections, "utils section")
     diff(stored.utilsSubSections, current.utilsSubSections, "utils sub-section")
     diff(stored.referenceMembers, current.referenceMembers, "reference member")
+    diff(stored.referenceNodeModules, current.referenceNodeModules, "node module")
+    diff(stored.referenceNodeMembers, current.referenceNodeMembers, "node member")
   } else {
     console.log("first run — snapshot stored, no diff baseline yet")
   }

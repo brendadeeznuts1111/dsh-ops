@@ -259,6 +259,7 @@ export const TOPICS: Topic[] = [
     entry("Node Compatibility", "node:stream", ["node:stream"]),
     entry("Node Compatibility", "node:events", ["node:events"]),
     entry("Node Compatibility", "node:child_process", ["node:child_process"]),
+    entry("Node Compatibility", "node:vm", ["node:vm"]),
   ]),
   topic("Testing", [
     entry("Testing", "bun:test module", ["bun:test"]),
