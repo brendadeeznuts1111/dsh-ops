@@ -11,7 +11,7 @@
 
 import type { Context } from "@deepseek-ai/cordis"
 import Schema from "@deepseek-ai/schemastery"
-import { defineTool } from "@deepseek-ai/dsh-tools"
+import { defineTool, type JsonValue } from "@deepseek-ai/dsh-tools"
 import type {} from "@deepseek-ai/dsh-system-prompt"
 import type {} from "@deepseek-ai/dsh-agent"
 import type {} from "@deepseek-ai/dsh-typert-registry"
@@ -51,7 +51,7 @@ const PROMPT_TEXT =
   + "Take only official git master onto fork/master. Do not vendor an npm-only bump."
 
 const TEXT_OUTPUT = {
-  schema: { type: "object" as const, additionalProperties: true },
+  schema: { type: "object" as const, additionalProperties: true as const },
   render: (_args: unknown, value: Record<string, unknown>) => [
     { type: "text" as const, text: JSON.stringify(value, null, 2) },
   ],
@@ -129,9 +129,9 @@ export function apply(ctx: Context, config: Config): void {
   }, "official-watch.timer()")
 }
 
-async function readStatus(): Promise<Record<string, unknown>> {
+async function readStatus(): Promise<Record<string, JsonValue>> {
   const snapshot = await readJsonFile<Snapshot>(new URL("./state.json", import.meta.url))
-  const target = await readJsonFile<Record<string, unknown>>(new URL("./target.json", import.meta.url))
+  const target = await readJsonFile<Record<string, JsonValue>>(new URL("./target.json", import.meta.url))
   return { snapshot, target }
 }
 

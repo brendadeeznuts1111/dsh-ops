@@ -58,7 +58,9 @@ type Spec = {
 
 export async function runSqliteTiers(): Promise<Tier[]> {
   const tiers: Tier[] = []
-  const record = (tier: string, ok: boolean, detail: string): void => tiers.push({ tier, ok, detail })
+  const record = (tier: string, ok: boolean, detail: string): void => {
+    tiers.push({ tier, ok, detail })
+  }
   const { Database, SQLiteError } = await import("bun:sqlite")
   const db = new Database(":memory:")
   try {
@@ -100,7 +102,7 @@ export async function runSqliteTiers(): Promise<Tier[]> {
 
     // 6. serialize / deserialize round trip
     const bytes = db.serialize()
-    const restored = new Database(bytes)
+    const restored = Database.deserialize(bytes)
     const restoredCount = (restored.query("SELECT count(*) AS c FROM t").get() as { c: number }).c
     restored.close()
     record("serialize", bytes.byteLength > 0 && restoredCount === count, `${bytes.byteLength}B → ${restoredCount} rows restored`)
@@ -235,7 +237,9 @@ function withTimeout<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
 
 async function runWorkerTiers(): Promise<Tier[]> {
   const tiers: Tier[] = []
-  const record = (tier: string, ok: boolean, detail: string): void => tiers.push({ tier, ok, detail })
+  const record = (tier: string, ok: boolean, detail: string): void => {
+    tiers.push({ tier, ok, detail })
+  }
   const tmp = Bun.env.TMPDIR ?? "/tmp"
   const fixture = `${tmp}/dsh-worker-fixture-${Date.now()}.mjs`
   await Bun.write(fixture, WORKER_FIXTURE)
@@ -290,7 +294,7 @@ async function runWorkerTiers(): Promise<Tier[]> {
   } finally {
     // 5. terminate
     try {
-      const result = await withTimeout(w.terminate(), 5_000, "terminate")
+      const result = await withTimeout(Promise.resolve<unknown>(w.terminate()), 5_000, "terminate")
       const exit = typeof result === "object" && result !== null ? (result as { exitCode?: number }).exitCode : result
       tiers.push({ tier: "terminate", ok: true, detail: `terminate() resolved (exitCode ${JSON.stringify(exit)})` })
     } catch (e) {
@@ -307,12 +311,13 @@ async function runWorkerTiers(): Promise<Tier[]> {
 // TLS mitm harness — they are not observable from plain JS and are not
 // tiered here (see spec.notes).
 
-function localUrl(server: { port: number }, path: string): string {
+function localUrl(server: { port: number | undefined }, path: string): string {
+  if (server.port === undefined) throw new Error("server is not listening on a TCP port")
   return `http://127.0.0.1:${server.port}${path}`
 }
 
 /** Raw TCP server that records wire bytes and answers any GET. */
-function rawServer(onRequest: (firstLine: string, raw: string, socket: { write: (d: string | Uint8Array) => unknown }) => void): ReturnType<typeof Bun.listen> {
+function rawServer(onRequest: (firstLine: string, raw: string, socket: { write: (d: string | Uint8Array) => unknown }) => void): Bun.TCPSocketListener<undefined> {
   return Bun.listen({
     hostname: "127.0.0.1",
     port: 0,
@@ -327,7 +332,9 @@ function rawServer(onRequest: (firstLine: string, raw: string, socket: { write: 
 
 async function runFetchTiers(): Promise<Tier[]> {
   const tiers: Tier[] = []
-  const record = (tier: string, ok: boolean, detail: string): void => tiers.push({ tier, ok, detail })
+  const record = (tier: string, ok: boolean, detail: string): void => {
+    tiers.push({ tier, ok, detail })
+  }
 
   // 1. streaming — iterate a streamed response body chunk-by-chunk. Chunks are
   //    spaced out so they keep their boundaries on the wire.

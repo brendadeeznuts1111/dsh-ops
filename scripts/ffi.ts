@@ -116,6 +116,7 @@ export async function runConformance(): Promise<Tier[]> {
   try {
     if (compiledSymbols === undefined) throw new Error("cc tier failed — no compiled symbols")
     const jsCb = new JSCallback((x: number) => x * 2, { returns: FFIType.int, args: [FFIType.int] })
+    if (jsCb.ptr === null) throw new Error("JSCallback has no native pointer")
     const result = (compiledSymbols.apply_cb as (f: number | bigint, x: number) => number)(jsCb.ptr, 21)
     record("callback", result === 142, `apply_cb(jsCb.ptr, 21) = ${result} (native → JS round trip)`)
   } catch (e) {

@@ -76,6 +76,7 @@ describe("dsh-ops mcp server", () => {
     expect(call.error).toBeUndefined()
     expect(call.result?.isError).toBeUndefined()
     const health = call.result?.structuredContent as {
+      checkedAt: string
       healthy: boolean
       origin: { up: boolean }
       webService: { loaded: boolean; label: string }

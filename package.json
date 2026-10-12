@@ -38,7 +38,8 @@
     "ffi": "bun run scripts/ffi.ts",
     "conformance": "bun run scripts/conformance.ts",
     "typecheck:bun": "bun check",
-    "test:changed": "bun test --changed"
+    "test:changed": "bun test --changed",
+    "verify": "bun run typecheck:bun && bun run test"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",
