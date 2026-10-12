@@ -23,3 +23,14 @@ The DeepSeek Harness **host** is Node (`dsh web` LaunchAgent: Node+tsx). Plugin 
 - Do not vendor the npm tarball onto `fork/master`.
 - Do not run a research agent on an unchanged SHA.
 - Rank only when `state.json` shows official git or npm moved.
+
+<!-- bun-baseline:start (managed by ~/dotfiles/bun/baseline; edit there, then run bbase --fix) -->
+## Bun baseline
+
+- Bun is pinned to `bun@1.4.3` in `packageManager` (and `.bun-version` where present). Don't change the pin in one repo; it moves machine-wide.
+- Don't use `tsx`, `ts-node`, `nodemon`, `concurrently` or `npx` in package.json scripts. Use `bun <file>`, `bun --watch`, `bun run --parallel` and `bun x`.
+- Type check with `bun run typecheck:bun` (`bun check`, the TypeScript 7 checker). Keep `typescript` installed for the editor.
+- Check Bun behavior with the `bun-docs` MCP (`search_bun`, `read_bun_page`, `grep_bun`) before relying on memory; Bun changes fast between releases.
+- Shared rules live in `~/dotfiles/bun/baseline/` (`repos.toml`, `baseline.ts`, `README.md`).
+- Run `bbase` before committing config changes (package.json, bunfig.toml, bun.lock, tsconfig, CI workflows). `bbase --fix` applies the safe fixes.
+<!-- bun-baseline:end -->

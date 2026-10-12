@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.0",
+  "packageManager": "bun@1.4.3",
   "description": "Cordis plugin: watch official DeepSeek Harness vs the brendadeeznuts1111 fork",
   "exports": {
     ".": "./plugin.ts",
@@ -24,7 +24,8 @@
     "token": "bun run scripts/token.ts",
     "deliver": "bun run deliver.ts",
     "deliver:handshake": "bun run deliver.ts --handshake",
-    "test": "bun test",
+    "test": "bun test --parallel --timings=.bun-test-timings.json",
+    "test:record-timings": "bun test --parallel --timings=.bun-test-timings.json --update-timings",
     "link-peers": "bun run scripts/link-peers.ts",
     "api-audit": "bun run scripts/api-audit.ts",
     "docs-drift": "bun run scripts/docs-drift.ts",
@@ -35,7 +36,9 @@
     "types": "bun run scripts/type-surface.ts",
     "symbols": "bun run scripts/symbol-validate.ts",
     "ffi": "bun run scripts/ffi.ts",
-    "conformance": "bun run scripts/conformance.ts"
+    "conformance": "bun run scripts/conformance.ts",
+    "typecheck:bun": "bun check",
+    "test:changed": "bun test --changed"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",
@@ -51,6 +54,6 @@
     "bun": ">=1.4.0"
   },
   "devDependencies": {
-    "bun-types": "1.4.0"
+    "bun-types": "1.4.3"
   }
 }

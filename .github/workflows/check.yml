@@ -1,0 +1,28 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: "package.json"
+      - name: Install
+        run: bun install --frozen-lockfile
+      # 31 known errors, tracked in notes/TYPECHECK.md. Remove continue-on-error when it is empty.
+      - name: Type check
+        run: bun run typecheck:bun
+        continue-on-error: true
+      - name: Test
+        run: bun test
+      - name: Security audit (high+)
+        run: bun audit --audit-level=high
+        continue-on-error: true
+      - name: Lockfile dedupe check
+        run: bun dedupe --check
