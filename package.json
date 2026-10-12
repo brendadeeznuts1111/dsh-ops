@@ -39,7 +39,8 @@
     "conformance": "bun run scripts/conformance.ts",
     "typecheck:bun": "bun check",
     "test:changed": "bun test --changed",
-    "verify": "bun run typecheck:bun && bun run test"
+    "link:host": "bun scripts/link-host.ts",
+    "verify": "bun run link:host && bun run typecheck:bun && bun run test"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",
