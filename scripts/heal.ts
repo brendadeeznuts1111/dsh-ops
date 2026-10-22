@@ -10,10 +10,14 @@
  * control plane); run logic only fires under import.meta.main.
  */
 
+import { chmodSync, statSync, writeFileSync } from "node:fs"
+
 const WEB_LABEL = "com.nolarose.dsh-web"
 const TUNNEL_LABEL = "com.nolarose.dsh-tunnel"
 const WEB_URL = "http://127.0.0.1:3080/"
 const PLIST_DIR = `${process.env.HOME}/Library/LaunchAgents`
+const LOG_DIR = `${process.env.HOME}/Library/Logs`
+const LOG_FILES = ["dsh-web.out.log", "dsh-web.err.log", "dsh-tunnel.out.log", "dsh-tunnel.err.log"] as const
 
 const uid = process.getuid?.() ?? 501
 const gui = `gui/${uid}`
@@ -104,11 +108,54 @@ export function healTunnel(): void {
   ensureLoaded(TUNNEL_LABEL)
 }
 
+/**
+ * The web log holds the newest launch token until the next restart, so it is a
+ * credential store. Launchd recreates Standard*Path files with its own default
+ * when they are missing (rotation, log cleanup), and the job's Umask only
+ * applies while that job definition is loaded, so pin mode 600 here as well.
+ * Quiet when healthy; one line per action taken.
+ */
+const TOKEN_LOG = "dsh-web.out.log"
+
+export function healLogs(dir = LOG_DIR, files: readonly string[] = LOG_FILES): string[] {
+  const actions: string[] = []
+  for (const name of files) {
+    const path = `${dir}/${name}`
+    let mode: number
+    try {
+      mode = statSync(path).mode & 0o777
+    } catch {
+      // Deleting an open log leaves the running agent writing to the unlinked
+      // inode, so a plain empty file would pass a mode check while holding no
+      // token. Write a sentinel the status check can see; only a restart
+      // recaptures the live token.
+      const body =
+        name === TOKEN_LOG
+          ? `# dsh-heal: recreated ${new Date().toISOString()}; live token unavailable until the agent restarts\n`
+          : ""
+      writeFileSync(path, body, { mode: 0o600 })
+      actions.push(
+        name === TOKEN_LOG
+          ? `${name} recreated 600 with a sentinel (restart to recapture the token)`
+          : `${name} recreated 600`,
+      )
+      continue
+    }
+    if ((mode & 0o077) !== 0) {
+      chmodSync(path, 0o600)
+      actions.push(`${name} tightened 0${mode.toString(8)} -> 600`)
+    }
+  }
+  for (const action of actions) console.log(`heal: ${action}`)
+  return actions
+}
+
 const worker = {
   /** Bun.cron worker entry (bun.cron.dsh-heal calls default.scheduled). */
   async scheduled() {
     await healWeb()
     healTunnel()
+    healLogs()
     // Record launch-token rotation. Grounded upstream: the durable signing
     // secret keeps existing browser cookies valid across restarts, so rotation
     // only affects NEW browsers/authorities — visible via status + dsh_token.
