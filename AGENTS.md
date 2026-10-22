@@ -28,7 +28,7 @@ The DeepSeek Harness **host** is Node (`dsh web` LaunchAgent: Node+tsx). Plugin 
 ## Bun baseline
 
 - Before calling a change done, run `bun run verify` and fix what it reports. `verify` passes on a clean checkout of HEAD (`bbase --verify` proves it), so a failure comes from the current change.
-- Bun is pinned to `bun@1.4.3` in `packageManager` (and `.bun-version` where present). Don't change the pin in one repo; it moves machine-wide.
+- Bun is pinned to `bun@1.4.4` in `packageManager` (and `.bun-version` where present). Don't change the pin in one repo; it moves machine-wide.
 - Don't use `tsx`, `ts-node`, `nodemon`, `concurrently` or `npx` in package.json scripts. Use `bun <file>`, `bun --watch`, `bun run --parallel` and `bun x`.
 - Type check with `bun run typecheck:bun` (`bun check`, the TypeScript 7 checker). Keep `typescript` installed for the editor.
 - Check Bun behavior with the `bun-docs` MCP (`search_bun`, `read_bun_page`, `grep_bun`) before relying on memory; Bun changes fast between releases.
