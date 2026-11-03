@@ -13,6 +13,13 @@ import type { UserMessage } from "@deepseek-ai/dsh-llm"
 import type {} from "@deepseek-ai/dsh-typert-registry"
 import { deliverText, ensureInbox, type Target } from "./deliver.ts"
 
+declare module "@deepseek-ai/dsh-llm" {
+  /** User-message provenance from this plugin: the host removed the shared catch-all `plugin` kind and leaves kinds to their producer. */
+  interface MessageSourceMap {
+    plugin: { readonly kind: "plugin"; readonly plugin: string }
+  }
+}
+
 export type DeliverMode = "followup" | "resume" | "http"
 
 type FollowupAgent = {

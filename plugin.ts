@@ -11,7 +11,7 @@
 
 import type { Context } from "@deepseek-ai/cordis"
 import Schema from "@deepseek-ai/schemastery"
-import { defineTool, type JsonValue } from "@deepseek-ai/dsh-tools"
+import { defineTool } from "@deepseek-ai/dsh-tools"
 import type {} from "@deepseek-ai/dsh-system-prompt"
 import type {} from "@deepseek-ai/dsh-agent"
 import type {} from "@deepseek-ai/dsh-typert-registry"
@@ -25,6 +25,9 @@ import {
 } from "./presentation.ts"
 import { readJsonFile } from "./fs.ts"
 import { runWatch, type Snapshot } from "./watch.ts"
+
+/** Structural JSON value. The host moved this type to @deepseek-ai/dsh-util-values, which the web profile does not ship. */
+type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue }
 
 export const name = "official-watch"
 
