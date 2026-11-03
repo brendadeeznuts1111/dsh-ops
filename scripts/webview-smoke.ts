@@ -15,10 +15,11 @@
 
 import { mkdir } from "node:fs/promises"
 import { styleText } from "node:util"
+import { HARNESS_PUBLIC_ORIGIN } from "./harness-host.ts"
 import { lastLoggedToken, tokenValid } from "./token.ts"
 
 const BASE = "http://127.0.0.1:3080"
-const PUBLIC = "https://dsh.misson-control.com"
+const PUBLIC = HARNESS_PUBLIC_ORIGIN
 const SHOTS = new URL("../reports/webview-smoke/", import.meta.url)
 
 await mkdir(SHOTS, { recursive: true })

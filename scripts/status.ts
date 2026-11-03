@@ -10,8 +10,16 @@
  */
 
 import { styleText } from "node:util"
+import { HARNESS_WEB_ROOT, HARNESS_WIP_ROOT } from "./harness-paths.ts"
 import { LABELS, serviceLoaded, webUp, type Target } from "./heal.ts"
 import { tokenInfo } from "./token.ts"
+
+function gitLine(root: string, args: string[]): string | undefined {
+  const proc = Bun.spawnSync(["git", ...args], { cwd: root, stdout: "pipe", stderr: "pipe" })
+  if (proc.exitCode !== 0) return undefined
+  const line = proc.stdout.toString().trim()
+  return line === "" ? undefined : line
+}
 type Row = {
   component: string
   ok: boolean
@@ -127,6 +135,23 @@ async function gatherRows(): Promise<Row[]> {
     })
   } else {
     rows.push({ component: "official-watch", ok: false, status: "NO STATE", detail: "state.json missing — run: bun run watch" })
+  }
+
+  const officialTip = state?.officialMaster
+  for (const [label, root] of [
+    ["harness web", HARNESS_WEB_ROOT],
+    ["harness wip", HARNESS_WIP_ROOT],
+  ] as const) {
+    const branch = gitLine(root, ["branch", "--show-current"])
+    const head = gitLine(root, ["rev-parse", "HEAD"])
+    const atTip = officialTip !== undefined && head === officialTip
+    const deployBranch = label === "harness web" ? branch === "web-tip" || branch === "master" : branch === "master"
+    rows.push({
+      component: label,
+      ok: atTip && deployBranch,
+      status: atTip ? (deployBranch ? "AT TIP" : branch?.toUpperCase() ?? "?") : "BEHIND",
+      detail: `${branch ?? "?"} @ ${head === undefined ? "—" : head.slice(0, 12)} · official ${officialTip === undefined ? "—" : officialTip.slice(0, 12)} · bun run ops sync-tip`,
+    })
   }
 
   // Bun fleet floors: machine binary against every declared floor (Bun.semver).

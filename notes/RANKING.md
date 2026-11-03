@@ -1,5 +1,17 @@
 # Ranking vs official (2026-08-27)
 
+> **Addendum (2026-11-02):** official `master` moved `cd5ef81481` → `ce7073d51254`
+> (release **0.2.1-rc.5** on npm, matching git). Notable upstream merges: webworker
+> live-import bindings (#7552), mobile sidebar (#7576), `apply-patch` (#6747),
+> automation event-trigger RFC docs. **`fork/master` was behind** until
+> `bun run ops sync-tip` fast-forwards both `/Users/nolarose/code/deepseek-harness`
+> and `/Users/nolarose/code/deepseek-harness-web` `master` and pushes the fork.
+> Production LaunchAgent still points at `deepseek-harness-web` — after sync, run
+> `pnpm install && pnpm run build` there, then `deploy/dsh/install.sh`. Public
+> hostname SSOT: `scripts/harness-host.ts` → `dsh.bookdeskops.com`. **`preview/local-access`**
+> (Bun seam WIP) still needs a manual rebase onto the new tip before it can replace
+> `master` for deploy; see `notes/REBASE.md` §3.
+
 > **Addendum (2026-08-27, later):** deployment migrated to the rebased branch.
 > `fork/preview/local-access` rebased fixes pushed `89f90787b4` → `669a8579b4`:
 > regenerated truncated `tsconfig.base.json` paths via `gen-tsconfig-paths`

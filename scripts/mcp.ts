@@ -20,6 +20,7 @@ import {
   serviceLoaded,
   webUp,
 } from "./heal.ts"
+import { HARNESS_PUBLIC_ORIGIN } from "./harness-host.ts"
 import { tokenInfo } from "./token.ts"
 
 // --- launchd state ---------------------------------------------------------
@@ -50,7 +51,7 @@ async function toolHealth(): Promise<Record<string, unknown>> {
   return {
     checkedAt: new Date().toISOString(),
     webUrl: "http://127.0.0.1:3080/",
-    publicUrl: "https://dsh.misson-control.com/",
+    publicUrl: `${HARNESS_PUBLIC_ORIGIN}/`,
     origin: { up, verdict },
     webService: { ...web, note: service },
     tunnelService: tunnel,
@@ -124,7 +125,7 @@ const TOOLS = [
   {
     name: "dsh_token",
     description:
-      "Return the current dsh web browser-auth launch token with ready-to-open redemption URLs (local and https://dsh.misson-control.com). The cookie is signed for whichever authority redeems it, so the public site always needs its own redemption. Use after a dsh-web restart, when the UI shows 'authentication required'.",
+      `Return the current dsh web browser-auth launch token with ready-to-open redemption URLs (local and ${HARNESS_PUBLIC_ORIGIN}). The cookie is signed for whichever authority redeems it, so the public site always needs its own redemption. Use after a dsh-web restart, when the UI shows 'authentication required'.`,
     inputSchema: { type: "object", properties: {}, additionalProperties: false } as const,
   },
 ] as const

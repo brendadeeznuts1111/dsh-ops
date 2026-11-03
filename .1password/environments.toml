@@ -1,0 +1,5 @@
+# wired by code-project sync-environments --apply
+
+[[environment]]
+id = "6jbmjlrw5i55mxjvacftfl7cby"
+mount_paths = [".env"]

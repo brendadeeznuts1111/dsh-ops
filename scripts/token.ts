@@ -12,11 +12,12 @@
  * Exit 0 when the token is valid, 1 when not (without --renew).
  */
 
+import { HARNESS_PUBLIC_ORIGIN } from "./harness-host.ts"
 import { LABELS, restartService, type Target } from "./heal.ts"
 
 const LOG = `${process.env.HOME}/Library/Logs/dsh-web.out.log`
-const TOKEN_RE = /http:\/\/127\.0\.0\.1:3080\/\?token=([A-Za-z0-9_-]+)/g
-const PUBLIC_ORIGIN = "https://dsh.misson-control.com"
+const TOKEN_RE = /\?token=([A-Za-z0-9_-]+)/g
+const PUBLIC_ORIGIN = HARNESS_PUBLIC_ORIGIN
 const LOCAL_ORIGIN = "http://127.0.0.1:3080"
 
 export type TokenInfo = {

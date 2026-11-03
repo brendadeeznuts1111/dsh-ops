@@ -13,17 +13,10 @@
     <string>tsx/esm</string>
     <string>apps/cli/src/bin.ts</string>
     <string>web</string>
+    <string>--public-url</string>
+    <string>https://dsh.bookdeskops.com</string>
     <string>--trusted-host</string>
-    <string>dsh.misson-control.com</string>
-    <string>--cloudflare-access-issuer</string>
-    <string>https://factory-wager.cloudflareaccess.com</string>
-    <string>--cloudflare-access-audience</string>
-    <string>788a7abba2909575afd6f2d44b2a27802373ea23b91bcfc6b073494c272308cf</string>
-    <string>--cloudflare-access-email</string>
-    <string>utahj4754@gmail.com</string>
-    <string>brendawill2233@gmail.com</string>
-    <string>nolarose@factory-wager.com</string>
-    <string>inmikehuntglobal@gmail.com</string>
+    <string>dsh.bookdeskops.com</string>
     <string>--no-open</string>
   </array>
   <key>EnvironmentVariables</key>
