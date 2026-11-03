@@ -18,6 +18,7 @@
   },
   "scripts": {
     "watch": "bun run watch.ts",
+    "sync-tip": "bun run scripts/sync-tip.ts",
     "web": "bun run scripts/web.ts",
     "heal": "bun run scripts/heal.ts",
     "mcp": "bun run scripts/mcp.ts",

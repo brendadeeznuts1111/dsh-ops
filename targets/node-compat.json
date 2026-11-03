@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-11-03T17:49:26.548Z",
+  "suites": [
+    {
+      "id": "http",
+      "tiers": [
+        {
+          "tier": "keepAlive agent socket reuse",
+          "ok": true,
+          "detail": "1 connection(s) for 3 requests"
+        },
+        {
+          "tier": "closeIdleConnections()",
+          "ok": true,
+          "detail": "called after keep-alive round"
+        },
+        {
+          "tier": "headersTimeout sweep → raw 408 (options form)",
+          "ok": true,
+          "detail": "\"HTTP/1.1 408 Request Tim\""
+        },
+        {
+          "tier": "headersTimeout sweep → raw 408 (property form)",
+          "ok": false,
+          "detail": "(no reply) — property assignment not wired to the sweep"
+        },
+        {
+          "tier": "keepAliveTimeout closes idle socket",
+          "ok": false,
+          "detail": "response: true · idle close: false — divergence vs Node"
+        },
+        {
+          "tier": "1xx 'information' events",
+          "ok": true,
+          "detail": "[103]"
+        },
+        {
+          "tier": "pipelining + maxRequestsPerSocket",
+          "ok": true,
+          "detail": "3 pipelined → 2 responses, 2 handled"
+        }
+      ],
+      "divergences": [
+        "headersTimeout sweep → raw 408 (property form): (no reply) — property assignment not wired to the sweep",
+        "keepAliveTimeout closes idle socket: response: true · idle close: false — divergence vs Node"
+      ]
+    }
+  ],
+  "notTiered": [
+    "node:quic — needs TLS keys/lsquic runtime; changelog claims all 235 vendored Node tests pass",
+    "node:cluster — multi-process socket sharing; not tiered here",
+    "node:tls session/keylog/SNICallback — needs a TLS peer",
+    "node:inspector V8 coverage methods (vitest --coverage) — verified upstream via #32476"
+  ]
+}

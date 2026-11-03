@@ -55,6 +55,12 @@ const COMMANDS: Cmd[] = [
     run: async () => (await import("../watch.ts")).runWatchOnce(),
   },
   {
+    name: "sync-tip",
+    description: "fast-forward deepseek-harness master + fork/master to official tip",
+    flags: "[--dry-run]",
+    run: async (args) => (await import("./sync-tip.ts")).runSyncTip(args),
+  },
+  {
     name: "deliver",
     description: "queue a prompt into the official-watch session",
     flags: "[--handshake]",
@@ -138,6 +144,12 @@ const COMMANDS: Cmd[] = [
     description: "module conformance registry: sqlite, test, workers, fetch (surface + tiers)",
     flags: "[module] [--json]",
     run: (args) => spawnScript("conformance.ts", args),
+  },
+  {
+    name: "node",
+    description: "node:* compat conformance — verifies the 1.4 changelog claims by execution",
+    flags: "[suite] [--json]",
+    run: (args) => spawnScript("node-compat.ts", args),
   },
 ]
 

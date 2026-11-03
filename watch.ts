@@ -106,9 +106,13 @@ export async function runWatch(): Promise<WatchResult> {
 async function maybeDeliver(result: WatchResult): Promise<void> {
   const realChange = result.keys.length > 0 && !result.keys.includes("initial")
   if (!realChange) return
-  const { deliverReport } = await import("./deliver.ts")
-  const inbox = await deliverReport(result.snapshot, result.previous, result.keys)
-  console.log(`delivered session=${inbox.sessionId}`)
+  try {
+    const { deliverReport } = await import("./deliver.ts")
+    const inbox = await deliverReport(result.snapshot, result.previous, result.keys)
+    console.log(`delivered session=${inbox.sessionId}`)
+  } catch (error) {
+    console.error(`deliver skipped (${(error as Error).message})`)
+  }
 }
 
 export default {
