@@ -1,6 +1,136 @@
 {
-  "generatedAt": "2026-11-03T17:49:26.548Z",
+  "generatedAt": "2026-11-03T17:58:26.117Z",
   "suites": [
+    {
+      "id": "process",
+      "tiers": [
+        {
+          "tier": "TZ updates existing Date",
+          "ok": true,
+          "detail": "Thu Jan 15 2026 04:00:00 GMT-0"
+        },
+        {
+          "tier": "env values coerced to strings",
+          "ok": true,
+          "detail": "typeof string"
+        },
+        {
+          "tier": "structuredClone(process.env)",
+          "ok": true,
+          "detail": "clone matches"
+        }
+      ],
+      "divergences": []
+    },
+    {
+      "id": "sqlite",
+      "tiers": [
+        {
+          "tier": "DatabaseSync + StatementSync CRUD",
+          "ok": true,
+          "detail": "2 rows"
+        },
+        {
+          "tier": "user-defined scalar functions",
+          "ok": true,
+          "detail": "shout('hello') → HELLO!"
+        },
+        {
+          "tier": "process.versions.sqlite",
+          "ok": true,
+          "detail": "sqlite 3.51.0"
+        }
+      ],
+      "divergences": []
+    },
+    {
+      "id": "async_hooks",
+      "tiers": [
+        {
+          "tier": "defaultValue option",
+          "ok": true,
+          "detail": "initial store \"-\""
+        },
+        {
+          "tier": "withScope() + using",
+          "ok": true,
+          "detail": "in-scope \"uuid-123\" → after \"-\""
+        },
+        {
+          "tier": "AsyncResource.bind preserves .length",
+          "ok": true,
+          "detail": "bound.length = 2"
+        }
+      ],
+      "divergences": []
+    },
+    {
+      "id": "fs",
+      "tiers": [
+        {
+          "tier": "cp/cpSync ERR_FS_CP_* semantics (dir↔file)",
+          "ok": true,
+          "detail": "dir → file: ERR_FS_CP_DIR_TO_NON_DIR · file → dir: ERR_FS_CP_NON_DIR_TO_DIR"
+        },
+        {
+          "tier": "cp missing-src → ERR_FS_CP_ENOENT",
+          "ok": false,
+          "detail": "got ENOENT — divergence vs Node (bare ENOENT)"
+        },
+        {
+          "tier": "watch ignore + AbortSignal",
+          "ok": true,
+          "detail": "[\"rename:a.txt\"]"
+        }
+      ],
+      "divergences": [
+        "cp missing-src → ERR_FS_CP_ENOENT: got ENOENT — divergence vs Node (bare ENOENT)"
+      ]
+    },
+    {
+      "id": "worker_threads",
+      "tiers": [
+        {
+          "tier": "env: SHARE_ENV write-through",
+          "ok": true,
+          "detail": "worker wrote \"set-in-worker\", main sees true"
+        },
+        {
+          "tier": "captured stdio + introspection",
+          "ok": true,
+          "detail": "stdout captured: true · getHeapStatistics/cpuUsage: true/true"
+        },
+        {
+          "tier": "unsettled TLA exits with code 13",
+          "ok": true,
+          "detail": "exit code 13"
+        }
+      ],
+      "divergences": []
+    },
+    {
+      "id": "net",
+      "tiers": [
+        {
+          "tier": "socket.end() half-closes (server has data consumer)",
+          "ok": true,
+          "detail": "server replied after client FIN: \"still-here-after-client-end\""
+        },
+        {
+          "tier": "half-close with only an 'end' listener",
+          "ok": false,
+          "detail": "TIMEOUT — UPSTREAM BUG: server socket with only an 'end' listener never sees the half-close; adding a (no-op) 'data' listener unblocks it. Node emits 'end' regardless"
+        },
+        {
+          "tier": "net.Socket#connect localAddress/localPort",
+          "ok": true,
+          "detail": "true"
+        }
+      ],
+      "divergences": [
+        "half-close with only an 'end' listener: TIMEOUT — UPSTREAM BUG: server socket with only an 'end' listener never sees the half-close; adding a (no-op) 'data' listener unblocks it. Node emits 'end' regardless"
+      ]
+    },
     {
       "id": "http",
       "tiers": [
@@ -44,6 +174,73 @@
         "headersTimeout sweep → raw 408 (property form): (no reply) — property assignment not wired to the sweep",
         "keepAliveTimeout closes idle socket: response: true · idle close: false — divergence vs Node"
       ]
+    },
+    {
+      "id": "inspector",
+      "tiers": [
+        {
+          "tier": "inspector.open/url/close/waitForDebugger",
+          "ok": true,
+          "detail": "ws://127.0.0.1:52730/909fb40e-4b90… · chrome://inspect discovery line matches Node"
+        }
+      ],
+      "divergences": []
+    },
+    {
+      "id": "vm",
+      "tiers": [
+        {
+          "tier": "SourceTextModule TLA + microtaskMode afterEvaluate",
+          "ok": true,
+          "detail": "n = 42 · hasTopLevelAwait: true · linkRequests takes array"
+        },
+        {
+          "tier": "vm.Script",
+          "ok": true,
+          "detail": "script run"
+        }
+      ],
+      "divergences": []
+    },
+    {
+      "id": "stream",
+      "tiers": [
+        {
+          "tier": "readable.read() one buffered chunk at a time",
+          "ok": true,
+          "detail": "[\"a\",\"b\",\"c\"]"
+        },
+        {
+          "tier": "stream/iter map/filter (as documented)",
+          "ok": false,
+          "detail": "behind flag, actual exports: Broadcast, Share, Stream, SyncShare, array, arrayBuffer, arrayBufferSync, arraySync, broadcast, broadcastProtocol… — divergence vs changelog (no map/filter)"
+        }
+      ],
+      "divergences": [
+        "stream/iter map/filter (as documented): behind flag, actual exports: Broadcast, Share, Stream, SyncShare, array, arrayBuffer, arrayBufferSync, arraySync, broadcast, broadcastProtocol… — divergence vs changelog (no map/filter)"
+      ]
+    },
+    {
+      "id": "test",
+      "tiers": [
+        {
+          "tier": "subtests t.test() inline + t.plan()",
+          "ok": true,
+          "detail": "exit 0 · parent pass: true (run via bun test)"
+        }
+      ],
+      "divergences": []
+    },
+    {
+      "id": "http2",
+      "tiers": [
+        {
+          "tier": "http2 server push end-to-end (h2c)",
+          "ok": true,
+          "detail": "main \"main-body\" · pushed \"pushed-body\""
+        }
+      ],
+      "divergences": []
     }
   ],
   "notTiered": [

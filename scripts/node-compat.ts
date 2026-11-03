@@ -231,6 +231,9 @@ async function runNetTiers(): Promise<Tier[]> {
   // Two shapes: with a data consumer (Node-parity path) and with only an
   // 'end' listener — the latter is an upstream finding (see tier 2).
   {
+    /** The tier that times out is an upstream finding; its client socket and server never close, so tear them down by hand or the run hangs. */
+    let pendingSocket: { destroy(): void } | undefined
+    let pendingServer: { close(): void } | undefined
     const shape = (hasDataListener: boolean): Promise<string> =>
       new Promise((resolve) => {
         const server = net.createServer((sock) => {
@@ -240,9 +243,11 @@ async function runNetTiers(): Promise<Tier[]> {
             sock.end()
           })
         })
+        pendingServer = server
         server.unref() // a timed-out tier must not hold the process open
         server.listen(0, "127.0.0.1", () => {
           const sock = net.connect(portOf(server), "127.0.0.1")
+          pendingSocket = sock
           let reply = ""
           sock.on("data", (c) => (reply += String(c)))
           sock.on("close", () => {
@@ -259,6 +264,10 @@ async function runNetTiers(): Promise<Tier[]> {
       shape(false),
       Bun.sleep(3_000).then(() => "TIMEOUT"),
     ])
+    if (endOnly === "TIMEOUT") {
+      pendingSocket?.destroy()
+      pendingServer?.close()
+    }
     record(
       t,
       "half-close with only an 'end' listener",
@@ -274,8 +283,15 @@ async function runNetTiers(): Promise<Tier[]> {
       const server = net.createServer((s) => s.end())
       server.listen(0, "127.0.0.1", () => {
         const s = net.connect({ port: portOf(server), host: "127.0.0.1", localAddress: "127.0.0.1", localPort: 0 })
-        s.on("connect", () => resolve(true))
-        s.on("error", (e) => resolve(`err: ${e.message}`))
+        s.on("connect", () => {
+          resolve(true)
+          s.destroy()
+          server.close()
+        })
+        s.on("error", (e) => {
+          resolve(`err: ${e.message}`)
+          server.close()
+        })
       })
       server.unref()
     })
@@ -548,6 +564,9 @@ export const SUITES: Array<{ id: string; run: () => Promise<Tier[]> }> = [
   { id: "http2", run: runHttp2Tiers },
 ]
 
+/** Committed evidence matrix; only a full CLI run rewrites it. */
+const TARGET = new URL("../targets/node-compat.json", import.meta.url)
+
 const NOT_TIERED = [
   "node:quic — needs TLS keys/lsquic runtime; changelog claims all 235 vendored Node tests pass",
   "node:cluster — multi-process socket sharing; not tiered here",
@@ -597,12 +616,17 @@ export async function run(args: string[]): Promise<number> {
     console.log(styleText("dim", `\nnot tiered: ${NOT_TIERED.join(" · ")}`))
   }
 
-  await Bun.write(new URL("../targets/node-compat.json", import.meta.url), JSON.stringify({
-    generatedAt: new Date().toISOString(),
-    suites: results,
-    notTiered: NOT_TIERED,
-  }, null, 2))
-  if (!json) console.log("\nmatrix: targets/node-compat.json")
+  // The committed matrix is evidence from a full CLI run. Subset runs (`ops node http`)
+  // and the test import must not replace it with a one-suite matrix, and must not churn
+  // its generatedAt on every `bun test`.
+  if (import.meta.main && filter === undefined) {
+    await Bun.write(TARGET, JSON.stringify({
+      generatedAt: new Date().toISOString(),
+      suites: results,
+      notTiered: NOT_TIERED,
+    }, null, 2))
+    if (!json) console.log("\nmatrix: targets/node-compat.json")
+  }
 
   // Return the exit code — do not call process.exit() here. `run` is also
   // imported by tests/node-compat.test.ts, and an exit would tear down the

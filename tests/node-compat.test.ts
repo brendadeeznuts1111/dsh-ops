@@ -27,12 +27,15 @@ describe("node-compat registry", () => {
     for (const t of tiers) expect({ tier: t.tier, ok: t.ok }, `${t.tier}: ${t.detail}`).toEqual({ tier: t.tier, ok: true })
   })
 
-  test("run() writes the matrix and returns 1 while known divergences exist", async () => {
+  test("a subset run reports the known divergence and leaves the committed matrix alone", async () => {
     // http suite carries the documented 408/keepAliveTimeout divergences.
+    const target = new URL("../targets/node-compat.json", import.meta.url)
+    const before = await Bun.file(target).text()
     const exit = await run(["http", "--json"])
     expect(exit).toBe(1)
-    const matrix = await Bun.file(new URL("../targets/node-compat.json", import.meta.url)).json()
-    expect(matrix.suites[0].id).toBe("http")
-    expect(matrix.notTiered.some((n: string) => n.includes("node:quic"))).toBe(true)
+    expect(await Bun.file(target).text()).toBe(before)
+    const matrix = JSON.parse(before) as { suites: { id: string }[]; notTiered: string[] }
+    expect(matrix.suites.map((s) => s.id)).toEqual(SUITES.map((s) => s.id))
+    expect(matrix.notTiered.some((n) => n.includes("node:quic"))).toBe(true)
   })
 })
