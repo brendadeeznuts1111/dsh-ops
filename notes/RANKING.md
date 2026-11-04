@@ -112,13 +112,15 @@ Official git moved `b150a551b8` → `cd5ef81481` (0.1.2-alpha.1, **988 commits, 
 
 ## Snapshot
 
+Updated 2026-11-04 after the 0.2.2-rc.1 take.
+
 | Ref | Value |
 |---|---|
-| Official `master` | `cd5ef8148158c3a752a658978873241fdf8e2bbc` (2026-08-27, dsh 0.1.2-alpha.1) |
-| `fork/master` | `cd5ef81481` — **synced**, 0 ahead / 0 behind |
-| `preview/local-access` | `89f90787b4` (6 commits ahead, rebased) |
-| `preview/client-domain-graph` | deleted (dropped 2026-08-19) |
-| npm `@deepseek-ai/dsh` | `0.1.1-rc.2` (unchanged) |
+| Official `master` | `fcc0ad462172522aaf5c93a7b2e01f6b9f0b0159` (2026-11-04, dsh 0.2.2-rc.1) |
+| `fork/master` | `fcc0ad462172` — **synced**, 0 ahead / 0 behind, pushed to the fork |
+| `preview/local-access` | `5b75cedc2121` (8 commits ahead: 7 rebased + preset re-home, pushed `--force-with-lease`) |
+| `preview/client-domain-graph` | `707450f066` — local-only, stale since 2026-08-14, recorded as dropped; not rebased |
+| npm `@deepseek-ai/dsh` | `0.2.1-rc.5` (unchanged; npm lags git `0.2.2-rc.1` — the deploy builds from git) |
 
 ## What moved this check
 
@@ -165,6 +167,23 @@ Official git moved `b150a551b8` → `cd5ef81481` (0.1.2-alpha.1, **988 commits, 
 | 3 | Tutorial-tools weather seam | Keep preview (`89f90787b`). Do not put on `fork/master`. |
 | ~~—~~ | ~~`allowPrivilegedOnTrustedHosts`~~ | **DROPPED** (2026-08-27) — superseded by official `BrowserAuth`. |
 | ~~—~~ | ~~Client domain-graph~~ | **DROPPED** (2026-08-19). |
+
+## Branch topology after the 0.2.2 take (2026-11-04)
+
+`preview/local-access` is now the **Bun-seam lineage** (3 docs, tutorial leaf + promotion, PWA, Bun
+capability seam), rebased onto `fcc0ad4`, with the fork presets re-homed into
+`packages/bundle/web-app/presets/{bun,tutorial}.patch.yml`. Verified state:
+[`reports/deeper/watch-verify-5b75cedc.md`](../reports/deeper/watch-verify-5b75cedc.md).
+
+The published tip before the take, `5e505a0a63`, carried more: the browser-auth-gated privileged page
+(`__DSH_PRIVILEGED_PAGE__`, `e89835ba3b` + `5e505a0a63`) and, on top of it, the CF Access principal
+commit (`67b1507a47`). That feature is **not** on the new branch; it survives on
+`feat/bun-capability-seam` (pushed, `ea1b466220`) and local-only `preview/cf-access-principal` /
+`perf/baseline-first` — all still on the old `cd5ef81481` base, so any of them needs its own rebase
+before it can be deployed. Official 0.2.2 still derives `connection.isLoopback` from the page hostname
+and `ui-settings-general` gates its settings document store on it, so the patch is not obsolete yet.
+Decision: rebase `feat/bun-capability-seam` (or `preview/cf-access-principal`) onto `5b75cedc` if
+public-origin settings/credentials matter; otherwise keep the surface preview-only and loopback-only.
 
 ## Action on the next official git commit
 
