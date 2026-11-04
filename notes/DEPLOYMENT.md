@@ -1,13 +1,13 @@
 # Live DSH deployment on this machine
 
-Facts verified 2026-11-04 12:45 CST. This is the deployment that `dsh-official-watch`
+Facts verified 2026-11-04 13:45 CST. This is the deployment that `dsh-official-watch`
 and the launchd jobs operate on. It is **not** the same thing as the desktop app.
 
 ## The two surfaces
 
 | Surface | Host / port | Profile | Version | Serves |
 |---|---|---|---|---|
-| Checkout + launchd (`com.nolarose.dsh-web`) | `127.0.0.1:3080`, public `https://dsh.bookdeskops.com` | `web` | 0.2.2-alpha.2 | the always-on ops UI; has `dsh-official-watch`, fourc, agent-team, inspector, plugin-market |
+| Checkout + launchd (`com.nolarose.dsh-web`) | `127.0.0.1:3080`, public `https://dsh.bookdeskops.com` | `web` | **0.2.2-rc.1** | the always-on ops UI; has `dsh-official-watch`, fourc, inspector, plugin-market |
 | Desktop app (`DeepSeek Harness.app`) | `127.0.0.1:53269` (OS-assigned) | `desktop` | 0.2.1-rc.5 | the local GUI; has fourc, sportsdesk desk/ops, polymarket, terminal, session-search — **not** `dsh-official-watch` |
 
 Both read the same `~/.dsh` (sessions, credentials, workspaces) but keep separate
@@ -17,13 +17,16 @@ available in one profile is not available in the other.
 ## Serve tree
 
 - Deployed checkout: `/Users/nolarose/code/deepseek-harness-web`
-  - branch `web-tip` at `ce7073d` (= fork master at the last watch); tree **clean**
-    (verified `git status --short` empty after the 12:31 restart, `runs = 9`)
-  - the WIP that was uncommitted here (26 modified + 5 untracked paths: fs
-    diagnostics, inspect retry, browser MCP, regenerated docs, `bunfig.toml`,
-    client test artifacts) is stashed as `stash@{0}` on `web-tip` and also saved
-    in [`reports/setup/harness-web-wip.patch`](../reports/setup/harness-web-wip.patch).
-    Restore with `git stash pop` in that checkout — then restart `dsh-web` to serve it.
+  - branch `web-tip` at `fcc0ad462172` (= official master = fork master, **0.2.2-rc.1**);
+    tree **clean**
+  - built for the new tip in place: `pnpm install && pnpm run build` → 10/10 build gates,
+    then `launchctl kickstart -k gui/$(id -u)/com.nolarose.dsh-web` → `runs = 10`,
+    new listener pid (81002 at 13:37 CST). The browser client (`apps/web/dist`) and
+    `apps/cli/lib/bin.js` are build artifacts; host code runs from source via tsx.
+  - the 2026-11-04 morning WIP that used to be uncommitted here stays stashed on
+    `web-tip` as `stash@{0}` and in
+    [`reports/setup/harness-web-wip.patch`](../reports/setup/harness-web-wip.patch);
+    restore with `git stash pop` (then restart) if that work should come back.
   - the server boots `apps/cli/src/bin.ts` through tsx with no watcher, so a
     restart is always required for a tree change to take effect.
 - `scripts/web.ts` in this repo hard-codes the same root and hand-starts that
@@ -120,33 +123,31 @@ Use `dsh-harness` (this repo's `scripts/dsh-harness`, symlinked into
 <path>` or `dsh-harness --profile web --dump-config`. It defaults to the deployed
 checkout; override with `DSH_HARNESS_ROOT`.
 
-## Product checkout (not the serving tree)
+## Product checkout — take 0.2.2-rc.1 (done 2026-11-04)
 
-`/Users/nolarose/code/deepseek-harness` is a **stopped interactive rebase**:
-branch `preview/local-access` onto `ce7073d512` (fork master), last command 9/9
-(`a3b0f175` Bun capability seam), 26 unmerged `UU` paths but zero conflict markers,
-`HEAD` detached at `4dce684c`. This is user work-in-progress — do not resolve it
-from an ops session.
+`/Users/nolarose/code/deepseek-harness` now sits on `preview/local-access` at
+`5b75cedc2121` (7 rebased commits plus the preset re-home) on top of official
+`fcc0ad462172`, tree clean and pushed to the fork with `--force-with-lease`.
 
-Its nightly `typecheck` red is **environmental, not a type error**: `Host Typert`
-fails on `packages/experimental/action-cards/src/index.ts:91` because `zod` cannot
-resolve from that package — the checkout's install is stale for the post-rebase base
-(pnpm 11.7.0 install from Nov 1 vs the repo pin 11.28.5; 251 per-package
-`node_modules`/32 `zod` links, vs the deployed tree's 398/86). `action-cards` is
-neither conflicted nor modified. Fix **after** the rebase is settled:
-
-```sh
-cd /Users/nolarose/code/deepseek-harness
-git add -u && git rebase --continue   # or: git rebase --abort (returns to a3b0f175)
-pnpm install --frozen-lockfile
-SHIP=1 ~/dotfiles/bin/prepush-gate
-```
+- backup refs kept: tag `backup/pre-rebase-a3b0f175`, branch
+  `backup/preview-local-access-20261104` (both at the original `a3b0f175`)
+- the stopped 20/26 "take ours" rebase was completed as a real merge: hand merges for
+  `ACCESS.md`, `.gitignore`, `AGENTS.md`, the package indexes; regenerate-don't-merge for
+  `pnpm-lock.yaml`, the four catalogs, `api-catalog.ts` and the `*.i18n.yaml` records
+- source ports the new base forced on the fork: `CallId` → `ToolCallId`, single-call
+  `ctx.tools.execute` → `ToolBatchInput`/`executeToolFixture`, jobs `owner: SessionId`,
+  profile-entry settings (`settingsNamespace`/`installSettingsSection`/`SettingsProvider`
+  removed), dead `invariants` subsystem dropped, new doc standard applied to fork docs
+- the second rebase onto official `fcc0ad4` hit only 5 generated-file conflicts
+- fork presets re-homed from the upstream-deleted `apps/cli/config/agent-presets` to
+  `packages/bundle/web-app/presets/{bun,tutorial}.patch.yml` (`5b75cedc21`)
+- gates on the result: `typecheck` 5/5, `doc-sync` 43/43, bun/tutorial tests 58/58,
+  translation pairing 1220 pairs consistent, `dsh nightly --only deepseek-harness` →
+  **0 red**
 
 ## Known doc drift
 
-`/Users/nolarose/code/deepseek-harness/ACCESS.md` still documents
-`dsh.misson-control.com`. The live hostname in the plist, `scripts/harness-host.ts`
-and `~/.cloudflared/config-dsh.yml` is `dsh.bookdeskops.com`. Trust this file
-over that one until it is corrected. The correction is **deferred**: `ACCESS.md`
-is one of the 26 unmerged paths in the stopped rebase above, so editing it would
-meddle with that conflict resolution. Do it as a separate commit after the rebase.
+`ACCESS.md` on `preview/local-access` now carries the live `dsh.bookdeskops.com`
+hostname (fixed inside the rebase resolution). The deployed checkout serves fork
+`master`, which does not carry that file; `dsh-ops/notes/DEPLOYMENT.md` remains the
+authoritative deployment map until the branch lands.

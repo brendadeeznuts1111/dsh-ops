@@ -1,5 +1,27 @@
 # Ranking vs official (2026-08-27)
 
+> **Addendum (2026-11-04, TAKEN):** the move is complete. `fork/master` is
+> `fcc0ad462172` (exact copy of official, pushed). `preview/local-access` was rebased
+> onto it — tip **`5b75cedc2121`**, 7 commits (remote Choose-workspace docs, ACCESS note,
+> public-URL record, tutorial leaf + promotion, PWA, Bun capability seam) plus a
+> preset re-home commit. Conflicts on the take: 26 in the stopped rebase (completed as a
+> real merge), then only 5 generated files on the second pass. Gates after: `typecheck`
+> 5/5, `doc-sync` 43/43, bun/tutorial tests 58/58, pairing 1220 pairs,
+> `dsh nightly --only deepseek-harness` → 0 red. Deployment rebuilt from `fcc0ad4`
+> (0.2.2-rc.1) and restarted (`runs = 10`).
+>
+> **Presets re-homed:** the fork's `bun`/`tutorial` presets lived at
+> `apps/cli/config/agent-presets`, a path upstream deleted; they now ship as
+> `packages/bundle/web-app/presets/{bun,tutorial}.patch.yml` (bundled in the web-app
+> patch list, same ids/orders and isolated `ctx.bun`/`ctx.weather` groups).
+>
+> **Still watch:** loader `EntryTree.write()` → `commit(change)` change (overlay/preset
+> YAML is that surface); the deployment `web` profile dropped the removed
+> `dsh-experimental-agent-team-profile` bundle and the shared
+> `~/.dsh/profiles/node_modules/@deepseek-ai` farm was rebuilt for the new closure.
+> **Keep preview-only:** Bun seam, tutorial weather seam, PWA, ACCESS, local-access
+> overlay.
+
 > **Addendum (2026-11-04):** official `master` moved `ce7073d51254` → **`fcc0ad462172`**
 > (dsh **0.2.2-rc.1**; npm `@deepseek-ai/dsh` still `0.2.1-rc.5`, so the deploy must build
 > from git). **Pure fast-forward**: 926 commits ahead / 0 behind, 3,234 files,
