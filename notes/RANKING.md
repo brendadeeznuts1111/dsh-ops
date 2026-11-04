@@ -1,5 +1,43 @@
 # Ranking vs official (2026-08-27)
 
+> **Addendum (2026-11-04):** official `master` moved `ce7073d51254` → **`fcc0ad462172`**
+> (dsh **0.2.2-rc.1**; npm `@deepseek-ai/dsh` still `0.2.1-rc.5`, so the deploy must build
+> from git). **Pure fast-forward**: 926 commits ahead / 0 behind, 3,234 files,
+> +92,783/−34,830, 304 merges / 67 PRs (#3372…#7873), window 2026-10-30 → 2026-11-04.
+> Evidence: [`reports/deeper/official-delta.md`](../reports/deeper/official-delta.md).
+>
+> **What landed:** the 0.2.2 release train (`0.2.2-alpha.3` → `0.2.2-rc.1`); vendor bump
+> cordis 4.1.0 + loader/include/hmr/group/logger-console 1.1.0 + schemastery 3.19.0;
+> Agent Teams (`packages/team/*`, #7773); subagent catalog/ownership (#7697/#7059);
+> MCP manager core (#3372); desktop/CUA channel + rollout work; `apply-patch` on→off→
+> row-summary; 84 new `docs/upgrade-guide` files (no CHANGELOG upstream); deleted
+> `packages/experimental/agent-team*` and `web-search-{exa,perplexity}`; shipped presets
+> moved from the deleted `apps/cli/config/agent-presets` to
+> `packages/bundle/web-app/presets/*.patch.yml` (upstream `f94495e527`, 2026-08-21).
+>
+> **Collision surface:** the fork's own delta is 129 files / 9 commits; the intersection
+> with this official delta is **30 files** — all generated catalogs, docs/README indexes,
+> `pnpm-lock.yaml`, `tsconfig.base.json`, `apps/cli/package.json` and the preset e2e —
+> and **zero** fork source files. So the next rebase is catalog regeneration, not code
+> merging. 23 of the 26 currently-unmerged paths match that forecast; all 26 belong to
+> the in-progress commit `a3b0f175`.
+>
+> **Blocked right now:** `/Users/nolarose/code/deepseek-harness` is a stopped interactive
+> rebase of `preview/local-access` onto the *old* tip `ce7073d512` (9/9, 26 `UU`), and
+> 20 of those paths are a bulk "take ours" checkpoint. Continuing as-is commits a tip with
+> the Bun seam half-wired (lockfile, generated catalogs, tsconfig globs, `.1password/`
+> ignore, `ACCESS.md --patch` block all dropped). Do not `git add -u && git rebase
+> --continue` until the merge/regeneration recipe in [`notes/REBASE.md`](REBASE.md#state-2026-11-04--official-moved-to-fcc0ad4-workflow-blocked-at-2)
+> is done; `git rebase --abort` is the clean fallback. Detail:
+> [`reports/deeper/conflict-map.md`](../reports/deeper/conflict-map.md).
+>
+> **Take / watch / keep:** TAKE the FF once unblocked (`bun run ops sync-tip`, then
+> `pnpm install --frozen-lockfile && pnpm run build` in the deployed tree, restart, token);
+> TAKE-by-regeneration for the 30 collision files; WATCH the loader `EntryTree.write()` →
+> `commit(change)` change (the fork's overlay/preset YAML sits exactly on that surface) and
+> re-home the bun/tutorial presets; KEEP the bun seam, tutorial weather, PWA, ACCESS and
+> local-access overlay preview-only — none has an upstream source collision.
+
 > **Addendum (2026-11-02):** official `master` moved `cd5ef81481` → `ce7073d51254`
 > (release **0.2.1-rc.5** on npm, matching git). Notable upstream merges: webworker
 > live-import bindings (#7552), mobile sidebar (#7576), `apply-patch` (#6747),

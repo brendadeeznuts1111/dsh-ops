@@ -1,0 +1,33 @@
+#!/bin/bash
+# dsh-harness — invoke the DeepSeek Harness CLI from the deployed checkout.
+#
+# Why this exists: `dsh` on PATH (~/.bun/bin/dsh -> ~/dotfiles/bin/dsh) is the
+# personal verification-loop dispatcher, NOT the harness. Every harness command
+# in the upstream docs (dsh web, dsh plugin, dsh --profile web --dump-config)
+# fails there with "unknown command". This wrapper calls the real CLI.
+#
+#   dsh-harness --version
+#   dsh-harness --profile web --dump-config
+#   dsh-harness plugin --profile web add ./some-bundle
+#
+# Override the checkout or interpreter with DSH_HARNESS_ROOT / DSH_HARNESS_NODE.
+# The CLI keeps the invoking directory as its default filesystem location, so
+# run it from the project you mean to work on.
+set -euo pipefail
+
+ROOT="${DSH_HARNESS_ROOT:-/Users/nolarose/code/deepseek-harness-web}"
+NODE="${DSH_HARNESS_NODE:-/opt/homebrew/bin/node}"
+BIN="$ROOT/apps/cli/lib/bin.js"
+
+if [ ! -x "$NODE" ]; then
+  echo "dsh-harness: node not executable at $NODE (set DSH_HARNESS_NODE)" >&2
+  exit 1
+fi
+if [ ! -f "$BIN" ]; then
+  echo "dsh-harness: no built CLI at $BIN" >&2
+  echo "  build it in $ROOT (apps/cli has tsdown.config.ts; e.g. pnpm --filter @deepseek-ai/dsh build)," >&2
+  echo "  or point DSH_HARNESS_ROOT at a checkout that has apps/cli/lib/bin.js" >&2
+  exit 1
+fi
+
+exec "$NODE" "$BIN" "$@"

@@ -31,6 +31,33 @@ The live 6-hour poll is the Cordis plugin inside `dsh web`, not a Bun.cron Launc
 
 As of 2026-08-27 there is also an **external** poll independent of DSH uptime: the `bun.cron.dsh-watch` LaunchAgent (every 6h) runs `bun run watch` outside DSH, and `bun.cron.dsh-heal` (every 5 min) runs `bun run heal` to re-bootstrap the `dsh-web`/tunnel launchd services if they die or get unloaded.
 
+## Harness CLI
+
+`dsh` on PATH is the personal verification-loop dispatcher (`~/.bun/bin/dsh` →
+`~/dotfiles/bin/dsh`), **not** the DeepSeek Harness CLI: `dsh plugin` and
+`dsh --profile web --dump-config` fail there with `unknown command`. Use the
+wrapper instead:
+
+```sh
+dsh-harness --version
+dsh-harness --profile web --dump-config
+dsh-harness plugin --profile web add <path>
+```
+
+`scripts/dsh-harness` is symlinked into `~/.bun/bin/dsh-harness` and defaults to
+the deployed checkout (`/Users/nolarose/code/deepseek-harness-web`); override with
+`DSH_HARNESS_ROOT`. `bun run harness -- …` works too.
+
+## Live deployment
+
+The always-on UI is the launchd `dsh web` server on `127.0.0.1:3080`, published at
+`https://dsh.bookdeskops.com` through the `dsh-web` Cloudflare Tunnel. It runs the
+`web` profile (this watch plugin included) from
+`/Users/nolarose/code/deepseek-harness-web`. The desktop app on port 53269 is a
+separate install with the `desktop` profile. Full facts — ports, profiles,
+tokens, launchd labels, bootstrap commands, and known doc drift — are in
+[notes/DEPLOYMENT.md](notes/DEPLOYMENT.md).
+
 ## MCP control plane
 
 `scripts/mcp.ts` is a zero-dependency MCP server (stdio, JSON-RPC 2.0) for manual/agent-driven operation of the deployment. Tools:

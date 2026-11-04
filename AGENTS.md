@@ -6,15 +6,17 @@ Dedicated workspace for watching official DeepSeek Harness against the `brendade
 
 - Work only on this ops folder: watch script, snapshot, ranking notes, rebase checklist.
 - The product checkout is `/Users/nolarose/code/deepseek-harness`. Do not edit it from here unless the user asks.
+- The deployed server is a separate tree, `/Users/nolarose/code/deepseek-harness-web` (branch `web-tip`, `web` profile), booted by `com.nolarose.dsh-web` on `127.0.0.1:3080`. Ports, profiles, tokens and launchd labels are in [notes/DEPLOYMENT.md](notes/DEPLOYMENT.md).
 - `fork/master` must stay an exact copy of official `master`. Preview work stays on `preview/*`.
 
 ## Tooling
 
-Bun is the **workspace CLI**. The machine SSOT is `$HOME/.bun/bin/bun` (1.4.0) and `$HOME/.bunfig.toml` (isolated linker). Do not add a project `bunfig.toml` that repeats linker / globalStore / cache.
+Bun is the **workspace CLI**. The machine SSOT is `$HOME/.bun/bin/bun` (1.4.4) and `$HOME/.bunfig.toml` (isolated linker). Do not add a project `bunfig.toml` that repeats linker / globalStore / cache.
 
 The DeepSeek Harness **host** is Node (`dsh web` LaunchAgent: Node+tsx). Plugin `execute()` (`plugin.ts`, `watch.ts`, `deliver.ts`, `fs.ts`) must stay Node-portable. Do not use `Bun.*` in host-loaded modules. Bun 1.4 entrypoints: `bun test`, `bun run watch`, `bun run web` / `bun run web --watch` (hand-start with Access flags; `bun --watch run web` watches the launcher, not dsh).
 
 - `bun run link-peers` after a fresh clone so `@deepseek-ai/*` resolve from `~/.dsh/profiles/node_modules`.
+- `dsh` on PATH is the personal verification-loop dispatcher, not the harness CLI (`dsh plugin` fails there). Use `dsh-harness` (this repo's `scripts/dsh-harness`, symlinked into `~/.bun/bin`) for `dsh plugin` / `--dump-config` / profile commands.
 - `bun run deliver:handshake` — create the dsh-ops workspace + `official-watch` session.
 - `bun test` — parser and card tests only.
 
