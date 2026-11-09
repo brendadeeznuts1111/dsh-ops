@@ -36,8 +36,14 @@ CI job **Validate market index** on `sportsdesk-ops-ci` must stay green before m
 
 ## Tags vs `main`
 
-- **Discover URL (after `main` has `market/`)** — set once:  
+- **Discover URL** — set once:  
   `https://raw.githubusercontent.com/bw496915-cmyk/Sports-desk-ops/main/market/index.json`  
-  Catalog updates appear after raw CDN (~5 min) or Discover **Refresh** (host cache up to 10 min). Install bytes still follow `source.commit`.
-- **`market-index-N`** — audit snapshot of the index file; never move a published tag; not required for Discover once on `main`.
-- **`market-pin-1`** → `4f847435…` — **do not delete**; required for git installs if that SHA is not on `main` after squash-merge. Tag new SHAs as `market-pin-N+1` before changing pins and squash-merging.
+  Catalog updates after raw CDN (~5 min) or Discover **Refresh** (host cache up to 10 min). Install bytes follow `versions[].source.commit`.
+- **`market-index-N`** — audit snapshot only; never move a published tag.
+- **`market-pin-1`** → `4f847435` — historical install tree; do not delete.
+- **`market-pin-3`** → `b435fc1` — current install pin for ops **0.10.1** / security **0.1.1** / watchlist **0.2.1** (`repoPath` required for market-only git installs). Tag the install SHA **before** squash-merge; index may live on a later `main` commit.
+- **CI** — `main` requires job **`market-index`** (`enforce_admins: true`). Parity: `bash scripts/audit-plugins.sh`, `bun run test:market-index`.
+
+## Waiting on upstream (format 2)
+
+Format 1 is saturated (`license`, `maintainers` dropped by parser). Proposal: [PLUGIN-MARKET-FORMAT-2-DRAFT.md](./PLUGIN-MARKET-FORMAT-2-DRAFT.md). Harness **Issues** are disabled; route via **Discussion** or Agent Note PR when pursuing.
