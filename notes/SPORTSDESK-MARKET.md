@@ -15,6 +15,7 @@ Authoritative edit/runbook: `$CODE_ROOT/sportsdesk-ops/market/README.md`.
 | Topic | Source |
 |---|---|
 | Format 1 fields (`author`, `metadata.category`, git `source.commit`) | [plugin-market-index-format](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/feature/2026-10-02-plugin-market-index-format.md) |
+| Format 2 draft (`license`, `maintainers`) — blocked on upstream | [PLUGIN-MARKET-FORMAT-2-DRAFT.md](./PLUGIN-MARKET-FORMAT-2-DRAFT.md) |
 | Discover UI, cache, install confirmation | [plugin-market-discover](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/notes/implemented/feature/2026-10-02-plugin-market-discover.md) |
 | `parseMarketIndex` / `marketInstallTarget` | `@deepseek-ai/dsh-plugin-market-index@0.2.2-rc.1` |
 
