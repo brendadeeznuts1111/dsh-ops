@@ -1,3 +1,6 @@
+[install.security]
+scanner = "./scripts/bun_security_scanner.ts"
+
 [run]
 # Kill child processes (e.g. wrangler dev) when the parent exits.
 noOrphans = true

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.4",
+  "packageManager": "bun@1.4.5",
   "description": "Cordis plugin: watch official DeepSeek Harness vs the brendadeeznuts1111 fork",
   "exports": {
     ".": "./plugin.ts",
@@ -21,6 +21,8 @@
     "sync-tip": "bun run scripts/sync-tip.ts",
     "web": "bun run scripts/web.ts",
     "heal": "bun run scripts/heal.ts",
+    "heal:install": "bun run scripts/heal.ts --install",
+    "heal:uninstall": "bun run scripts/heal.ts --uninstall",
     "mcp": "bun run scripts/mcp.ts",
     "token": "bun run scripts/token.ts",
     "deliver": "bun run deliver.ts",
@@ -29,6 +31,14 @@
     "test:record-timings": "bun test --parallel --timings=.bun-test-timings.json --update-timings",
     "link-peers": "bun run scripts/link-peers.ts",
     "api-audit": "bun run scripts/api-audit.ts",
+    "market:index": "bun run scripts/market-index.ts",
+    "semver:parity": "bun run scripts/semver-parity.ts",
+    "bench:semver": "bun run scripts/semver-bench.ts",
+    "smoke:desk": "bun run scripts/desk-bridge-smoke.ts",
+    "smoke:desk-http": "bun run scripts/desk-http-smoke.ts",
+    "proof": "bash reports/proof/run.sh",
+    "proof:report": "bun run scripts/proof-report.ts",
+    "proof:serve": "bun run scripts/proof-serve.ts",
     "docs-drift": "bun run scripts/docs-drift.ts",
     "api-coverage": "bun run scripts/api-coverage.ts",
     "ops": "bun run scripts/cli.ts",
@@ -42,7 +52,8 @@
     "typecheck:bun": "bun check",
     "test:changed": "bun test --changed",
     "link:host": "bun scripts/link-host.ts",
-    "verify": "bun run link:host && bun run typecheck:bun && bun run test"
+    "verify": "bun run link:host && bun run typecheck:bun && bun run test",
+    "align": "bun run scripts/align-check.ts"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",
@@ -59,5 +70,7 @@
   },
   "devDependencies": {
     "bun-types": "1.4.4"
-  }
+  },
+  "license": "UNLICENSED",
+  "trustedDependencies": []
 }
