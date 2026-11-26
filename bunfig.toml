@@ -4,3 +4,14 @@ scanner = "./scripts/bun_security_scanner.ts"
 [run]
 # Kill child processes (e.g. wrangler dev) when the parent exits.
 noOrphans = true
+
+[lint]
+ignorePatterns = ["**/node_modules/**", "dist/**"]
+
+[lint.categories]
+correctness = "warn"
+
+[lint.rules]
+"unicorn/require-module-attributes" = "error"
+"unicorn/prefer-array-flat-map" = "error"
+"unicorn/prefer-blob-reading-methods" = "error"

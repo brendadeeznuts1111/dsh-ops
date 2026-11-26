@@ -50,6 +50,7 @@
     "ffi": "bun run scripts/ffi.ts",
     "conformance": "bun run scripts/conformance.ts",
     "typecheck:bun": "bun check",
+    "lint": "bun --no-env-file scripts/lint_runner.ts",
     "test:changed": "bun test --changed",
     "link:host": "bun scripts/link-host.ts",
     "verify": "bun run link:host && bun run typecheck:bun && bun run test",
