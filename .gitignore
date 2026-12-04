@@ -4,3 +4,6 @@ target.json
 reports/
 *.log
 .DS_Store
+
+# generated launch token (rotates on every web restart)
+targets/token.rotation.json
