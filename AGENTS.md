@@ -26,10 +26,15 @@ The DeepSeek Harness **host** is Node (`dsh web` LaunchAgent: bundled runtime CL
 
 ## CI
 
-`.github/workflows/check.yml` installs with `--frozen-lockfile` and runs `bun run verify` on push to `main` and on pull requests. It has never executed: every run on this account's **private** repos ends in `startup_failure` with an empty workflow name (290/290 sampled across three repos), while public repos on the same account start normally. The YAML is valid, the remote blob matches local, the `push` filter matches, and a probe workflow with a single `echo` and no `uses:` fails identically — so the block is account-level Actions availability for private repositories, not this file.
+`.github/workflows/check.yml` installs with `--frozen-lockfile` and runs `bun run verify` on push to `main`, on pull requests, and by hand. **No job on this account has ever run a step.** Two shapes, same cause:
 
-- Until that is unblocked, the local gates are the only enforcement: the `commit-msg` hook, the `pre-push` gate, and `bun run verify`. Do not treat a green PR check as coverage here.
-- `gh workflow run check` dispatches a run once Actions start (`workflow_dispatch` is declared for exactly that).
+- While the repo was private, every run died before the job existed: `startup_failure`, empty workflow name, zero jobs (15/15 here, 290/290 sampled across three other private repos).
+- After it went public, runs are created and the job exists, but it comes back `failure` with `steps: []` and no log — and the same shape appears in `kimi-toolchain`, `sportsterminal`, and `deepseek-harness`, all public.
+
+Ruled out along the way: the YAML parses, the remote blob equals local, the `push` filter matches, `workflow_dispatch` fires, Actions is enabled (`allowed_actions: all`), and a probe workflow with one `echo` and no `uses:` fails identically. That leaves GitHub-hosted runner allocation blocked at the account level (billing / spending limit), which no repo setting can fix.
+
+- Until it is unblocked, the local gates are the only enforcement: the `commit-msg` hook, the `pre-push` gate, and `bun run verify`. Do not treat a red check as a broken change, or a green one as coverage.
+- Read `gh run view <id> --json jobs` before debugging: `steps: []` means the runner never started, not that the build broke.
 
 ## Policy
 
