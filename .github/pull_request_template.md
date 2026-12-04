@@ -37,3 +37,5 @@ Evidence: <test/command/output proving it works>
 ```
 
 The local `commit-msg` hook checks this; CI enforces it on PR commits (`--no-verify` does not bypass CI).
+
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)

@@ -83,3 +83,5 @@ OpenCode (`opencode.json`), for example: `{ "mcp": { "dsh-ops": { "type": "local
 3. Re-rank against [notes/RANKING.md](notes/RANKING.md).
 
 Do not rebase `preview/*` until official **git** `master` moves. npm `0.1.0-rc.6` with no matching git commit is not a take.
+
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
