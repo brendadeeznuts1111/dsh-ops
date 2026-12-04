@@ -126,3 +126,5 @@ If you ever mount under e.g. `/ui/`, you must:
 - Apply cookie `Path` / redirect rules from the upstream guide
 
 That is a different ingress shape; do not copy this root-mount tunnel config blindly.
+
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
