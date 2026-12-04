@@ -24,6 +24,13 @@ The DeepSeek Harness **host** is Node (`dsh web` LaunchAgent: bundled runtime CL
 - `bun run cf status|verify|audit|drift|dns` — Cloudflare view of the public deployment (tunnel, Access app/policies, ingress drift, DNS record, edge and WebSocket probes through an Access service token). `bun run cf verify` is the exit-code gate.
 - `bun test` — parser and card tests only.
 
+## CI
+
+`.github/workflows/check.yml` installs with `--frozen-lockfile` and runs `bun run verify` on push to `main` and on pull requests. It has never executed: every run on this account's **private** repos ends in `startup_failure` with an empty workflow name (290/290 sampled across three repos), while public repos on the same account start normally. The YAML is valid, the remote blob matches local, the `push` filter matches, and a probe workflow with a single `echo` and no `uses:` fails identically — so the block is account-level Actions availability for private repositories, not this file.
+
+- Until that is unblocked, the local gates are the only enforcement: the `commit-msg` hook, the `pre-push` gate, and `bun run verify`. Do not treat a green PR check as coverage here.
+- `gh workflow run check` dispatches a run once Actions start (`workflow_dispatch` is declared for exactly that).
+
 ## Policy
 
 - Do not vendor the npm tarball onto `fork/master`.
