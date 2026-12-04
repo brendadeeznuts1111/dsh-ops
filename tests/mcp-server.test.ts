@@ -29,7 +29,7 @@ function session(input: string): RpcResponse[] {
       stdin: Bun.file(stdinPath),
       stdout: "pipe",
       stderr: "pipe",
-      env: { ...process.env, HOME: process.env.HOME ?? "/Users/nolarose" },
+      env: { ...process.env, HOME: process.env.HOME ?? Bun.env.HOME ?? "" },
     })
     expect(proc.exitCode, proc.stderr.toString()).toBe(0)
     return proc.stdout
@@ -81,11 +81,21 @@ describe("dsh-ops mcp server", () => {
       origin: { up: boolean }
       webService: { loaded: boolean; label: string }
       tunnelService: { loaded: boolean }
+      verdict: "HEALTHY" | "DEGRADED"
+      status: { verdict: string; checkedAt: string; machine: { bun: string }; rows: Array<{ component: string; ok: boolean; data?: unknown }> }
     }
     expect(health.webService).toMatchObject({ label: "com.nolarose.dsh-web" })
     expect(typeof health.healthy).toBe("boolean")
     expect(health.origin).toHaveProperty("verdict")
     expect(typeof health.tunnelService.loaded).toBe("boolean")
+    // One structured report backs both `ops status --json` and this tool.
+    expect(health.status.verdict).toBe(health.verdict)
+    expect(health.status.checkedAt).toBe(health.checkedAt)
+    expect(health.status.machine.bun).toMatch(/^\d+\.\d+\.\d+/u)
+    const components = health.status.rows.map(row => row.component)
+    expect(components).toContain("origin :3080")
+    expect(components).toContain("bun fleet floors")
+    for (const row of health.status.rows) expect(typeof row.ok).toBe("boolean")
     // Protocol-only stdout: the text content mirrors the structured payload.
     const [text] = (call.result?.content as Array<{ type: string; text: string }>).map((part) => part.text)
     expect(JSON.parse(text)).toMatchObject({ checkedAt: health.checkedAt })

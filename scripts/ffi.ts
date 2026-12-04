@@ -18,6 +18,7 @@
  */
 
 import { styleText } from "node:util"
+import { errorHeadline } from "./errors.ts"
 import { TYPES_DIR } from "./types-dir.ts"
 import { parseModuleDeclarations, parseReferenceModule, buildSurface, catalogCovered } from "./module-surface.ts"
 
@@ -57,7 +58,7 @@ export async function runConformance(): Promise<Tier[]> {
     const ok = typeof version === "string" && version.length > 0 && typeof number === "number"
     record("dlopen", ok, `sqlite3 ${version} (libversion_number ${number})`)
   } catch (e) {
-    record("dlopen", false, (e as Error).message.split("\n")[0] ?? "failed")
+    record("dlopen", false, errorHeadline(e, "failed"))
   }
 
   // 2. cstring — 1.4 decodes cstring returns to plain strings; CString class
@@ -71,7 +72,7 @@ export async function runConformance(): Promise<Tier[]> {
       `CString("${cs.toString()}") length ${cs.length} · cstring return = plain string`,
     )
   } catch (e) {
-    record("cstring", false, (e as Error).message.split("\n")[0] ?? "failed")
+    record("cstring", false, errorHeadline(e, "failed"))
   }
 
   // 3. memory — ptr/toBuffer/toArrayBuffer/read round trip on a real Buffer.
@@ -87,7 +88,7 @@ export async function runConformance(): Promise<Tier[]> {
       new Uint8Array(ab)[0] === buf[0] && ab.byteLength === 16
     record("memory", ok, `read.i32 ${read.i32(p)} · toBuffer alias ${view[0] === buf[0]} · toArrayBuffer ${ab.byteLength}B`)
   } catch (e) {
-    record("memory", false, (e as Error).message.split("\n")[0] ?? "failed")
+    record("memory", false, errorHeadline(e, "failed"))
   }
 
   // 4. cc — TinyCC compiles ISO C11 from a file and symbols become callable.
@@ -109,7 +110,7 @@ export async function runConformance(): Promise<Tier[]> {
     const result = (compiled.symbols.add7 as (x: number) => number)(35)
     record("cc", result === 42, `TinyCC add7(35) = ${result}`)
   } catch (e) {
-    record("cc", false, (e as Error).message.split("\n")[0] ?? "failed")
+    record("cc", false, errorHeadline(e, "failed"))
   }
 
   // 5. callback — JSCallback trampoline: native C calls back into JavaScript.
@@ -120,7 +121,7 @@ export async function runConformance(): Promise<Tier[]> {
     const result = (compiledSymbols.apply_cb as (f: number | bigint, x: number) => number)(jsCb.ptr, 21)
     record("callback", result === 142, `apply_cb(jsCb.ptr, 21) = ${result} (native → JS round trip)`)
   } catch (e) {
-    record("callback", false, (e as Error).message.split("\n")[0] ?? "failed")
+    record("callback", false, errorHeadline(e, "failed"))
   }
 
   // 6. viewSource — the generated C for a binding is inspectable.
@@ -129,7 +130,7 @@ export async function runConformance(): Promise<Tier[]> {
     const ok = Array.isArray(src) && src.length > 0 && src.some((s) => s.includes("sqlite3_libversion"))
     record("viewSource", ok, `${src.length} generated line(s)`)
   } catch (e) {
-    record("viewSource", false, (e as Error).message.split("\n")[0] ?? "failed")
+    record("viewSource", false, errorHeadline(e, "failed"))
   }
 
   // 7. enum/suffix — FFIType numeric identity + platform library suffix.
@@ -140,7 +141,7 @@ export async function runConformance(): Promise<Tier[]> {
       FFIType.char === 0 && FFIType.cstring === 14 && FFIType.function === 17 && FFIType.void === 13
     record("enum/suffix", ok, `suffix "${suffix}" · FFIType cstring=${FFIType.cstring} function=${FFIType.function}`)
   } catch (e) {
-    record("enum/suffix", false, (e as Error).message.split("\n")[0] ?? "failed")
+    record("enum/suffix", false, errorHeadline(e, "failed"))
   }
 
   await Bun.$`rm -f ${cFile}`.quiet()

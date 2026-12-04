@@ -4,6 +4,7 @@
  */
 
 import { readJsonFile, runCommand, writeJsonFile } from "./fs.ts"
+import { errorMessage } from "./scripts/errors.ts"
 
 export type Snapshot = {
   checkedAt: string
@@ -111,7 +112,7 @@ async function maybeDeliver(result: WatchResult): Promise<void> {
     const inbox = await deliverReport(result.snapshot, result.previous, result.keys)
     console.log(`delivered session=${inbox.sessionId}`)
   } catch (error) {
-    console.error(`deliver skipped (${(error as Error).message})`)
+    console.error(`deliver skipped (${errorMessage(error)})`)
   }
 }
 

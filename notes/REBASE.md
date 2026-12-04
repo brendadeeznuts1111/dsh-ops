@@ -36,7 +36,7 @@ git rebase master
 git push --force-with-lease fork preview/local-access
 ```
 
-Keep `allowPrivilegedOnTrustedHosts` if official copies discussion #2117 literally.
+Do not reintroduce `allowPrivilegedOnTrustedHosts`; upstream BrowserAuth superseded it.
 
 ## 4. Rebase domain-graph last, or discard
 

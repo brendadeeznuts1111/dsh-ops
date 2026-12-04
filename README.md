@@ -1,5 +1,7 @@
 # dsh-ops
 
+Cordis bundle for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (`dsh-plugin` on GitHub).
+
 Dedicated DSH workspace for watching [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) against the [brendadeeznuts1111 fork](https://github.com/brendadeeznuts1111/deepseek-harness).
 
 Open this folder as a second workspace in the existing Web UI. Do not clone the harness monorepo here.
@@ -9,8 +11,8 @@ Open this folder as a second workspace in the existing Web UI. Do not clone the 
 `dsh-official-watch` is an installable Cordis bundle. The web profile loads it with:
 
 ```sh
-# from the harness checkout
-node --import tsx/esm apps/cli/src/bin.ts plugin --profile web add /Users/nolarose/code/dsh-ops
+# from the harness checkout ($CODE_ROOT defaults to ~/code)
+dsh-harness plugin --profile web add "${CODE_ROOT:-$HOME/code}/dsh-ops"
 ```
 
 That adds the package to `~/.dsh/profiles/web` and inserts the bundle patch. The plugin:
@@ -45,15 +47,13 @@ dsh-harness plugin --profile web add <path>
 ```
 
 `scripts/dsh-harness` is symlinked into `~/.bun/bin/dsh-harness` and defaults to
-the deployed checkout (`/Users/nolarose/code/deepseek-harness-web`); override with
-`DSH_HARNESS_ROOT`. `bun run harness -- …` works too.
+`$CODE_ROOT/deepseek-harness-web` (`DSH_HARNESS_ROOT`). `bun run harness -- …` works too.
 
 ## Live deployment
 
 The always-on UI is the launchd `dsh web` server on `127.0.0.1:3080`, published at
 `https://dsh.bookdeskops.com` through the `dsh-web` Cloudflare Tunnel. It runs the
-`web` profile (this watch plugin included) from
-`/Users/nolarose/code/deepseek-harness-web`. The desktop app on port 53269 is a
+`web` profile (this watch plugin included) from `$DSH_HARNESS_ROOT`. The desktop app is a
 separate install with the `desktop` profile. Full facts — ports, profiles,
 tokens, launchd labels, bootstrap commands, and known doc drift — are in
 [notes/DEPLOYMENT.md](notes/DEPLOYMENT.md).

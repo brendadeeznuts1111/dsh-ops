@@ -1,0 +1,4 @@
+# Rendered by scripts/render-deploy.ts — edit *.template instead.
+macos/com.nolarose.dsh-web.plist
+macos/com.nolarose.dsh-tunnel.plist
+cloudflared/dsh-web.yml

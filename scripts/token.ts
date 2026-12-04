@@ -8,12 +8,14 @@
  *
  *   bun run token            print local + public redemption URLs (verify first)
  *   bun run token --renew    restart dsh-web to mint a fresh token, then print
+ *   bun run token --open     open redemption URLs in the default browser (with --renew if given)
  *
  * Exit 0 when the token is valid, 1 when not (without --renew).
  */
 
 import { HARNESS_PUBLIC_ORIGIN } from "./harness-host.ts"
 import { LABELS, restartService, type Target } from "./heal.ts"
+import { loopbackFetch } from "./loopback.ts"
 
 const LOG = `${process.env.HOME}/Library/Logs/dsh-web.out.log`
 const TOKEN_RE = /\?token=([A-Za-z0-9_-]+)/g
@@ -28,13 +30,47 @@ export type TokenInfo = {
   cookie: CookieFacts | undefined
 }
 
-/** Facts decoded from the minted browser-auth cookie's signed payload. */
+/** What the redemption response says about the cookie it minted. */
 export type CookieFacts = {
-  /** The authority the cookie is bound to (Host at redemption time). */
+  /** Authority the cookie is bound to (the origin this process redeemed against). */
   authority: string
-  /** Absolute expiry as ISO timestamp. */
+  /** Absolute expiry, read from the `Set-Cookie` attributes. */
   expiresAt: string
   daysLeft: number
+}
+
+const REDEMPTION_AUTHORITY = new URL(LOCAL_ORIGIN).host
+
+/**
+ * Facts from the browser-facing `Set-Cookie` attributes.
+ *
+ * The harness owns the cookie's signed payload — `BrowserAuth` encodes
+ * `{version, authority, issuedAt, expiresAt}` and signs it. Decoding that
+ * payload here would hand-roll an internal format: it skips the signature and
+ * goes silent the moment the format version changes. The published contract is
+ * the attribute list the browser receives, so read that instead.
+ * @param setCookie - raw `Set-Cookie` header from the redemption response.
+ * @param authority - authority the cookie was minted for.
+ * @param now - clock for `daysLeft`; injectable for tests.
+ * @returns facts, or undefined when the response states no expiry.
+ */
+export function cookieFacts(
+  setCookie: string,
+  authority: string = REDEMPTION_AUTHORITY,
+  now: number = Date.now(),
+): CookieFacts | undefined {
+  const cookie = Bun.Cookie.parse(setCookie)
+  const expiresAt = cookie.expires instanceof Date
+    ? cookie.expires
+    : typeof cookie.maxAge === "number"
+      ? new Date(now + cookie.maxAge * 1000)
+      : undefined
+  if (expiresAt === undefined) return undefined
+  return {
+    authority,
+    expiresAt: expiresAt.toISOString(),
+    daysLeft: Math.max(0, Math.round((expiresAt.getTime() - now) / 86_400_000)),
+  }
 }
 
 /** Redemption mints a cookie for the request authority — 303 means the token is live. */
@@ -46,31 +82,10 @@ type RedeemResult = { valid: boolean; cookie?: CookieFacts }
 
 async function redeem(token: string): Promise<RedeemResult> {
   try {
-    const res = await fetch(`${LOCAL_ORIGIN}/?token=${token}`, {
-      redirect: "manual",
-      signal: AbortSignal.timeout(3_000),
-    })
+    const res = await loopbackFetch(`${LOCAL_ORIGIN}/?token=${token}`)
     if (res.status !== 303) return { valid: false }
     const setCookie = res.headers.get("set-cookie")
-    if (setCookie === null) return { valid: true }
-    const cookie = Bun.Cookie.parse(setCookie)
-    const [version, payload] = cookie.value.split(".")
-    if (version !== "v1") return { valid: true }
-    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString()) as {
-      authority?: unknown
-      expiresAt?: unknown
-    }
-    if (typeof decoded.authority !== "string" || typeof decoded.expiresAt !== "number") {
-      return { valid: true }
-    }
-    return {
-      valid: true,
-      cookie: {
-        authority: decoded.authority,
-        expiresAt: new Date(decoded.expiresAt).toISOString(),
-        daysLeft: Math.max(0, Math.round((decoded.expiresAt - Date.now()) / 86_400_000)),
-      },
-    }
+    return { valid: true, cookie: setCookie === null ? undefined : cookieFacts(setCookie) }
   } catch {
     return { valid: false }
   }
@@ -93,7 +108,7 @@ export async function tokenInfo(): Promise<TokenInfo> {
     valid,
     cookie,
     localUrl: valid ? `${LOCAL_ORIGIN}/?token=${token}` : undefined,
-    publicUrl: valid ? `${PUBLIC_ORIGIN}/?token=${token}` : undefined,
+    publicUrl: valid ? `${PUBLIC_ORIGIN}?token=${token}` : undefined,
   }
 }
 
@@ -107,7 +122,7 @@ async function renew(): Promise<TokenInfo> {
     if (token === undefined) continue
     const { valid, cookie } = await redeem(token)
     if (valid) {
-      return { token, valid: true, cookie, localUrl: `${LOCAL_ORIGIN}/?token=${token}`, publicUrl: `${PUBLIC_ORIGIN}/?token=${token}` }
+      return { token, valid: true, cookie, localUrl: `${LOCAL_ORIGIN}/?token=${token}`, publicUrl: `${PUBLIC_ORIGIN}?token=${token}` }
     }
   }
   return { token: undefined, valid: false, localUrl: undefined, publicUrl: undefined, cookie: undefined }
@@ -154,6 +169,11 @@ export async function run(argv: string[]): Promise<number> {
   console.log(`public: ${info.publicUrl}   ← redeem here after Cloudflare Access login`)
   console.log(`local:  ${info.localUrl}`)
   console.log(`mint:   probe redeemed for ${cookie.trim()} — each authority mints its own`)
+  if (argv.includes("--open")) {
+    for (const url of [info.localUrl, info.publicUrl]) {
+      if (url !== undefined) Bun.spawn(["open", url], { stdout: "ignore", stderr: "ignore" })
+    }
+  }
   return 0
 }
 

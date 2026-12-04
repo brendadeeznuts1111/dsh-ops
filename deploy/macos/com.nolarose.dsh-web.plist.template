@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.nolarose.dsh-web</string>
+  <!-- Upstream README "Run" → npm path, served by the bundled runtime CLI (0.2.2-rc.3).
+       No /opt/homebrew/bin/node, no tsx, no source checkout at runtime: the only
+       dependency is the app bundle itself, so a stale/unbuilt checkout cannot break
+       the public site. `web` defaults to :3080; the flags below are the documented
+       public-origin ones. -->
+  <key>WorkingDirectory</key>
+  <string>@HOME@</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh</string>
+    <string>web</string>
+    <string>--no-open</string>
+    <string>--port</string>
+    <string>3080</string>
+    <string>--public-url</string>
+    <string>https://dsh.bookdeskops.com/</string>
+    <string>--trusted-host</string>
+    <string>dsh.bookdeskops.com</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <!-- State home for this deployment only: profiles/, sessions/, storages/ and the
+         browser-cookie signing secret. Keeps the public :3080 instance off ~/.dsh,
+         which the Desktop app and ad-hoc TUI/headless runs keep using. Same directory
+         depth as ~/.dsh so the profile's relative `link:` targets still resolve. -->
+    <key>DSH_HOME</key>
+    <string>@DSH_WEB_HOME@</string>
+    <key>HOME</key>
+    <string>@HOME@</string>
+    <key>BUN_INSTALL</key>
+    <string>@BUN_INSTALL@</string>
+    <key>PATH</key>
+    <string>@BUN_INSTALL@/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>Umask</key>
+  <string>077</string>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <key>StandardOutPath</key>
+  <string>@HOME@/Library/Logs/dsh-web.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>@HOME@/Library/Logs/dsh-web.err.log</string>
+</dict>
+</plist>

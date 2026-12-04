@@ -22,6 +22,7 @@
  */
 
 import { styleText } from "node:util"
+import { errorHeadline, errorMessage } from "./errors.ts"
 import { TYPES_DIR } from "./types-dir.ts"
 import {
   parseModuleDeclarations,
@@ -120,7 +121,7 @@ export async function runSqliteTiers(): Promise<Tier[]> {
       record("errors", e instanceof SQLiteError && e.name === "SQLiteError", `${e instanceof SQLiteError ? e.code : "✗ not SQLiteError"}`)
     }
   } catch (e) {
-    record("sqlite-suite", false, (e as Error).message.split("\n")[0] ?? "failed")
+    record("sqlite-suite", false, errorHeadline(e, "failed"))
   } finally {
     db.close()
   }
@@ -290,7 +291,7 @@ async function runWorkerTiers(): Promise<Tier[]> {
     const missing = members.filter((m) => !proto.includes(m) && !(m in w))
     record("class surface", missing.length === 0, `${members.length} referenced members · missing: ${missing.length === 0 ? "none" : missing.join(", ")}`)
   } catch (e) {
-    record("worker-suite", false, (e as Error).message.split("\n")[0] ?? "failed")
+    record("worker-suite", false, errorHeadline(e, "failed"))
   } finally {
     // 5. terminate
     try {
@@ -298,7 +299,7 @@ async function runWorkerTiers(): Promise<Tier[]> {
       const exit = typeof result === "object" && result !== null ? (result as { exitCode?: number }).exitCode : result
       tiers.push({ tier: "terminate", ok: true, detail: `terminate() resolved (exitCode ${JSON.stringify(exit)})` })
     } catch (e) {
-      tiers.push({ tier: "terminate", ok: false, detail: (e as Error).message })
+      tiers.push({ tier: "terminate", ok: false, detail: errorMessage(e) })
     }
     await Bun.$`rm -f ${fixture}`.quiet()
   }
@@ -358,7 +359,7 @@ async function runFetchTiers(): Promise<Tier[]> {
     server.stop(true)
     record("streaming", parts.join("") === chunks.join("") && parts.length > 1, `${parts.length} chunks · "${parts.join("")}"`)
   } catch (e) {
-    record("streaming", false, (e as Error).message.split("\n")[0] ?? "failed")
+    record("streaming", false, errorHeadline(e, "failed"))
   }
 
   // 2. backpressure canary (v1.4.0) — heuristic: while JavaScript stalls after
@@ -399,7 +400,7 @@ async function runFetchTiers(): Promise<Tier[]> {
       `rss during ${bufferedWouldBe}MB-body stall: +${(rssDelta / 1048576).toFixed(1)}MB (buffering would be ≥${bufferedWouldBe / 2}MB) — canary, heuristic`,
     )
   } catch (e) {
-    record("backpressure", false, (e as Error).message.split("\n")[0] ?? "failed")
+    record("backpressure", false, errorHeadline(e, "failed"))
   }
 
   // 3. header casing preserved on the wire (v1.3.7)
@@ -413,7 +414,7 @@ async function runFetchTiers(): Promise<Tier[]> {
     server.stop(true)
     record("header-casing", headers.includes("Content-Type") && headers.includes("X-CaSe"), headers || "no headers seen")
   } catch (e) {
-    record("header-casing", false, (e as Error).message.split("\n")[0] ?? "failed")
+    record("header-casing", false, errorHeadline(e, "failed"))
   }
 
   // 4. keep-alive — two sequential fetches reuse one connection
@@ -432,7 +433,7 @@ async function runFetchTiers(): Promise<Tier[]> {
     server.stop(true)
     record("keep-alive", connections === 1, `${connections} connection(s) for 2 sequential fetches`)
   } catch (e) {
-    record("keep-alive", false, (e as Error).message.split("\n")[0] ?? "failed")
+    record("keep-alive", false, errorHeadline(e, "failed"))
   }
 
   // 5. HTTP_PROXY is re-read at runtime (v1.3.12) — overwrite, no delete.
@@ -452,7 +453,7 @@ async function runFetchTiers(): Promise<Tier[]> {
     const absoluteForm = hits.some((h) => h.startsWith("GET http://"))
     record("proxy-env", hits.length > 0 && absoluteForm, `${hits.length} hit(s) after runtime set · absolute-form: ${absoluteForm}`)
   } catch (e) {
-    record("proxy-env", false, (e as Error).message.split("\n")[0] ?? "failed")
+    record("proxy-env", false, errorHeadline(e, "failed"))
   } finally {
     if (savedProxy.HTTP_PROXY !== undefined) Bun.env.HTTP_PROXY = savedProxy.HTTP_PROXY
     if (savedProxy.HTTPS_PROXY !== undefined) Bun.env.HTTPS_PROXY = savedProxy.HTTPS_PROXY
@@ -464,7 +465,7 @@ async function runFetchTiers(): Promise<Tier[]> {
     const preconnect = (globalThis.fetch as unknown as { preconnect?: unknown }).preconnect
     record("preconnect", typeof preconnect === "function", `typeof fetch.preconnect = ${typeof preconnect}`)
   } catch (e) {
-    record("preconnect", false, (e as Error).message.split("\n")[0] ?? "failed")
+    record("preconnect", false, errorHeadline(e, "failed"))
   }
 
   // 6. proxy config delete latch — UPSTREAM BUG (found 2026-08-28): after
@@ -490,7 +491,7 @@ async function runFetchTiers(): Promise<Tier[]> {
         : "delete-then-set never picks up HTTP_PROXY — upstream bug (#28614 follow-up)",
     )
   } catch (e) {
-    record("proxy-env-delete", false, (e as Error).message.split("\n")[0] ?? "failed")
+    record("proxy-env-delete", false, errorHeadline(e, "failed"))
   } finally {
     if (savedProxy.HTTP_PROXY !== undefined) Bun.env.HTTP_PROXY = savedProxy.HTTP_PROXY
     if (savedProxy.HTTPS_PROXY !== undefined) Bun.env.HTTPS_PROXY = savedProxy.HTTPS_PROXY

@@ -35,14 +35,12 @@ export const inject = ["tools", "systemPrompt", "agents", "typert"]
 
 export interface Config {
   everySeconds: number
-  workspacePath: string
   sessionTitle: string
   dshUrl: string
 }
 
 export const Config: Schema<Config> = Schema.object({
   everySeconds: Schema.number().min(300).default(21600),
-  workspacePath: Schema.string().default("/Users/nolarose/code/dsh-ops"),
   sessionTitle: Schema.string().default("official-watch"),
   dshUrl: Schema.string().default("http://127.0.0.1:3080"),
 })

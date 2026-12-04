@@ -3,20 +3,35 @@
 Facts verified 2026-11-04 13:45 CST. This is the deployment that `dsh-official-watch`
 and the launchd jobs operate on. It is **not** the same thing as the desktop app.
 
+> **Amended 2026-11-18 10:25 CST — runtime and state home changed.** The web Host now
+> runs the **bundled runtime CLI**
+> (`/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh web`,
+> 0.2.2-rc.3, Electron-as-Node) instead of this checkout through tsx, and keeps its own
+> state home `DSH_HOME=~/dsh-web-home`; `~/.dsh` belongs to the Desktop app. The
+> serve-tree and program-args paragraphs below are therefore historical (a checkout
+> change no longer reaches the public site). Tunnel, origin, fence and auth behaviour
+> are unchanged. Current SSOT: `deploy/PUBLIC-DEPLOYMENT.md`.
+
 ## The two surfaces
 
 | Surface | Host / port | Profile | Version | Serves |
 |---|---|---|---|---|
-| Checkout + launchd (`com.nolarose.dsh-web`) | `127.0.0.1:3080`, public `https://dsh.bookdeskops.com` | `web` | **0.2.2-rc.1** | the always-on ops UI; has `dsh-official-watch`, fourc, inspector, plugin-market |
-| Desktop app (`DeepSeek Harness.app`) | `127.0.0.1:53269` (OS-assigned) | `desktop` | 0.2.1-rc.5 | the local GUI; has fourc, sportsdesk desk/ops, polymarket, terminal, session-search — **not** `dsh-official-watch` |
+| Checkout + launchd (`com.nolarose.dsh-web`) | `127.0.0.1:3080`, public `https://dsh.bookdeskops.com` | `web` | **0.2.2-rc.1** | ops UI only: `dsh-official-watch`, fourc, inspector, plugin-market — **no sportsdesk bundles** ([PROFILES.md](./PROFILES.md)) |
+| Desktop app (`DeepSeek Harness.app`) | `127.0.0.1:53269` (OS-assigned) | `desktop` | 0.2.1-rc.5 | local GUI: sportsdesk, polymarket, terminal, session-search — **not** `dsh-official-watch`; retired `agent-team-profile` bundle removed from manifest |
 
 Both read the same `~/.dsh` (sessions, credentials, workspaces) but keep separate
 profile directories (`~/.dsh/profiles/web`, `~/.dsh/profiles/desktop`). A tool
 available in one profile is not available in the other.
 
+**Desktop in-app updates:** the Electron shell stops only the **desktop** Host.
+If preparation fails with `graceful task teardown` / `shutdown acknowledged false`,
+stop running desktop agents (and exit macOS fullscreen), then retry from the
+update UI. You do **not** need to stop `com.nolarose.dsh-web`; it is a different
+Host process on the `web` profile.
+
 ## Serve tree
 
-- Deployed checkout: `/Users/nolarose/code/deepseek-harness-web`
+- Deployed checkout: `$DSH_HARNESS_ROOT` (default `$CODE_ROOT/deepseek-harness-web`)
   - branch `web-tip` at `fcc0ad462172` (= official master = fork master, **0.2.2-rc.1**);
     tree **clean**
   - built for the new tip in place: `pnpm install && pnpm run build` → 10/10 build gates,
@@ -29,14 +44,17 @@ available in one profile is not available in the other.
     restore with `git stash pop` (then restart) if that work should come back.
   - the server boots `apps/cli/src/bin.ts` through tsx with no watcher, so a
     restart is always required for a tree change to take effect.
-- `scripts/web.ts` in this repo hard-codes the same root and hand-starts that
-  server with the public-origin flags.
+- `scripts/web.ts` in this repo delegates to the checkout's `pnpm dsh web`
+  (`--watch` → `pnpm run dev:web`) with the public-origin flags.
 - Public origin: `https://dsh.bookdeskops.com`, Cloudflare Tunnel
   `3b081e1e-9bd7-4f6e-b953-084940fa0503`, config `~/.cloudflared/config-dsh.yml`
   maps the hostname to `http://127.0.0.1:3080`. Cloudflare Access sits in front.
-- The LaunchAgent runs
+- LaunchAgents and tunnel config SSOT: `~/code/dsh-ops/deploy/` (install with
+  `bash ~/code/dsh-ops/deploy/dsh/install.sh`). Program args match
+  [public-deployments.md](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/public-deployments.md):
   `node --import tsx/esm apps/cli/src/bin.ts web --no-open --port 3080
-  --public-url https://dsh.bookdeskops.com --trusted-host dsh.bookdeskops.com`.
+  --public-url https://dsh.bookdeskops.com/ --trusted-host dsh.bookdeskops.com`.
+  Checklist vs upstream: [deploy/PUBLIC-DEPLOYMENT.md](../deploy/PUBLIC-DEPLOYMENT.md).
 
 ## Browser auth
 
@@ -53,6 +71,16 @@ The token is minted per process launch and written to
 Redeeming on either host signs a cookie for the host that redeemed it, so the
 public origin needs its own redemption visit.
 
+Cookie lifetime is the `connection` entry's `cookieMaxAgeDays` (default 30). The
+deployed profile sets **365**, verified on a redemption as `Max-Age=31536000`
+(`Expires` one year out), in
+`~/dsh-web-home/profiles/web/cordis.patch.yml`. That path is the point: the
+LaunchAgent runs with `DSH_HOME=~/dsh-web-home`, so the same entry added to
+`~/.dsh/profiles/web/cordis.patch.yml` (the Desktop app's home) changes nothing
+here — a restart still mints 30-day cookies. The signing secret is in the
+credentials store, so restarts and the longer lifetime do not invalidate cookies
+already issued.
+
 ## Watch state from the desktop app (no profile change)
 
 Decision 2026-11-04 (evidence: [`reports/setup/profile-audit.md`](../reports/setup/profile-audit.md)):
@@ -63,9 +91,14 @@ install path needs a full Desktop quit/reopen, the packaged GUI cannot install t
 enough because watch state is files in this workspace, not a host service:
 
 ```sh
-bun run ops status          # deployment + watch table; fastest "is it healthy" probe
-bun run ops status --json   # machine-readable
+bun run ops status            # deployment + watch table; exit 1 while DEGRADED
+bun run ops status --json     # {verdict, checkedAt, machine, rows[]}; each row carries `data`
 bun run ops watch           # one official/fork/npm check; silent unless something moved
+bun run smoke:desk          # desk WS bridge on both hosts: subprotocol, frames, close code
+bun run smoke:desk-http     # desk ranges/validators: ranged vs compressed delivery paths
+bun run proof               # 17-check proof run -> reports/proof/{out.txt,out.json}
+bun run proof:report        # render reports/proof/report.html from out.json
+bun run proof:serve         # serve the report (PORT=4031); compile: bun build --compile scripts/proof-serve.ts --outfile reports/proof/proof-report
 bun run token               # browser-auth redemption URLs
 ```
 
@@ -125,7 +158,7 @@ checkout; override with `DSH_HARNESS_ROOT`.
 
 ## Product checkout — take 0.2.2-rc.1 (done 2026-11-04)
 
-`/Users/nolarose/code/deepseek-harness` now sits on `preview/local-access` at
+`$DSH_HARNESS_WIP_ROOT` (`$CODE_ROOT/deepseek-harness`) sits on `preview/local-access` at
 `5b75cedc2121` (7 rebased commits plus the preset re-home) on top of official
 `fcc0ad462172`, tree clean and pushed to the fork with `--force-with-lease`.
 

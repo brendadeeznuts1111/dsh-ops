@@ -10,7 +10,9 @@ import { readJsonFile, writeJsonFile, writeTextFile } from "./fs.ts"
 import type { Snapshot } from "./watch.ts"
 import { formatWatchLine } from "./watch.ts"
 
-const WORKSPACE_PATH = "/Users/nolarose/code/dsh-ops"
+import { DSH_OPS_ROOT, HARNESS_WIP_ROOT } from "./scripts/harness-paths.ts"
+
+const WORKSPACE_PATH = DSH_OPS_ROOT
 const TARGET_PATH = new URL("./target.json", import.meta.url)
 const REPORTS_DIR = new URL("./reports/", import.meta.url)
 
@@ -42,7 +44,7 @@ export function formatReport(next: Snapshot, prev: Snapshot | null, keys: string
     "",
     "Read notes/RANKING.md and notes/REBASE.md in this workspace.",
     "Take only official git master. Do not vendor an npm-only bump onto fork/master.",
-    "Do not edit /Users/nolarose/code/deepseek-harness unless the user asks.",
+    `Do not edit ${HARNESS_WIP_ROOT} unless the user asks.`,
     "If officialMaster moved: rebase preview/local-access before preview/client-domain-graph.",
     "If only npmDsh moved: note it and stop.",
   ].join("\n")

@@ -6,10 +6,11 @@
  *
  * Does not rebase preview/* (see notes/REBASE.md). After sync, rebuild the web
  * checkout and restart launchd: pnpm install && pnpm run build in
- * deepseek-harness-web, then bash deploy/dsh/install.sh in turbo-cap.
+ * deepseek-harness-web, then bash deploy/dsh/install.sh in dsh-ops.
  */
 
 import { styleText } from "node:util"
+import { errorMessage } from "./errors.ts"
 import {
   HARNESS_FORK_REMOTE,
   HARNESS_OFFICIAL_REMOTE,
@@ -41,14 +42,13 @@ function short(sha: string | undefined): string {
 }
 
 /** Primary worktree: fast-forward `master`. */
-async function ffPrimaryMaster(dryRun: boolean): Promise<{ before: string; after: string }> {
+async function ffPrimaryMaster(official: string, dryRun: boolean): Promise<{ before: string; after: string }> {
   const root = HARNESS_WIP_ROOT
   const before = revParse(root, "master") ?? revParse(root, "HEAD") ?? "0".repeat(40)
-  if (dryRun) {
-    git(root, ["fetch", "origin", "master"])
-    const after = revParse(root, "origin/master") ?? before
-    return { before, after }
-  }
+  // Dry run plans from the watch-reported official SHA and touches nothing: no
+  // fetch means it works in a read-only shell, and there is no stale
+  // `origin/master` to mistake for "already at the tip".
+  if (dryRun) return { before, after: official }
   const steps: Array<[string, string[]]> = [
     ["fetch origin master", ["fetch", "origin", "master"]],
     ["checkout master", ["checkout", "master"]],
@@ -67,10 +67,7 @@ async function ffPrimaryMaster(dryRun: boolean): Promise<{ before: string; after
 async function syncWebWorktree(official: string, dryRun: boolean): Promise<{ before: string; after: string }> {
   const root = HARNESS_WEB_ROOT
   const before = revParse(root, "HEAD") ?? "0".repeat(40)
-  if (dryRun) {
-    git(root, ["fetch", "origin", "master"])
-    return { before, after: official }
-  }
+  if (dryRun) return { before, after: official }
   const fetch = git(root, ["fetch", "origin", "master"])
   if (!fetch.ok) throw new Error(`${root}: git fetch failed: ${fetch.stderr.trim()}`)
   const sw = git(root, ["switch", "-C", "web-tip", "origin/master"])
@@ -95,7 +92,7 @@ export async function runSyncTip(argv: string[]): Promise<number> {
   console.log("")
 
   {
-    const { before, after } = await ffPrimaryMaster(dryRun)
+    const { before, after } = await ffPrimaryMaster(official, dryRun)
     const moved = before !== after
     console.log(
       `${HARNESS_WIP_ROOT} (master)`,
@@ -111,8 +108,11 @@ export async function runSyncTip(argv: string[]): Promise<number> {
   {
     const { before, after } = await syncWebWorktree(official, dryRun)
     const moved = before !== after
+    // The real run switches this worktree to `web-tip`; print the branch it is on now so
+    // a plan over e.g. `feat/csp-nonce-index` is not mislabelled as the target branch.
+    const branch = git(HARNESS_WEB_ROOT, ["branch", "--show-current"]).stdout.trim() || "detached"
     console.log(
-      `${HARNESS_WEB_ROOT} (web-tip)`,
+      `${HARNESS_WEB_ROOT} (${branch} → web-tip)`,
       moved ? `${short(before)} → ${short(after)}` : `${short(after)} (already at tip)`,
     )
     if (after !== official) {
@@ -124,7 +124,7 @@ export async function runSyncTip(argv: string[]): Promise<number> {
   }
 
   if (dryRun) {
-    console.log("\ndry-run: no push; run without --dry-run to update fork/master")
+    console.log("\ndry-run: no fetch, no push — run without --dry-run to fast-forward master and push fork/master")
     return 0
   }
 
@@ -153,7 +153,7 @@ export async function runSyncTip(argv: string[]): Promise<number> {
   }
 
   console.log("\nNext: cd", HARNESS_WEB_ROOT, "&& pnpm install && pnpm run build")
-  console.log("Then: bash ~/code/turbo-cap/turbo-cap-valley-lion/deploy/dsh/install.sh")
+  console.log("Then: bash ~/code/dsh-ops/deploy/dsh/install.sh")
   return 0
 }
 
@@ -161,7 +161,7 @@ if (import.meta.main) {
   try {
     process.exit(await runSyncTip(process.argv.slice(2)))
   } catch (error) {
-    console.error(styleText("red", `✗ ${(error as Error).message}`))
+    console.error(styleText("red", `✗ ${errorMessage(error)}`))
     process.exit(1)
   }
 }

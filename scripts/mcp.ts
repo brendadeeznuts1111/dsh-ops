@@ -8,7 +8,8 @@
  * Run: bun run mcp   (add as an MCP server in any client via this command)
  *
  * Tools:
- *   dsh_health    read-only: origin probe + launchd service/tunnel state
+ *   dsh_health    read-only: origin probe + launchd service/tunnel state, plus the
+ *                 full `ops status` report (drift, token, floors) as `status`
  *   dsh_restart   restart ("kickstart") or reload ("bootstrap") web/tunnel
  *   dsh_watch_now run one watch.ts check (official git / fork / npm movement)
  */
@@ -16,22 +17,21 @@
 import {
   LABELS,
   kickstart,
+  launchctl,
   restartService,
   serviceLoaded,
   webUp,
 } from "./heal.ts"
 import { HARNESS_PUBLIC_ORIGIN } from "./harness-host.ts"
 import { tokenInfo } from "./token.ts"
+import { collectStatus } from "./status.ts"
 
 // --- launchd state ---------------------------------------------------------
 
 async function serviceSnapshot(label: string): Promise<Record<string, unknown>> {
   const loaded = serviceLoaded(label)
   if (!loaded) return { label, loaded: false }
-  const proc = Bun.spawnSync(["launchctl", "print", `gui/${process.getuid?.() ?? 501}/${label}`], {
-    stdout: "pipe",
-    stderr: "pipe",
-  })
+  const proc = launchctl(["print", `gui/${process.getuid?.() ?? 501}/${label}`])
   const text = proc.stdout.toString()
   const pid = /\bpid = (\d+)/.exec(text)?.[1]
   const state = /\bstate = (\w+)/.exec(text)?.[1]
@@ -46,17 +46,23 @@ async function toolHealth(): Promise<Record<string, unknown>> {
   const web = await serviceSnapshot(LABELS.web)
   const tunnel = await serviceSnapshot(LABELS.tunnel)
   const token = await tokenInfo()
+  const report = await collectStatus()
   const verdict = up ? "origin serving" : "origin down"
   const service = "loaded" in web && !web.loaded ? "SERVICE UNLOADED — the 2026-08-27 outage mode" : "service loaded"
   return {
     checkedAt: new Date().toISOString(),
     webUrl: "http://127.0.0.1:3080/",
-    publicUrl: `${HARNESS_PUBLIC_ORIGIN}/`,
+    publicUrl: HARNESS_PUBLIC_ORIGIN,
     origin: { up, verdict },
     webService: { ...web, note: service },
     tunnelService: tunnel,
     browserToken: token,
+    // `healthy` stays serving-scoped (origin + launchd). `verdict` is the whole
+    // `ops status` judgement, so upstream drift shows here without pretending the
+    // deployment is down.
     healthy: up && "loaded" in web && web.loaded === true,
+    verdict: report.verdict,
+    status: report,
   }
 }
 

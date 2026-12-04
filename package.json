@@ -5,6 +5,14 @@
   "type": "module",
   "packageManager": "bun@1.4.5",
   "description": "Cordis plugin: watch official DeepSeek Harness vs the brendadeeznuts1111 fork",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brendadeeznuts1111/dsh-ops.git"
+  },
+  "homepage": "https://github.com/brendadeeznuts1111/dsh-ops#readme",
+  "bugs": {
+    "url": "https://github.com/brendadeeznuts1111/dsh-ops/issues"
+  },
   "exports": {
     ".": "./plugin.ts",
     "./watch": "./watch.ts",
@@ -21,6 +29,7 @@
     "sync-tip": "bun run scripts/sync-tip.ts",
     "web": "bun run scripts/web.ts",
     "heal": "bun run scripts/heal.ts",
+    "logs": "bun run scripts/logs.ts",
     "heal:install": "bun run scripts/heal.ts --install",
     "heal:uninstall": "bun run scripts/heal.ts --uninstall",
     "mcp": "bun run scripts/mcp.ts",
@@ -54,7 +63,8 @@
     "test:changed": "bun test --changed",
     "link:host": "bun scripts/link-host.ts",
     "verify": "bun run link:host && bun run typecheck:bun && bun run test",
-    "align": "bun run scripts/align-check.ts"
+    "align": "bun run scripts/align-check.ts",
+    "cf": "bun run scripts/cloudflare-cli.ts"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",

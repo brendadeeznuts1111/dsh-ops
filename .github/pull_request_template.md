@@ -25,3 +25,15 @@ Paste the measured result, not "it builds":
 - [ ] Host-linked `@deepseek-ai/*` peers remain intact (`bun run link:host`)
 - [ ] No credentials, tokens, or customer identifiers added
 - [ ] Unrelated working-tree changes left out of the commit
+
+## Commit message format
+
+Commits must use `<type>(<scope>): <subject>` (max 72 chars), a blank line, and trailers:
+
+```text
+Why: <the reason this change exists>
+What: <the concrete change>
+Evidence: <test/command/output proving it works>
+```
+
+The local `commit-msg` hook checks this; CI enforces it on PR commits (`--no-verify` does not bypass CI).

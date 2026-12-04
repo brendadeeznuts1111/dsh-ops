@@ -21,6 +21,43 @@ Fails on:
 - missing `DSH_HARNESS_ROOT` / `DSH_OPS_ROOT` checkouts
 - missing `~/.dsh/cordis.patch.yml`
 
+## What a passing profile looks like
+
+- **Dependencies** — profile-relative specs only: `link:../../../code/...`
+  (three levels up from `$DSH_HOME/profiles/<name>` is `$HOME`), never
+  `link:/Users/...` or `file:/Users/...`. `pnpm-lock.yaml` `specifier:` lines
+  mirror the package.json strings.
+- **`repoPath`** — omit it. The sportsdesk bundles resolve their own checkout
+  (bundle directory's parent, whose `package.json` name is `sportsdesk-ops`),
+  which resolves through the profile's `node_modules` symlinks:
+
+  ```sh
+  cd "$DSH_HOME/profiles/desktop"
+  node --input-type=module -e "const m = await import('file://$PWD/node_modules/dsh-plugin-sportsdesk-ops/repo_path_resolve.js'); console.log(m.resolveConfiguredRepoPath(undefined))"
+  # → /Users/nolarose/code/sportsdesk-ops
+  ```
+
+- **Genuine paths** in config use `!!js` (`dshHomePath()`, `process.env`) rather
+  than a literal.
+
+**Scope limit:** `checkProfiles()` reads `$DSH_HOME` (default `~/.dsh`). The
+live `dsh web` home is **`~/dsh-web-home`** and is not scanned by a plain run:
+
+```sh
+DSH_HOME=~/dsh-web-home bun run align
+```
+
+That run is required separately, and it is green: the live home's six `link:`
+specs are profile-relative and its `cordis.patch.yml` is an explicit empty layer
+(`[]`). Home-level preferences for the deployed server belong in that file, not
+in `profiles/web/cordis.patch.yml`.
+
+Profile edits are inert until the owning host restarts. The `desktop` profile
+cannot be composed from here — `dsh-harness --profile desktop --dump-config`
+refuses with "managed exclusively by the Electron application" — so a desktop
+profile change is proven by parse + resolution and first exercised at the next
+app launch.
+
 ## Path SSOT
 
 | Var | Default |

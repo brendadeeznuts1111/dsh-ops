@@ -1,0 +1,14 @@
+# Rendered by scripts/render-deploy.ts (install.sh). Edit the .template, not this file.
+tunnel: 3b081e1e-9bd7-4f6e-b953-084940fa0503
+credentials-file: @HOME@/.cloudflared/3b081e1e-9bd7-4f6e-b953-084940fa0503.json
+no-autoupdate: true
+ingress:
+  - hostname: dsh.bookdeskops.com
+    service: http://127.0.0.1:3080
+    originRequest:
+      noHappyEyeballs: true
+      connectTimeout: 10s
+      tcpKeepAlive: 30s
+      keepAliveTimeout: 90s
+      httpHostHeader: dsh.bookdeskops.com
+  - service: http_status:404
