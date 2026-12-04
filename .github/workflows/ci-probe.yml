@@ -1,0 +1,13 @@
+name: ci-probe
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say alive
+        run: echo alive
