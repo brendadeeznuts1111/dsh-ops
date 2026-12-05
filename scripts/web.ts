@@ -24,22 +24,13 @@ const ROOT = HARNESS_WEB_ROOT
 const PNPM = Bun.which("pnpm") ?? "/opt/homebrew/bin/pnpm"
 
 /** Default public-origin flags; a caller-supplied flag of the same name replaces it. */
-const DEFAULTS: readonly (readonly [string, string?])[] = [
-  ["--no-open"],
-  ["--port", "3080"],
-  ["--public-url", HARNESS_PUBLIC_ORIGIN],
-  ["--trusted-host", HARNESS_PUBLIC_HOST],
-]
+const DEFAULTS: readonly (readonly [string, string?])[] = [["--no-open"], ["--port", "3080"], ["--public-url", HARNESS_PUBLIC_ORIGIN], ["--trusted-host", HARNESS_PUBLIC_HOST]]
 
 const extra = process.argv.slice(2)
 const watch = extra.includes("--watch")
 const forwarded = extra.filter((arg) => arg !== "--watch")
-const passed = new Set(
-  forwarded.filter((arg) => arg.startsWith("--")).map((arg) => arg.split("=")[0]),
-)
-const flags = DEFAULTS
-  .filter(([flag]) => !passed.has(flag))
-  .flatMap(([flag, value]) => (value === undefined ? [flag] : [flag, value]))
+const passed = new Set(forwarded.filter((arg) => arg.startsWith("--")).map((arg) => arg.split("=")[0]))
+const flags = DEFAULTS.filter(([flag]) => !passed.has(flag)).flatMap(([flag, value]) => (value === undefined ? [flag] : [flag, value]))
 
 /**
  * `bun run` prepends a temp dir holding a `node` shim that points back at Bun
@@ -54,9 +45,7 @@ const PATH = (process.env.PATH ?? "")
   .join(":")
 
 /** `dev:web` takes its own stages first, then the `dsh web` arguments. */
-const argv = watch
-  ? [PNPM, "run", "dev:web", "--poll", ...flags, ...forwarded]
-  : [PNPM, "dsh", "web", ...flags, ...forwarded]
+const argv = watch ? [PNPM, "run", "dev:web", "--poll", ...flags, ...forwarded] : [PNPM, "dsh", "web", ...flags, ...forwarded]
 
 const proc = Bun.spawn(argv, {
   cwd: ROOT,

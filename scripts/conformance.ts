@@ -24,15 +24,7 @@
 import { styleText } from "node:util"
 import { errorHeadline, errorMessage } from "./errors.ts"
 import { TYPES_DIR } from "./types-dir.ts"
-import {
-  parseModuleDeclarations,
-  parseReferenceModule,
-  buildSurface,
-  catalogCovered,
-  type ModuleDeclarations,
-  type ReferenceInventory,
-  type SurfaceRow,
-} from "./module-surface.ts"
+import { parseModuleDeclarations, parseReferenceModule, buildSurface, catalogCovered, type ModuleDeclarations, type ReferenceInventory, type SurfaceRow } from "./module-surface.ts"
 
 export type Tier = { tier: string; ok: boolean; detail: string }
 
@@ -80,11 +72,7 @@ export async function runSqliteTiers(): Promise<Tier[]> {
     db.exec("CREATE TABLE types (n INTEGER, i INTEGER, r REAL, s TEXT, b BLOB)")
     db.query("INSERT INTO types VALUES (?, ?, ?, ?, ?)").run(null, -7, 2.5, "text", new Uint8Array([1, 2, 3]))
     const ty = db.query("SELECT n, i, r, s, b FROM types").get() as { n: null; i: number; r: number; s: string; b: Uint8Array }
-    record(
-      "types",
-      ty.n === null && ty.i === -7 && ty.r === 2.5 && ty.s === "text" && ty.b instanceof Uint8Array,
-      `null/-7/2.5/text/${ty.b instanceof Uint8Array ? `blob(${ty.b.length}B)` : "✗"}`,
-    )
+    record("types", ty.n === null && ty.i === -7 && ty.r === 2.5 && ty.s === "text" && ty.b instanceof Uint8Array, `null/-7/2.5/text/${ty.b instanceof Uint8Array ? `blob(${ty.b.length}B)` : "✗"}`)
 
     // 4. prepare / all / iterate
     const stmt = db.prepare("SELECT v FROM t")
@@ -182,7 +170,10 @@ async function runBunTestTiers(): Promise<Tier[]> {
   const dir = `${tmp}/dsh-ops-conformance-${Date.now()}`
   await Bun.write(`${dir}/fixture.test.ts`, TEST_FIXTURE)
   const proc = Bun.spawnSync([process.execPath, "test", "fixture.test.ts"], {
-    cwd: dir, stdout: "pipe", stderr: "pipe", timeout: 60_000,
+    cwd: dir,
+    stdout: "pipe",
+    stderr: "pipe",
+    timeout: 60_000,
   })
   await Bun.$`rm -rf ${dir}`.quiet()
   const out = `${proc.stdout.toString()}\n${proc.stderr.toString()}`
@@ -230,10 +221,7 @@ self.onmessage = (e) => {
 `
 
 function withTimeout<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
-  return Promise.race([
-    p,
-    new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`${what} timed out after ${ms}ms`)), ms)),
-  ])
+  return Promise.race([p, new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`${what} timed out after ${ms}ms`)), ms))])
 }
 
 async function runWorkerTiers(): Promise<Tier[]> {
@@ -247,11 +235,15 @@ async function runWorkerTiers(): Promise<Tier[]> {
 
   const w = new Worker(fixture)
   const waitFor = (kind: string): Promise<Record<string, unknown>> =>
-    withTimeout(new Promise((resolve) => {
-      w.addEventListener("message", (e: MessageEvent) => {
-        if ((e.data as { kind?: string }).kind === kind) resolve(e.data as Record<string, unknown>)
-      })
-    }), 5_000, kind)
+    withTimeout(
+      new Promise((resolve) => {
+        w.addEventListener("message", (e: MessageEvent) => {
+          if ((e.data as { kind?: string }).kind === kind) resolve(e.data as Record<string, unknown>)
+        })
+      }),
+      5_000,
+      kind,
+    )
 
   try {
     // 1. spawn + message round trip with structured-clone types
@@ -260,24 +252,22 @@ async function runWorkerTiers(): Promise<Tier[]> {
     const pong = await waitFor("pong")
     const echo = pong.echo as typeof payload
     const roundTrip =
-      echo.n === 42 && echo.s === "x" &&
+      echo.n === 42 &&
+      echo.s === "x" &&
       JSON.stringify(echo.nested) === JSON.stringify(payload.nested) &&
-      echo.map instanceof Map && echo.map.get("k") === 1 &&
-      echo.set instanceof Set && echo.set.has(2) &&
-      echo.buf instanceof Uint8Array && echo.buf[0] === 9
+      echo.map instanceof Map &&
+      echo.map.get("k") === 1 &&
+      echo.set instanceof Set &&
+      echo.set.has(2) &&
+      echo.buf instanceof Uint8Array &&
+      echo.buf[0] === 9
     record("message", roundTrip, "structured clone both ways (object/Map/Set/Uint8Array)")
 
     // 2. thread identity — worker reports Bun.isMainThread=false; the main
     //    side's Worker#threadId (documented member) is a real thread id.
     const workerIsMain = pong.bunIsMainThread as boolean | null
-    const workerThreadId = typeof (w as unknown as { threadId?: unknown }).threadId === "number"
-      ? (w as unknown as { threadId: number }).threadId
-      : null
-    record(
-      "identity",
-      workerIsMain === false && typeof workerThreadId === "number",
-      `worker Bun.isMainThread=${workerIsMain} · main-side Worker#threadId=${workerThreadId}`,
-    )
+    const workerThreadId = typeof (w as unknown as { threadId?: unknown }).threadId === "number" ? (w as unknown as { threadId: number }).threadId : null
+    record("identity", workerIsMain === false && typeof workerThreadId === "number", `worker Bun.isMainThread=${workerIsMain} · main-side Worker#threadId=${workerThreadId}`)
 
     // 3. addEventListener listener path inside the worker
     w.postMessage({ kind: "ping2" })
@@ -343,15 +333,18 @@ async function runFetchTiers(): Promise<Tier[]> {
     const chunks = ["first-", "second-", "third-", "fourth"]
     const server = Bun.serve({
       port: 0,
-      fetch: () => new Response(new ReadableStream({
-        async start(c) {
-          for (const ch of chunks) {
-            c.enqueue(new TextEncoder().encode(ch))
-            await Bun.sleep(15)
-          }
-          c.close()
-        },
-      })),
+      fetch: () =>
+        new Response(
+          new ReadableStream({
+            async start(c) {
+              for (const ch of chunks) {
+                c.enqueue(new TextEncoder().encode(ch))
+                await Bun.sleep(15)
+              }
+              c.close()
+            },
+          }),
+        ),
     })
     const res = await fetch(localUrl(server, "/stream"))
     const parts: string[] = []
@@ -369,7 +362,8 @@ async function runFetchTiers(): Promise<Tier[]> {
     const CHUNK = new Uint8Array(65536).fill(65)
     const BODY = 16 * 1024 * 1024
     const server = Bun.listen({
-      hostname: "127.0.0.1", port: 0,
+      hostname: "127.0.0.1",
+      port: 0,
       socket: {
         data(s, buf) {
           if (!new TextDecoder().decode(buf).startsWith("GET")) return
@@ -394,11 +388,7 @@ async function runFetchTiers(): Promise<Tier[]> {
     await reader.cancel().catch(() => {})
     server.stop(true)
     const bufferedWouldBe = BODY / (1024 * 1024)
-    record(
-      "backpressure",
-      rssDelta < BODY / 2,
-      `rss during ${bufferedWouldBe}MB-body stall: +${(rssDelta / 1048576).toFixed(1)}MB (buffering would be ≥${bufferedWouldBe / 2}MB) — canary, heuristic`,
-    )
+    record("backpressure", rssDelta < BODY / 2, `rss during ${bufferedWouldBe}MB-body stall: +${(rssDelta / 1048576).toFixed(1)}MB (buffering would be ≥${bufferedWouldBe / 2}MB) — canary, heuristic`)
   } catch (e) {
     record("backpressure", false, errorHeadline(e, "failed"))
   }
@@ -407,7 +397,11 @@ async function runFetchTiers(): Promise<Tier[]> {
   try {
     let headers = ""
     const server = rawServer((_first, raw, socket) => {
-      headers = raw.split("\r\n").slice(1).filter((l) => /^content-type|x-case/i.test(l)).join(" | ")
+      headers = raw
+        .split("\r\n")
+        .slice(1)
+        .filter((l) => /^content-type|x-case/i.test(l))
+        .join(" | ")
       socket.write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
     })
     await fetch(localUrl(server, "/case"), { headers: { "Content-Type": "text/plain", "X-CaSe": "v" }, signal: AbortSignal.timeout(5_000) })
@@ -421,10 +415,15 @@ async function runFetchTiers(): Promise<Tier[]> {
   try {
     let connections = 0
     const server = Bun.listen({
-      hostname: "127.0.0.1", port: 0,
+      hostname: "127.0.0.1",
+      port: 0,
       socket: {
-        open() { connections++ },
-        data(s) { s.write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: keep-alive\r\n\r\nok") },
+        open() {
+          connections++
+        },
+        data(s) {
+          s.write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: keep-alive\r\n\r\nok")
+        },
       },
     })
     await fetch(localUrl(server, "/a"), { signal: AbortSignal.timeout(5_000) })
@@ -486,9 +485,7 @@ async function runFetchTiers(): Promise<Tier[]> {
     record(
       "proxy-env-delete",
       hits.length > 0,
-      hits.length > 0
-        ? "delete-then-set re-reads correctly (upstream bug fixed)"
-        : "delete-then-set never picks up HTTP_PROXY — upstream bug (#28614 follow-up)",
+      hits.length > 0 ? "delete-then-set re-reads correctly (upstream bug fixed)" : "delete-then-set never picks up HTTP_PROXY — upstream bug (#28614 follow-up)",
     )
   } catch (e) {
     record("proxy-env-delete", false, errorHeadline(e, "failed"))
@@ -515,8 +512,14 @@ function parseGlobalDeclarations(md: string, name: string): WorkersTyped {
   const nsMembers = new Set<string>()
   let inNs = false
   for (const l of md.split("\n")) {
-    if (new RegExp(`^declare namespace ${name} \\{`).test(l)) { inNs = true; continue }
-    if (inNs && /^\}/.test(l)) { inNs = false; continue }
+    if (new RegExp(`^declare namespace ${name} \\{`).test(l)) {
+      inNs = true
+      continue
+    }
+    if (inNs && /^\}/.test(l)) {
+      inNs = false
+      continue
+    }
     const member = /^  export (function|const|var|class) (\w+)/.exec(l)
     if (inNs && member !== null) nsMembers.add(member[2]!)
   }
@@ -572,10 +575,7 @@ export const SPECS: Spec[] = [
     referenceSlug: "fetch",
     referenceSelf: "fetch",
     typeLevel: new Set(),
-    notes: [
-      "CONNECT-tunnel reuse through HTTPS proxies (#37715) needs a TLS mitm harness — not tiered",
-      "custom-TLS-options connection interning (v1.3.10) needs a TLS mitm harness — not tiered",
-    ],
+    notes: ["CONNECT-tunnel reuse through HTTPS proxies (#37715) needs a TLS mitm harness — not tiered", "custom-TLS-options connection interning (v1.3.10) needs a TLS mitm harness — not tiered"],
     buildRuntime: () => ({ fetch: globalThis.fetch }),
     runTiers: runFetchTiers,
   },
@@ -594,16 +594,11 @@ export type ModuleReport = {
 }
 
 function parseTypedFor(spec: Spec, md: string): ModuleDeclarations {
-  return spec.dtsModule !== null
-    ? parseModuleDeclarations(md, spec.dtsModule)
-    : parseGlobalDeclarations(md, spec.referenceSelf ?? spec.id)
+  return spec.dtsModule !== null ? parseModuleDeclarations(md, spec.dtsModule) : parseGlobalDeclarations(md, spec.referenceSelf ?? spec.id)
 }
 
 export async function runModule(spec: Spec): Promise<ModuleReport> {
-  const [html, dts] = await Promise.all([
-    fetch(`https://bun.com/reference/bun/${spec.referenceSlug}`).then((r) => r.text()),
-    Bun.file(`${TYPES_DIR}/${spec.dts}`).text(),
-  ])
+  const [html, dts] = await Promise.all([fetch(`https://bun.com/reference/bun/${spec.referenceSlug}`).then((r) => r.text()), Bun.file(`${TYPES_DIR}/${spec.dts}`).text()])
   const { inventory, counts, mismatches } = parseReferenceModule(html, spec.referenceSlug)
   if (spec.referenceSelf !== null) inventory.set("Self", [spec.referenceSelf])
   const runtime = await spec.buildRuntime()
@@ -611,19 +606,22 @@ export async function runModule(spec: Spec): Promise<ModuleReport> {
   // Class/global pages list instance members (Worker#postMessage…) — not
   // module-level exports; they are validated by the class-surface tier.
   const selfValue = spec.referenceSelf !== null ? runtime[spec.referenceSelf] : undefined
-  const instanceMembers = typeof selfValue === "function"
-    ? new Set(((): string[] => {
-        // Walk the full prototype chain (Worker inherits EventTarget members).
-        const names: string[] = []
-        let proto: object | null = (selfValue as { prototype?: object }).prototype ?? null
-        while (proto !== null && proto !== undefined && proto !== Object.prototype) {
-          names.push(...Object.getOwnPropertyNames(proto))
-          proto = Object.getPrototypeOf(proto)
-        }
-        names.push(...Object.getOwnPropertyNames(selfValue))
-        return names
-      })())
-    : undefined
+  const instanceMembers =
+    typeof selfValue === "function"
+      ? new Set(
+          ((): string[] => {
+            // Walk the full prototype chain (Worker inherits EventTarget members).
+            const names: string[] = []
+            let proto: object | null = (selfValue as { prototype?: object }).prototype ?? null
+            while (proto !== null && proto !== undefined && proto !== Object.prototype) {
+              names.push(...Object.getOwnPropertyNames(proto))
+              proto = Object.getPrototypeOf(proto)
+            }
+            names.push(...Object.getOwnPropertyNames(selfValue))
+            return names
+          })(),
+        )
+      : undefined
   const matrix = buildSurface({
     reference: inventory,
     runtime,
@@ -663,40 +661,71 @@ export async function run(args: string[]): Promise<number> {
   for (const spec of specs) reports.push(await runModule(spec))
 
   if (json) {
-    console.log(JSON.stringify({
-      generatedAt: new Date().toISOString(),
-      bun: { version: Bun.version, revision: String(Bun.revision).slice(0, 9) },
-      modules: reports,
-    }, null, 2))
+    console.log(
+      JSON.stringify(
+        {
+          generatedAt: new Date().toISOString(),
+          bun: { version: Bun.version, revision: String(Bun.revision).slice(0, 9) },
+          modules: reports,
+        },
+        null,
+        2,
+      ),
+    )
   } else {
     for (const r of reports) {
       console.log(styleText("bold", `\n■ ${r.module} · bun ${Bun.version}+${String(Bun.revision).slice(0, 9)}`))
       console.log(
-        `reference page: ${Object.entries(r.reference.counts).map(([k, v]) => `${k} ${v}`).join(" · ")}` +
-        (r.reference.mismatches.length > 0 ? styleText("yellow", ` · MISMATCH: ${r.reference.mismatches.join("; ")}`) : ""),
+        `reference page: ${Object.entries(r.reference.counts)
+          .map(([k, v]) => `${k} ${v}`)
+          .join(" · ")}` + (r.reference.mismatches.length > 0 ? styleText("yellow", ` · MISMATCH: ${r.reference.mismatches.join("; ")}`) : ""),
       )
       console.log(`typed value symbols: ${r.typedValueSymbols.length} · runtime exports: ${r.runtimeExports.length}`)
-      console.log(Bun.inspect.table(r.matrix.map((row) => ({
-        symbol: row.symbol,
-        types: row.types ?? "—",
-        runtime: row.runtime ?? "—",
-        reference: row.reference ? "✓" : "✗",
-        catalog: row.catalog ? "✓" : "—",
-        state: row.state,
-      })), ["symbol", "types", "runtime", "reference", "catalog", "state"], { colors: true }))
-      console.log(Bun.inspect.table(r.tiers.map((t) => ({ tier: t.tier, ok: t.ok ? "✓" : "✗", detail: t.detail })), ["tier", "ok", "detail"], { colors: true }))
+      console.log(
+        Bun.inspect.table(
+          r.matrix.map((row) => ({
+            symbol: row.symbol,
+            types: row.types ?? "—",
+            runtime: row.runtime ?? "—",
+            reference: row.reference ? "✓" : "✗",
+            catalog: row.catalog ? "✓" : "—",
+            state: row.state,
+          })),
+          ["symbol", "types", "runtime", "reference", "catalog", "state"],
+          { colors: true },
+        ),
+      )
+      console.log(
+        Bun.inspect.table(
+          r.tiers.map((t) => ({ tier: t.tier, ok: t.ok ? "✓" : "✗", detail: t.detail })),
+          ["tier", "ok", "detail"],
+          { colors: true },
+        ),
+      )
       console.log(styleText(r.undocumented.length === 0 ? "green" : "yellow", `undocumented runtime exports: ${r.undocumented.length === 0 ? "none" : r.undocumented.join(", ")}`))
-      console.log(styleText(r.absentValueSymbols.length === 0 ? "green" : "red", `declared-but-absent value symbols: ${r.absentValueSymbols.length === 0 ? "none — the module matches its types" : r.absentValueSymbols.join(", ")}`))
+      console.log(
+        styleText(
+          r.absentValueSymbols.length === 0 ? "green" : "red",
+          `declared-but-absent value symbols: ${r.absentValueSymbols.length === 0 ? "none — the module matches its types" : r.absentValueSymbols.join(", ")}`,
+        ),
+      )
       const passed = r.tiers.filter((t) => t.ok).length
       console.log(styleText(passed === r.tiers.length ? "green" : "red", `conformance: ${passed}/${r.tiers.length} tiers verified by execution`))
       for (const note of r.notes ?? []) console.log(styleText("dim", `  note: ${note}`))
     }
   }
 
-  await Bun.write(new URL("../targets/conformance.json", import.meta.url), JSON.stringify({
-    generatedAt: new Date().toISOString(),
-    modules: reports,
-  }, null, 2))
+  await Bun.write(
+    new URL("../targets/conformance.json", import.meta.url),
+    JSON.stringify(
+      {
+        generatedAt: new Date().toISOString(),
+        modules: reports,
+      },
+      null,
+      2,
+    ),
+  )
   if (!json) console.log("\nmatrix: targets/conformance.json")
 
   const failedTiers = reports.flatMap((r) => r.tiers).filter((t) => !t.ok).length

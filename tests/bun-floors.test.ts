@@ -21,10 +21,14 @@ describe("bun floor classification", () => {
   })
 
   test("all floors satisfied reports MET and the floor count", () => {
-    const report = evaluateBunFloors("1.4.5", [
-      { repo: "dsh-ops", range: ">=1.4.0" },
-      { repo: "sportsdesk-ops", range: "1.4.5", pin: "1.4.5" },
-    ], satisfies)
+    const report = evaluateBunFloors(
+      "1.4.5",
+      [
+        { repo: "dsh-ops", range: ">=1.4.0" },
+        { repo: "sportsdesk-ops", range: "1.4.5", pin: "1.4.5" },
+      ],
+      satisfies,
+    )
     expect(report).toEqual({
       ok: true,
       status: "MET",
@@ -45,17 +49,17 @@ describe("bun floor classification", () => {
     const report = evaluateBunFloors("1.4.5", [{ repo: "bookdeskops", range: "1.4.4", pin: "1.4.5" }], satisfies)
     expect(report.ok).toBe(false)
     // Bun.semver.order says the machine is newer, so the engines field is what lags.
-    expect(report.detail).toBe(
-      "bun 1.4.5 vs bookdeskops pins exactly 1.4.4 — machine 1.4.5 is newer, so the engines field is stale (its .bun-version says 1.4.5)",
-    )
+    expect(report.detail).toBe("bun 1.4.5 vs bookdeskops pins exactly 1.4.4 — machine 1.4.5 is newer, so the engines field is stale (its .bun-version says 1.4.5)")
     // Structured form: a JSON consumer never parses that sentence.
-    expect(report.unsatisfied).toEqual([{
-      repo: "bookdeskops",
-      range: "1.4.4",
-      pin: "1.4.5",
-      kind: "exact-pin",
-      relation: "machine-newer",
-    }])
+    expect(report.unsatisfied).toEqual([
+      {
+        repo: "bookdeskops",
+        range: "1.4.4",
+        pin: "1.4.5",
+        kind: "exact-pin",
+        relation: "machine-newer",
+      },
+    ])
   })
 
   test("an older machine binary is a runtime gap, not stale metadata", () => {
@@ -70,17 +74,19 @@ describe("bun floor classification", () => {
     expect(satisfies("1.5.0", ">=1.0.0")).toBe(true)
     const report = evaluateBunFloors("1.5.0-rc.1", [{ repo: "sportsdesk-ops", range: ">=1.0.0" }], satisfies)
     expect(report.ok).toBe(false)
-    expect(report.detail).toBe(
-      "bun 1.5.0-rc.1 vs sportsdesk-ops needs >=1.0.0 (prereleases are excluded from ranges unless named)",
-    )
+    expect(report.detail).toBe("bun 1.5.0-rc.1 vs sportsdesk-ops needs >=1.0.0 (prereleases are excluded from ranges unless named)")
     expect(report.unsatisfied[0]).toMatchObject({ kind: "range", prerelease: true })
   })
 
   test("only unsatisfied repos are listed", () => {
-    const report = evaluateBunFloors("1.4.5", [
-      { repo: "dsh-ops", range: ">=1.4.0" },
-      { repo: "bookdeskops", range: "1.4.4", pin: "1.4.5" },
-    ], satisfies)
+    const report = evaluateBunFloors(
+      "1.4.5",
+      [
+        { repo: "dsh-ops", range: ">=1.4.0" },
+        { repo: "bookdeskops", range: "1.4.4", pin: "1.4.5" },
+      ],
+      satisfies,
+    )
     expect(report.detail.startsWith("bun 1.4.5 vs bookdeskops pins exactly 1.4.4")).toBe(true)
     expect(report.detail.includes("dsh-ops")).toBe(false)
   })
@@ -102,9 +108,7 @@ describe("unparseable declarations", () => {
     expect(Bun.semver.satisfies("1.4.5", "workspace:*")).toBe(true)
     const report = evaluateBunFloors("1.4.5", [{ repo: "linked-repo", range: "workspace:*" }], satisfies)
     expect(report.ok).toBe(false)
-    expect(report.detail).toBe(
-      'bun 1.4.5 vs linked-repo declares "workspace:*", which is not a semver range — Bun would treat it as * and hide the floor',
-    )
+    expect(report.detail).toBe('bun 1.4.5 vs linked-repo declares "workspace:*", which is not a semver range — Bun would treat it as * and hide the floor')
     expect(report.unsatisfied[0]).toEqual({ repo: "linked-repo", range: "workspace:*", kind: "unparseable" })
   })
 

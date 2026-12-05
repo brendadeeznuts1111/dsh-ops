@@ -25,7 +25,7 @@ describe("parseModuleDeclarations", () => {
   })
 
   test("missing module throws", () => {
-    expect(() => parseModuleDeclarations("declare module \"other\" {\n}\n", "bun:sqlite")).toThrow("not found")
+    expect(() => parseModuleDeclarations('declare module "other" {\n}\n', "bun:sqlite")).toThrow("not found")
   })
 })
 

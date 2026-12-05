@@ -61,11 +61,7 @@ describe("api-audit classify", () => {
     // 39 official topics + extras: S3 (own page), Globals, Node Compatibility,
     // Package Management (CLI surface), per-member splits.
     expect(topics.size).toBeGreaterThanOrEqual(43)
-    for (const official of [
-      "HTTP Server", "Bundler", "File I/O", "S3 (File Storage)",
-      "Globals (web standards)", "Node Compatibility", "Testing", "Package Management",
-      "Low-level / Internals",
-    ]) {
+    for (const official of ["HTTP Server", "Bundler", "File I/O", "S3 (File Storage)", "Globals (web standards)", "Node Compatibility", "Testing", "Package Management", "Low-level / Internals"]) {
       expect(topics.has(official)).toBe(true)
     }
   })

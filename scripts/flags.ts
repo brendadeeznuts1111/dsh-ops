@@ -101,7 +101,8 @@ const helpCache = new Map<string, string>()
 function help(scope: string): string {
   if (!helpCache.has(scope)) {
     const p = Bun.spawnSync([process.execPath, ...(scope === "bun" ? [] : [scope]), "--help"], {
-      stdout: "pipe", stderr: "pipe",
+      stdout: "pipe",
+      stderr: "pipe",
     })
     helpCache.set(scope, [p.stdout.toString(), p.stderr.toString()].join("\n"))
   }
@@ -113,11 +114,11 @@ function helpScopes(flag: string): string[] {
 }
 
 function execVerdict(entry: FlagEntry): "works" | "rejected" | "timeout" {
-  const args = entry.scope === "add"
-    ? ["add", "--dry-run", "zod", entry.flag]
-    : [entry.flag, "-e", "process.exit(0)"]
+  const args = entry.scope === "add" ? ["add", "--dry-run", "zod", entry.flag] : [entry.flag, "-e", "process.exit(0)"]
   const p = Bun.spawnSync([process.execPath, ...args], {
-    timeout: 8_000, stdout: "pipe", stderr: "pipe",
+    timeout: 8_000,
+    stdout: "pipe",
+    stderr: "pipe",
   })
   if (p.exitCode === 0) return "works"
   if (/unrecognized|unknown|Invalid|not found/i.test(p.stderr.toString())) return "rejected"
@@ -147,16 +148,15 @@ export async function run(args: string[]): Promise<void> {
     return
   }
 
-  console.log(Bun.inspect.table(
-    rows.map((r) => ({ flag: r.flag, category: r.category, help: r.help, exec: r.exec })),
-    ["flag", "category", "help", "exec"],
-    { colors: true },
-  ))
+  console.log(
+    Bun.inspect.table(
+      rows.map((r) => ({ flag: r.flag, category: r.category, help: r.help, exec: r.exec })),
+      ["flag", "category", "help", "exec"],
+      { colors: true },
+    ),
+  )
   const verified = rows.length - broken.length
-  console.log(styleText(
-    broken.length === 0 ? "green" : "red",
-    `${verified}/${rows.length} flags verified by execution · ${rows.filter((r) => r.help === "hidden").length} hidden from --help`,
-  ))
+  console.log(styleText(broken.length === 0 ? "green" : "red", `${verified}/${rows.length} flags verified by execution · ${rows.filter((r) => r.help === "hidden").length} hidden from --help`))
   console.log("grounded 2026-08-28 · bun 1.4.0 (34cbb9a40b4b)")
 }
 

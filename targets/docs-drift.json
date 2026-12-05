@@ -119,11 +119,7 @@
     "Bun.stripANSI()",
     "Bun.wrapAnsi()"
   ],
-  "utilsSubSections": [
-    "Bun.inspect.custom",
-    "Bun.inspect.table(tabularData, properties, options)",
-    "Options"
-  ],
+  "utilsSubSections": ["Bun.inspect.custom", "Bun.inspect.table(tabularData, properties, options)", "Options"],
   "referenceMembers": [
     "__internal",
     "$",

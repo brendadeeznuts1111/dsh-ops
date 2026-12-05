@@ -3,10 +3,7 @@ import { SUITES, run } from "../scripts/node-compat.ts"
 
 describe("node-compat registry", () => {
   test("covers 12 node: compat suites", () => {
-    expect(SUITES.map((s) => s.id)).toEqual([
-      "process", "sqlite", "async_hooks", "fs", "worker_threads", "net",
-      "http", "inspector", "vm", "stream", "test", "http2",
-    ])
+    expect(SUITES.map((s) => s.id)).toEqual(["process", "sqlite", "async_hooks", "fs", "worker_threads", "net", "http", "inspector", "vm", "stream", "test", "http2"])
   })
 
   test("process tiers verified by execution", async () => {

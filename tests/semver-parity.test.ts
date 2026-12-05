@@ -6,8 +6,8 @@ const node: NodeSemver = {
   satisfies: () => false,
   compare: () => 0,
   // node-semver rejects leading zeros, which is why 01.4.5 counts as leniency.
-  valid: version => (/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/u.test(version) ? version : null),
-  validRange: range => (range === "workspace:*" || range.trim() === "" ? null : range),
+  valid: (version) => (/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/u.test(version) ? version : null),
+  validRange: (range) => (range === "workspace:*" || range.trim() === "" ? null : range),
 }
 
 describe("semver parity classification", () => {
@@ -21,10 +21,8 @@ describe("semver parity classification", () => {
   })
 
   test("a disagreement where node-semver rejects an input is leniency, not a gap", () => {
-    expect(classify({ corpus: "structural", version: "1.4.5", range: "workspace:*", bun: true, node: false }, node))
-      .toMatchObject({ lenient: true })
-    expect(classify({ corpus: "structural", version: "01.4.5", range: "1.4.5", bun: true, node: false }, node))
-      .toMatchObject({ lenient: true })
+    expect(classify({ corpus: "structural", version: "1.4.5", range: "workspace:*", bun: true, node: false }, node)).toMatchObject({ lenient: true })
+    expect(classify({ corpus: "structural", version: "01.4.5", range: "1.4.5", bun: true, node: false }, node)).toMatchObject({ lenient: true })
   })
 })
 
@@ -35,13 +33,11 @@ describe("semver parity classification for order", () => {
   })
 
   test("a sign disagreement on well-formed versions is hazardous", () => {
-    expect(classifyOrder({ corpus: "engines", left: "1.4.5", right: "1.4.4", bun: -1, node: 1 }, node))
-      .toMatchObject({ lenient: false })
+    expect(classifyOrder({ corpus: "engines", left: "1.4.5", right: "1.4.4", bun: -1, node: 1 }, node)).toMatchObject({ lenient: false })
   })
 
   test("a throw on one side is lenient when node-semver rejects the version", () => {
     // Bun orders "1.4" and "01.4.5"; node-semver.compare throws on both.
-    expect(classifyOrder({ corpus: "structural", left: "1.4", right: "1.4.0", bun: 1, node: "throw:Invalid Version: 1.4" }, node))
-      .toMatchObject({ lenient: true })
+    expect(classifyOrder({ corpus: "structural", left: "1.4", right: "1.4.0", bun: 1, node: "throw:Invalid Version: 1.4" }, node)).toMatchObject({ lenient: true })
   })
 })

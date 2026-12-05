@@ -4,11 +4,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import {
-  CODE_ROOT,
-  DSH_OPS_ROOT,
-  HARNESS_WEB_ROOT,
-} from "./harness-paths.ts"
+import { CODE_ROOT, DSH_OPS_ROOT, HARNESS_WEB_ROOT } from "./harness-paths.ts"
 
 const root = join(import.meta.dir, "..")
 const home = process.env.HOME

@@ -197,8 +197,7 @@ export type IncidentWindow = {
  * silence. Untimestamped lines cannot be placed and are ignored.
  */
 export function incidentWindows(records: readonly LogRecord[], gapMs: number): IncidentWindow[] {
-  const timed = records.filter((record): record is LogRecord & { at: Date } => record.at !== null)
-    .sort((a, b) => a.at.getTime() - b.at.getTime())
+  const timed = records.filter((record): record is LogRecord & { at: Date } => record.at !== null).sort((a, b) => a.at.getTime() - b.at.getTime())
   const windows: IncidentWindow[] = []
   let current: LogRecord[] = []
   const flush = (): void => {
@@ -245,7 +244,10 @@ export function readSource(source: LogSource): LogRecord[] {
     return []
   }
   const now = new Date()
-  return text.split("\n").filter((line) => line !== "").map((line) => parseLogLine(source, line, now))
+  return text
+    .split("\n")
+    .filter((line) => line !== "")
+    .map((line) => parseLogLine(source, line, now))
 }
 
 type CliOptions = {
@@ -276,10 +278,22 @@ export function parseLogArgs(argv: string[]): { ok: true; options: CliOptions } 
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i]!
-    if (arg === "--json") { json = true; continue }
-    if (arg === "--count") { count = true; continue }
-    if (arg === "--all") { limit = null; continue }
-    if (arg === "--follow") { follow = true; continue }
+    if (arg === "--json") {
+      json = true
+      continue
+    }
+    if (arg === "--count") {
+      count = true
+      continue
+    }
+    if (arg === "--all") {
+      limit = null
+      continue
+    }
+    if (arg === "--follow") {
+      follow = true
+      continue
+    }
     if (arg === "--top") {
       const next = argv[i + 1]
       if (next !== undefined && /^\d+$/.test(next)) {
@@ -300,7 +314,10 @@ export function parseLogArgs(argv: string[]): { ok: true; options: CliOptions } 
       windowMs = parsed
       continue
     }
-    if (arg === "--regex") { useRegex = true; continue }
+    if (arg === "--regex") {
+      useRegex = true
+      continue
+    }
     if (arg === "--since" || arg === "--level" || arg === "--source" || arg === "--limit") {
       const value = argv[i + 1]
       if (value === undefined) return { ok: false, message: `${arg} needs a value` }
@@ -358,8 +375,8 @@ export function parseLogArgs(argv: string[]): { ok: true; options: CliOptions } 
       count,
       limit,
       filter,
-      ...top === undefined ? {} : { top },
-      ...windowMs === undefined ? {} : { windowMs },
+      ...(top === undefined ? {} : { top }),
+      ...(windowMs === undefined ? {} : { windowMs }),
       follow,
     },
   }
@@ -419,7 +436,9 @@ async function followNew(options: CliOptions): Promise<number> {
   console.error(`following ${sources.join(", ")} (Ctrl-C to stop)`)
 
   let running = true
-  const stop = (): void => { running = false }
+  const stop = (): void => {
+    running = false
+  }
   process.on("SIGINT", stop)
   try {
     while (running) {
@@ -477,14 +496,20 @@ export async function main(argv: string[]): Promise<number> {
   if (top !== undefined) {
     const groups = groupSignatures(matched).slice(0, top)
     if (json) {
-      console.log(JSON.stringify({
-        matches: matched.length,
-        groups: groups.map((group) => ({
-          ...group,
-          first: group.first?.toISOString() ?? null,
-          last: group.last?.toISOString() ?? null,
-        })),
-      }, null, 2))
+      console.log(
+        JSON.stringify(
+          {
+            matches: matched.length,
+            groups: groups.map((group) => ({
+              ...group,
+              first: group.first?.toISOString() ?? null,
+              last: group.last?.toISOString() ?? null,
+            })),
+          },
+          null,
+          2,
+        ),
+      )
     } else {
       console.log(`count  last                  sources                signature`)
       for (const group of groups) console.log(formatGroup(group))
@@ -498,15 +523,21 @@ export async function main(argv: string[]): Promise<number> {
     const scoped = filter.level === undefined ? matched.filter((record) => record.level === "error") : matched
     const windows = incidentWindows(scoped, windowMs)
     if (json) {
-      console.log(JSON.stringify({
-        gapMs: windowMs,
-        windows: windows.map((window) => ({
-          ...window,
-          start: window.start.toISOString(),
-          end: window.end.toISOString(),
-          top: window.top.map((group) => ({ ...group, first: group.first?.toISOString() ?? null, last: group.last?.toISOString() ?? null })),
-        })),
-      }, null, 2))
+      console.log(
+        JSON.stringify(
+          {
+            gapMs: windowMs,
+            windows: windows.map((window) => ({
+              ...window,
+              start: window.start.toISOString(),
+              end: window.end.toISOString(),
+              top: window.top.map((group) => ({ ...group, first: group.first?.toISOString() ?? null, last: group.last?.toISOString() ?? null })),
+            })),
+          },
+          null,
+          2,
+        ),
+      )
     } else if (windows.length === 0) {
       console.log("no incident windows")
     } else {

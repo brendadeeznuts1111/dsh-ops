@@ -60,23 +60,23 @@ app launch.
 
 ## Path SSOT
 
-| Var | Default |
-|---|---|
-| `CODE_ROOT` | `$HOME/code` |
-| `DSH_HARNESS_ROOT` | `$CODE_ROOT/deepseek-harness-web` |
-| `DSH_HARNESS_WIP_ROOT` | `$CODE_ROOT/deepseek-harness` |
-| `DSH_OPS_ROOT` | `$CODE_ROOT/dsh-ops` |
-| `FOURC_ROOT` | `$CODE_ROOT/4c-odds-intergration` |
+| Var                    | Default                           |
+| ---------------------- | --------------------------------- |
+| `CODE_ROOT`            | `$HOME/code`                      |
+| `DSH_HARNESS_ROOT`     | `$CODE_ROOT/deepseek-harness-web` |
+| `DSH_HARNESS_WIP_ROOT` | `$CODE_ROOT/deepseek-harness`     |
+| `DSH_OPS_ROOT`         | `$CODE_ROOT/dsh-ops`              |
+| `FOURC_ROOT`           | `$CODE_ROOT/4c-odds-intergration` |
 
 Implementations: `scripts/harness-paths.ts`, `deploy/dsh/install.sh`.
 
 ## Profiles (this machine)
 
-| Profile | Host | Notes |
-|---|---|---|
-| `web` | launchd `dsh web` :3080 | Official watch plugin; tunnel Access |
-| `desktop` | DeepSeek Harness.app | Sportsdesk plugins; reconcile after edits |
-| `acp` / `headless` | CLI / automation | No duplicate fourc stdio MCP (use bundle) |
+| Profile            | Host                    | Notes                                     |
+| ------------------ | ----------------------- | ----------------------------------------- |
+| `web`              | launchd `dsh web` :3080 | Official watch plugin; tunnel Access      |
+| `desktop`          | DeepSeek Harness.app    | Sportsdesk plugins; reconcile after edits |
+| `acp` / `headless` | CLI / automation        | No duplicate fourc stdio MCP (use bundle) |
 
 Shared **session full-text index** lives in home patch: `session-index.sqlite` under `dshHomePath()`.
 

@@ -38,7 +38,7 @@ await using view = new Bun.WebView({ width: 1280, height: 900 })
 // 1. Redemption: the token URL redirects to clean `/` in the same page.
 await view.navigate(`${BASE}/?token=${token}`)
 await Bun.sleep(2_500)
-const loc = await view.evaluate("location.href") as unknown
+const loc = (await view.evaluate("location.href")) as unknown
 const path = typeof loc === "string" ? new URL(loc).pathname : "?"
 results.push({
   step: "token redemption",
@@ -49,7 +49,7 @@ results.push({
 })
 
 // 2. Privilege global: injected head row, read by the connection client.
-const privileged = await view.evaluate("globalThis.__DSH_PRIVILEGED_PAGE__ === true") as unknown
+const privileged = (await view.evaluate("globalThis.__DSH_PRIVILEGED_PAGE__ === true")) as unknown
 results.push({
   step: "privileged page global",
   ok: privileged === true,
@@ -59,7 +59,7 @@ results.push({
 })
 
 // 3. The page's own session performs the privileged RPC the settings UI needs.
-const rpc = await view.evaluate(`(async () => {
+const rpc = (await view.evaluate(`(async () => {
   const res = await fetch("/api/settings/describe", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -72,7 +72,7 @@ const rpc = await view.evaluate(`(async () => {
   })
   const body = await res.json()
   return { status: res.status, ok: body?.result?.ok === true, namespaces: body?.result?.value?.namespaces?.length ?? 0 }
-})()`) as unknown as { status: number; ok: boolean; namespaces: number }
+})()`)) as unknown as { status: number; ok: boolean; namespaces: number }
 results.push({
   step: "in-page settings/describe",
   ok: rpc.status === 200 && rpc.ok === true && rpc.namespaces > 0,
@@ -87,7 +87,7 @@ await Bun.write(new URL("local-app.png", SHOTS), await view.screenshot())
 // 4. Public origin: a real engine must land on the Access interstitial.
 await view.navigate(PUBLIC)
 await Bun.sleep(4_000)
-const pubHost = await view.evaluate("location.hostname") as unknown
+const pubHost = (await view.evaluate("location.hostname")) as unknown
 const onAccess = pubHost === "cloudflareaccess.com" || pubHost === "factory-wager.cloudflareaccess.com"
 results.push({
   step: "public origin behind Access",
@@ -119,20 +119,8 @@ const report = {
     const width = (cells: string[]): number => Math.max(...cells.map((cell) => Bun.stringWidth(cell)))
     const stepW = width(["STEP", ...results.map((r) => r.step)])
     const resultW = width(["RESULT", "PASS"])
-    const header = [
-      styleText("bold", pad("STEP", stepW)),
-      styleText("bold", pad("RESULT", resultW)),
-      styleText("bold", "EVIDENCE"),
-    ].join("  ")
-    const body = results
-      .map((row) =>
-        [
-          pad(row.step, stepW),
-          pad(styleText(row.ok ? "green" : "red", row.ok ? "PASS" : "FAIL"), resultW),
-          row.evidence,
-        ].join("  "),
-      )
-      .join("\n")
+    const header = [styleText("bold", pad("STEP", stepW)), styleText("bold", pad("RESULT", resultW)), styleText("bold", "EVIDENCE")].join("  ")
+    const body = results.map((row) => [pad(row.step, stepW), pad(styleText(row.ok ? "green" : "red", row.ok ? "PASS" : "FAIL"), resultW), row.evidence].join("  ")).join("\n")
     return `${header}\n${body}\n${styleText(failed === 0 ? "green" : "red", `${results.length - failed}/${results.length} checks passed`)}`
   },
 }

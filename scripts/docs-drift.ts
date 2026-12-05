@@ -28,10 +28,7 @@ type Extracted = {
 }
 
 async function extract(): Promise<Extracted> {
-  const [apis, utils] = await Promise.all([
-    (await fetch(APIS_MD)).text(),
-    (await fetch(UTILS_MD)).text(),
-  ])
+  const [apis, utils] = await Promise.all([(await fetch(APIS_MD)).text(), (await fetch(UTILS_MD)).text()])
 
   const linked = [...apis.matchAll(/\[`([^`]+)`\]\((\/[^)]+)\)/g)].map((m) => m[1])
 
@@ -57,23 +54,32 @@ async function extract(): Promise<Extracted> {
     .filter((u) => u.split("/").length === 6)
     .map((u) => u.split("/")[5])
   // The node: compat surface — a separate, 4× larger reference tree.
-  const referenceNodeModules = [...new Set(
-    [...sitemap.matchAll(/<loc>(https:\/\/bun\.com\/reference\/node\/[^<]*)<\/loc>/g)]
-      .map((m) => m[1])
-      .filter((u) => u.split("/").length === 6)
-      .map((u) => u.split("/")[5]),
-  )].sort()
+  const referenceNodeModules = [
+    ...new Set(
+      [...sitemap.matchAll(/<loc>(https:\/\/bun\.com\/reference\/node\/[^<]*)<\/loc>/g)]
+        .map((m) => m[1])
+        .filter((u) => u.split("/").length === 6)
+        .map((u) => u.split("/")[5]),
+    ),
+  ].sort()
   // Member-level paths (module/member), e.g. node/vm/DynamicModuleLoader —
   // catches capabilities appearing inside an already-tracked module.
-  const referenceNodeMembers = [...new Set(
-    [...sitemap.matchAll(/<loc>(https:\/\/bun\.com\/reference\/node\/[^<]*)<\/loc>/g)]
-      .map((m) => m[1].replace("https://bun.com/reference/", ""))
-      .filter((p) => p.split("/").length >= 3 && p.split("/")[1] !== ""),
-  )].sort()
+  const referenceNodeMembers = [
+    ...new Set(
+      [...sitemap.matchAll(/<loc>(https:\/\/bun\.com\/reference\/node\/[^<]*)<\/loc>/g)]
+        .map((m) => m[1].replace("https://bun.com/reference/", ""))
+        .filter((p) => p.split("/").length >= 3 && p.split("/")[1] !== ""),
+    ),
+  ].sort()
 
   return {
     fetchedAt: new Date().toISOString(),
-    linked, unlinked, utilsSections, utilsSubSections, referenceMembers, referenceNodeModules,
+    linked,
+    unlinked,
+    utilsSections,
+    utilsSubSections,
+    referenceMembers,
+    referenceNodeModules,
     referenceNodeMembers,
   }
 }
@@ -90,7 +96,9 @@ function diff(previous: string[] | undefined, current: string[], label: string):
 export async function run(): Promise<void> {
   const current = await extract()
 
-  const stored = await Bun.file(SNAPSHOT).json().catch(() => null) as Extracted | null
+  const stored = (await Bun.file(SNAPSHOT)
+    .json()
+    .catch(() => null)) as Extracted | null
   if (stored !== null) {
     diff(stored.unlinked, current.unlinked, "unlinked")
     diff(stored.linked, current.linked, "linked")
@@ -104,7 +112,9 @@ export async function run(): Promise<void> {
   }
 
   await Bun.write(SNAPSHOT, JSON.stringify(current, null, 2))
-  console.log(`linked=${current.linked.length} unlinked=${current.unlinked.length} utilsSections=${current.utilsSections.length} utilsSubSections=${current.utilsSubSections.length} referenceMembers=${current.referenceMembers.length}`)
+  console.log(
+    `linked=${current.linked.length} unlinked=${current.unlinked.length} utilsSections=${current.utilsSections.length} utilsSubSections=${current.utilsSubSections.length} referenceMembers=${current.referenceMembers.length}`,
+  )
   console.log(`snapshot: ${SNAPSHOT.pathname}`)
 }
 

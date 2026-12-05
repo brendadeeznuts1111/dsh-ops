@@ -25,23 +25,22 @@ import { pathToFileURL } from "node:url"
 import { styleText } from "node:util"
 import { HARNESS_WEB_ROOT } from "./harness-paths.ts"
 
-const DEFAULT_INDEX_URL =
-  "https://raw.githubusercontent.com/bw496915-cmyk/Sports-desk-ops/main/market/index.json"
+const DEFAULT_INDEX_URL = "https://raw.githubusercontent.com/bw496915-cmyk/Sports-desk-ops/main/market/index.json"
 
 const PARSER_ENTRY = join(HARNESS_WEB_ROOT, "packages/util/plugin-market-index/src/index.ts")
 
 type ParsedVersion = {
   version: string
   publishTimestamp: number
-  source: { type: "npm" | "git", commit?: string, path?: string }
+  source: { type: "npm" | "git"; commit?: string; path?: string }
   engines?: { dsh?: string }
 }
 
-type ParsedPlugin = { name: string, versions: ParsedVersion[] }
+type ParsedPlugin = { name: string; versions: ParsedVersion[] }
 
-type ParsedIndex = { title: { en?: string }, plugins: ParsedPlugin[] }
+type ParsedIndex = { title: { en?: string }; plugins: ParsedPlugin[] }
 
-type InstallTarget = { spec: string, registry?: string }
+type InstallTarget = { spec: string; registry?: string }
 
 /** The harness parser surface this script relies on; resolved at run time from the checkout. */
 type ParserModule = {
@@ -63,11 +62,11 @@ type Report = {
     install: string
     pinned: boolean
   }>
-  error?: { path: string, reason: string }
+  error?: { path: string; reason: string }
 }
 
 /** A validation failure carries the JSON path and rule; anything else is a transport or parser problem. */
-function validationFailure(error: unknown): { path: string, reason: string } | undefined {
+function validationFailure(error: unknown): { path: string; reason: string } | undefined {
   if (typeof error !== "object" || error === null) return undefined
   if (!("path" in error) || !("reason" in error)) return undefined
   const { path, reason } = error
@@ -87,7 +86,7 @@ async function loadParser(): Promise<ParserModule | undefined> {
   }
 }
 
-async function readTarget(target: string): Promise<{ body: string, indexUrl: string, source: "url" | "file" }> {
+async function readTarget(target: string): Promise<{ body: string; indexUrl: string; source: "url" | "file" }> {
   if (/^https?:\/\//u.test(target)) {
     const response = await fetch(target, { headers: { "cache-control": "no-cache" } })
     if (!response.ok) throw new Error(`${target} returned HTTP ${String(response.status)}`)
@@ -101,10 +100,8 @@ function describe(plugin: ParsedPlugin, line: ParsedVersion, parser: ParserModul
   return {
     name: plugin.name,
     version: line.version,
-    ...line.engines?.dsh === undefined ? {} : { engines: line.engines.dsh },
-    source: line.source.type === "git"
-      ? `git ${(line.source.commit ?? "").slice(0, 8)} ${line.source.path ?? "."}`.trim()
-      : "npm",
+    ...(line.engines?.dsh === undefined ? {} : { engines: line.engines.dsh }),
+    source: line.source.type === "git" ? `git ${(line.source.commit ?? "").slice(0, 8)} ${line.source.path ?? "."}`.trim() : "npm",
     install: install.spec,
     pinned: line.source.type === "npm" || /^[0-9a-f]{40}$/u.test(line.source.commit ?? ""),
   }
@@ -120,7 +117,9 @@ async function inspect(target: string): Promise<Report> {
     value = JSON.parse(body)
   } catch (error) {
     return {
-      target, source, valid: false,
+      target,
+      source,
+      valid: false,
       error: { path: "$", reason: `must be JSON: ${errorMessage(error)}` },
     }
   }
@@ -140,7 +139,7 @@ async function inspect(target: string): Promise<Report> {
     valid: true,
     format: 1,
     title: index.title.en ?? "",
-    plugins: index.plugins.map(plugin => {
+    plugins: index.plugins.map((plugin) => {
       const [latest] = plugin.versions
       if (latest === undefined) throw new Error(`${plugin.name}: validated index carries no version`)
       return describe(plugin, latest, parser)
@@ -154,23 +153,21 @@ function print(report: Report): void {
     console.error(`  ${report.error?.path}: ${report.error?.reason}`)
     return
   }
-  const unpinned = report.plugins?.filter(plugin => !plugin.pinned) ?? []
-  console.log(
-    `${styleText("green", "VALID")} format ${String(report.format)} — ${report.title} — ${String(report.plugins?.length ?? 0)} plugins`,
-  )
+  const unpinned = report.plugins?.filter((plugin) => !plugin.pinned) ?? []
+  console.log(`${styleText("green", "VALID")} format ${String(report.format)} — ${report.title} — ${String(report.plugins?.length ?? 0)} plugins`)
   for (const plugin of report.plugins ?? []) {
     const engines = plugin.engines === undefined ? "" : styleText("dim", `  dsh ${plugin.engines}`)
     console.log(`  ${plugin.name}@${plugin.version}${engines}`)
     console.log(`    ${styleText("dim", plugin.install)}`)
   }
   if (unpinned.length > 0) {
-    console.error(`${styleText("yellow", "WARN")} ${String(unpinned.length)} entr(ies) not pinned to a 40-hex commit: ${unpinned.map(plugin => plugin.name).join(", ")}`)
+    console.error(`${styleText("yellow", "WARN")} ${String(unpinned.length)} entr(ies) not pinned to a 40-hex commit: ${unpinned.map((plugin) => plugin.name).join(", ")}`)
   }
 }
 
 async function main(argv: string[]): Promise<number> {
   const json = argv.includes("--json")
-  const positional = argv.filter(argument => !argument.startsWith("--"))
+  const positional = argv.filter((argument) => !argument.startsWith("--"))
   if (positional.length > 1) {
     console.error("usage: bun run market:index [--json] [<index-url|index-file>]")
     return 2

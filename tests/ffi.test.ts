@@ -1,11 +1,5 @@
 import { describe, test, expect } from "bun:test"
-import {
-  parseReferencePage,
-  parseFfiDeclarations,
-  buildSurface,
-  runConformance,
-  globalAliasTier,
-} from "../scripts/ffi.ts"
+import { parseReferencePage, parseFfiDeclarations, buildSurface, runConformance, globalAliasTier } from "../scripts/ffi.ts"
 import type { ReferenceInventory } from "../scripts/module-surface.ts"
 
 // Fixture shaped like the live /reference/bun/ffi HTML (section blocks with
@@ -92,7 +86,12 @@ describe("buildSurface", () => {
     ["Enums", ["FFIType"]],
   ])
   const typed = {
-    values: new Map([["cc", "function"], ["dlopen", "function"], ["FFIType", "enum"], ["Ghost", "const"]]),
+    values: new Map([
+      ["cc", "function"],
+      ["dlopen", "function"],
+      ["FFIType", "enum"],
+      ["Ghost", "const"],
+    ]),
     nested: new Map<string, Set<string>>(),
     types: new Set(["Library"]),
   }
@@ -139,9 +138,7 @@ describe("buildSurface", () => {
       typed,
       catalog,
       resolveAlias: (name, rt) =>
-        name === "default" && typeof rt.default === "object" && rt.default !== null
-          ? `undocumented namespace copy (${Object.keys(rt.default as object).length} members)`
-          : null,
+        name === "default" && typeof rt.default === "object" && rt.default !== null ? `undocumented namespace copy (${Object.keys(rt.default as object).length} members)` : null,
     })
     const def = rows.find((r) => r.symbol === "default")!
     expect(def.state).toContain("namespace copy")

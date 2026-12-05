@@ -39,7 +39,12 @@ describe("bench statistics", () => {
 describe("bench measurement", () => {
   test("warm-up batches run but are not sampled", () => {
     let calls = 0
-    const samples = measure(() => { calls += 1 }, { iterations: 3, samples: 2, warmupBatches: 1 })
+    const samples = measure(
+      () => {
+        calls += 1
+      },
+      { iterations: 3, samples: 2, warmupBatches: 1 },
+    )
     expect(samples).toHaveLength(2)
     expect(calls).toBe(9) // (1 warm-up + 2 samples) × 3 iterations
     for (const sample of samples) expect(sample).toBeGreaterThanOrEqual(0)

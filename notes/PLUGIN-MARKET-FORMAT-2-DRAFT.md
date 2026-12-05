@@ -18,9 +18,7 @@ Introduce **`format: 2`** (or a harness release that branches on `format` and pr
 {
   "format": 2,
   "license": "Apache-2.0",
-  "maintainers": [
-    { "name": "Sportsdesk Ops", "url": "https://github.com/bw496915-cmyk" }
-  ],
+  "maintainers": [{ "name": "Sportsdesk Ops", "url": "https://github.com/bw496915-cmyk" }],
   "plugins": [
     {
       "name": "dsh-plugin-security",
@@ -33,18 +31,18 @@ Introduce **`format: 2`** (or a harness release that branches on `format` and pr
 
 ### Field rules (suggested)
 
-| Field | Rule |
-|---|---|
-| `license` | SPDX license identifier string (validate with SPDX list or npm license rules). |
+| Field         | Rule                                                                                                                                                                                    |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `license`     | SPDX license identifier string (validate with SPDX list or npm license rules).                                                                                                          |
 | `maintainers` | Array of person objects; align with npm [`package.json` people fields](https://github.com/npm/package-json#people-fields-author-contributors) so generators can copy manifest metadata. |
 
 ### Why an explicit format bump
 
-| | Format 1 (today) | Format 2 (proposed) |
-|---|---|---|
-| Unknown members | Dropped / rejected at validation | N/A — new fields are first-class |
-| `format` value | Must be `1` | `2` selects extended schema |
-| Discover | No license / maintainer UI | License badge on card; optional index-level attribution |
+|                 | Format 1 (today)                 | Format 2 (proposed)                                     |
+| --------------- | -------------------------------- | ------------------------------------------------------- |
+| Unknown members | Dropped / rejected at validation | N/A — new fields are first-class                        |
+| `format` value  | Must be `1`                      | `2` selects extended schema                             |
+| Discover        | No license / maintainer UI       | License badge on card; optional index-level attribution |
 
 ### Backward compatibility
 

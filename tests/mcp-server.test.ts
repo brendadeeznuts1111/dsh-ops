@@ -44,9 +44,7 @@ function session(input: string): RpcResponse[] {
 
 describe("dsh-ops mcp server", () => {
   test("initialize negotiates a known protocol version", () => {
-    const [hello] = session(
-      JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } }) + "\n",
-    )
+    const [hello] = session(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } }) + "\n")
     expect(hello.error).toBeUndefined()
     expect(hello.result?.protocolVersion).toBe("2025-06-18")
     expect(hello.result?.serverInfo).toMatchObject({ name: "dsh-ops" })
@@ -55,8 +53,7 @@ describe("dsh-ops mcp server", () => {
 
   test("unknown protocol version falls back, unknown method errors", () => {
     const [fallback, missing] = session(
-      JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "1999-01-01" } }) + "\n" +
-      JSON.stringify({ jsonrpc: "2.0", id: 2, method: "resources/list" }) + "\n",
+      JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "1999-01-01" } }) + "\n" + JSON.stringify({ jsonrpc: "2.0", id: 2, method: "resources/list" }) + "\n",
     )
     expect(fallback.result?.protocolVersion).toBe("2025-06-18")
     expect(missing.error).toMatchObject({ code: -32601 })
@@ -70,9 +67,7 @@ describe("dsh-ops mcp server", () => {
   })
 
   test("tools/call dsh_health returns launchd-backed health shape", () => {
-    const [call] = session(
-      JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "dsh_health", arguments: {} } }) + "\n",
-    )
+    const [call] = session(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "dsh_health", arguments: {} } }) + "\n")
     expect(call.error).toBeUndefined()
     expect(call.result?.isError).toBeUndefined()
     const health = call.result?.structuredContent as {
@@ -92,7 +87,7 @@ describe("dsh-ops mcp server", () => {
     expect(health.status.verdict).toBe(health.verdict)
     expect(health.status.checkedAt).toBe(health.checkedAt)
     expect(health.status.machine.bun).toMatch(/^\d+\.\d+\.\d+/u)
-    const components = health.status.rows.map(row => row.component)
+    const components = health.status.rows.map((row) => row.component)
     expect(components).toContain("origin :3080")
     expect(components).toContain("bun fleet floors")
     for (const row of health.status.rows) expect(typeof row.ok).toBe("boolean")
@@ -103,8 +98,10 @@ describe("dsh-ops mcp server", () => {
 
   test("notifications stay silent and tool errors come back as results", () => {
     const responses = session(
-      JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) + "\n" +
-      JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "dsh_nope", arguments: {} } }) + "\n",
+      JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) +
+        "\n" +
+        JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "dsh_nope", arguments: {} } }) +
+        "\n",
     )
     expect(responses).toHaveLength(1) // notification produced no response line
     expect(responses[0].result).toMatchObject({ isError: true })

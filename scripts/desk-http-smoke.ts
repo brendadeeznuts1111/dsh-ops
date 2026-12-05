@@ -25,7 +25,7 @@ import { errorMessage } from "./errors.ts"
 const BASE = "http://127.0.0.1:4020"
 const RANGE = "bytes=0-99"
 
-export type Target = { path: string, kind: "json" | "file" }
+export type Target = { path: string; kind: "json" | "file" }
 
 export const TARGETS: Target[] = [
   { path: "/health", kind: "json" },
@@ -38,7 +38,7 @@ export const TARGETS: Target[] = [
 ]
 
 /** `bytes 0-99/217417` -> { start, end, total }; `bytes 0-99/*` keeps total null. */
-export function parseContentRange(value: string | null): { start: number, end: number, total: number | null } | null {
+export function parseContentRange(value: string | null): { start: number; end: number; total: number | null } | null {
   if (value === null) return null
   const match = /^bytes (\d+)-(\d+)\/(\d+|\*)$/u.exec(value.trim())
   if (match === null) return null
@@ -84,7 +84,7 @@ export type DeliveryFacts = {
  * @param facts - what the identity and gzip probes measured.
  * @returns the verdict and a one-line explanation.
  */
-export function classifyDelivery(facts: DeliveryFacts): { verdict: Verdict, detail: string } {
+export function classifyDelivery(facts: DeliveryFacts): { verdict: Verdict; detail: string } {
   if (facts.kind === "file" && !facts.rangeWorks) {
     return {
       verdict: "range-missing",
@@ -188,9 +188,9 @@ const GAPS: ReadonlySet<Verdict> = new Set(["compression-drops-range", "no-valid
 async function main(argv: string[]): Promise<number> {
   const results = await Promise.all(TARGETS.map(probe))
   const strict = argv.includes("--strict")
-  const unreachable = results.filter(result => result.verdict === "unreachable")
-  const failures = results.filter(result => result.verdict === "range-missing")
-  const gaps = results.filter(result => GAPS.has(result.verdict))
+  const unreachable = results.filter((result) => result.verdict === "unreachable")
+  const failures = results.filter((result) => result.verdict === "range-missing")
+  const gaps = results.filter((result) => GAPS.has(result.verdict))
 
   if (argv.includes("--json")) {
     console.log(JSON.stringify({ strict, results }, null, 2))
@@ -200,21 +200,19 @@ async function main(argv: string[]): Promise<number> {
   console.log(`desk http smoke  ${BASE}${strict ? "  (strict)" : ""}`)
   console.log("path                       kind  identity  range(id)  range(gzip)  etag(id)  verdict")
   for (const result of results) {
-    const paint = result.verdict === "ok"
-      ? styleText("green", "ok")
-      : GAPS.has(result.verdict)
-        ? styleText("yellow", result.verdict)
-        : styleText("red", result.verdict)
-    console.log([
-      result.path.padEnd(26),
-      result.kind.padEnd(5),
-      String(result.identityStatus).padEnd(9),
-      String(result.identityRangeStatus).padEnd(10),
-      String(result.compressedRangeStatus).padEnd(12),
-      (result.identityETag ? "yes" : "–").padEnd(9),
-      paint,
-      styleText("dim", result.detail),
-    ].join(" "))
+    const paint = result.verdict === "ok" ? styleText("green", "ok") : GAPS.has(result.verdict) ? styleText("yellow", result.verdict) : styleText("red", result.verdict)
+    console.log(
+      [
+        result.path.padEnd(26),
+        result.kind.padEnd(5),
+        String(result.identityStatus).padEnd(9),
+        String(result.identityRangeStatus).padEnd(10),
+        String(result.compressedRangeStatus).padEnd(12),
+        (result.identityETag ? "yes" : "–").padEnd(9),
+        paint,
+        styleText("dim", result.detail),
+      ].join(" "),
+    )
   }
 
   if (unreachable.length === results.length) {

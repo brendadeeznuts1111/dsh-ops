@@ -62,11 +62,11 @@ tokens, launchd labels, bootstrap commands, and known doc drift — are in
 
 `scripts/mcp.ts` is a zero-dependency MCP server (stdio, JSON-RPC 2.0) for manual/agent-driven operation of the deployment. Tools:
 
-| Tool | What it does |
-|---|---|
-| `dsh_health` | Origin probe + launchd state of `dsh-web` and the tunnel (read-only) |
-| `dsh_restart` | Kickstart/bootstrap `web` or `tunnel` through launchd |
-| `dsh_watch_now` | Run one official/fork/npm watch check immediately |
+| Tool            | What it does                                                         |
+| --------------- | -------------------------------------------------------------------- |
+| `dsh_health`    | Origin probe + launchd state of `dsh-web` and the tunnel (read-only) |
+| `dsh_restart`   | Kickstart/bootstrap `web` or `tunnel` through launchd                |
+| `dsh_watch_now` | Run one official/fork/npm watch check immediately                    |
 
 Register it in any MCP client with:
 

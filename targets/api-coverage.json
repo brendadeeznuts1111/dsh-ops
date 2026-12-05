@@ -6,15 +6,7 @@
       "api": "Bun.serve",
       "topic": "HTTP Server",
       "runtime": true,
-      "docsPages": [
-        "http/server",
-        "http/websockets",
-        "csrf",
-        "cookies",
-        "xml",
-        "image",
-        "nodejs-compat"
-      ],
+      "docsPages": ["http/server", "http/websockets", "csrf", "cookies", "xml", "image", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -22,10 +14,7 @@
       "api": "$ (shell)",
       "topic": "Shell",
       "runtime": false,
-      "docsPages": [
-        "sqlite",
-        "markdown"
-      ],
+      "docsPages": ["sqlite", "markdown"],
       "inTable": true,
       "anomaly": "runtime-n/a"
     },
@@ -33,21 +22,7 @@
       "api": "Bun.build",
       "topic": "Bundler",
       "runtime": true,
-      "docsPages": [
-        "child-process",
-        "http/server",
-        "transpiler",
-        "sqlite",
-        "sql",
-        "ffi",
-        "workers",
-        "node-api",
-        "module-resolution",
-        "xml",
-        "color",
-        "image",
-        "nodejs-compat"
-      ],
+      "docsPages": ["child-process", "http/server", "transpiler", "sqlite", "sql", "ffi", "workers", "node-api", "module-resolution", "xml", "color", "image", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -86,21 +61,7 @@
       "api": "Bun.write",
       "topic": "File I/O",
       "runtime": true,
-      "docsPages": [
-        "file-io",
-        "child-process",
-        "networking/tcp",
-        "http/websockets",
-        "webview",
-        "hashing",
-        "sqlite",
-        "sql",
-        "ffi",
-        "xml",
-        "image",
-        "s3",
-        "nodejs-compat"
-      ],
+      "docsPages": ["file-io", "child-process", "networking/tcp", "http/websockets", "webview", "hashing", "sqlite", "sql", "ffi", "xml", "image", "s3", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -108,11 +69,7 @@
       "api": "Bun.stdin",
       "topic": "File I/O",
       "runtime": true,
-      "docsPages": [
-        "file-io",
-        "child-process",
-        "nodejs-compat"
-      ],
+      "docsPages": ["file-io", "child-process", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -120,13 +77,7 @@
       "api": "Bun.stdout",
       "topic": "File I/O",
       "runtime": true,
-      "docsPages": [
-        "file-io",
-        "child-process",
-        "webview",
-        "color",
-        "nodejs-compat"
-      ],
+      "docsPages": ["file-io", "child-process", "webview", "color", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -134,12 +85,7 @@
       "api": "Bun.stderr",
       "topic": "File I/O",
       "runtime": true,
-      "docsPages": [
-        "file-io",
-        "child-process",
-        "webview",
-        "nodejs-compat"
-      ],
+      "docsPages": ["file-io", "child-process", "webview", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -147,11 +93,7 @@
       "api": "Bun.spawn",
       "topic": "Child Processes",
       "runtime": true,
-      "docsPages": [
-        "child-process",
-        "transpiler",
-        "webview"
-      ],
+      "docsPages": ["child-process", "transpiler", "webview"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -159,10 +101,7 @@
       "api": "Bun.spawnSync",
       "topic": "Child Processes",
       "runtime": true,
-      "docsPages": [
-        "child-process",
-        "nodejs-compat"
-      ],
+      "docsPages": ["child-process", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -170,9 +109,7 @@
       "api": "Bun.Terminal (PTY)",
       "topic": "Child Processes",
       "runtime": true,
-      "docsPages": [
-        "child-process"
-      ],
+      "docsPages": ["child-process"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -180,16 +117,7 @@
       "api": "Bun.listen",
       "topic": "TCP Sockets",
       "runtime": true,
-      "docsPages": [
-        "child-process",
-        "networking/tcp",
-        "http/server",
-        "http/websockets",
-        "webview",
-        "sql",
-        "cookies",
-        "nodejs-compat"
-      ],
+      "docsPages": ["child-process", "networking/tcp", "http/server", "http/websockets", "webview", "sql", "cookies", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -197,16 +125,7 @@
       "api": "Bun.connect",
       "topic": "TCP Sockets",
       "runtime": true,
-      "docsPages": [
-        "networking/tcp",
-        "networking/udp",
-        "networking/dns",
-        "http/server",
-        "http/websockets",
-        "webview",
-        "redis",
-        "nodejs-compat"
-      ],
+      "docsPages": ["networking/tcp", "networking/udp", "networking/dns", "http/server", "http/websockets", "webview", "redis", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -214,9 +133,7 @@
       "api": "Bun.udpSocket",
       "topic": "UDP Sockets",
       "runtime": true,
-      "docsPages": [
-        "networking/udp"
-      ],
+      "docsPages": ["networking/udp"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -224,9 +141,7 @@
       "api": "new WebSocket()",
       "topic": "WebSockets",
       "runtime": true,
-      "docsPages": [
-        "http/websockets"
-      ],
+      "docsPages": ["http/websockets"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -234,10 +149,7 @@
       "api": "Bun.serve websocket",
       "topic": "WebSockets",
       "runtime": true,
-      "docsPages": [
-        "http/server",
-        "http/websockets"
-      ],
+      "docsPages": ["http/server", "http/websockets"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -245,9 +157,7 @@
       "api": "Bun.Transpiler",
       "topic": "Transpiler",
       "runtime": true,
-      "docsPages": [
-        "transpiler"
-      ],
+      "docsPages": ["transpiler"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -255,9 +165,7 @@
       "api": "Bun.FileSystemRouter",
       "topic": "Routing",
       "runtime": true,
-      "docsPages": [
-        "file-system-router"
-      ],
+      "docsPages": ["file-system-router"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -265,9 +173,7 @@
       "api": "HTMLRewriter",
       "topic": "Streaming HTML",
       "runtime": true,
-      "docsPages": [
-        "html-rewriter"
-      ],
+      "docsPages": ["html-rewriter"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -275,9 +181,7 @@
       "api": "Bun.WebView",
       "topic": "Headless Browser",
       "runtime": true,
-      "docsPages": [
-        "webview"
-      ],
+      "docsPages": ["webview"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -285,11 +189,7 @@
       "api": "Bun.password",
       "topic": "Hashing",
       "runtime": true,
-      "docsPages": [
-        "hashing",
-        "sql",
-        "redis"
-      ],
+      "docsPages": ["hashing", "sql", "redis"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -297,10 +197,7 @@
       "api": "Bun.hash",
       "topic": "Hashing",
       "runtime": true,
-      "docsPages": [
-        "hashing",
-        "redis"
-      ],
+      "docsPages": ["hashing", "redis"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -308,9 +205,7 @@
       "api": "Bun.CryptoHasher",
       "topic": "Hashing",
       "runtime": true,
-      "docsPages": [
-        "hashing"
-      ],
+      "docsPages": ["hashing"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -334,9 +229,7 @@
       "api": "SHA-1 / MD constants",
       "topic": "Hashing",
       "runtime": true,
-      "docsPages": [
-        "sql"
-      ],
+      "docsPages": ["sql"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -344,13 +237,7 @@
       "api": "Bun.CSRF.generate",
       "topic": "CSRF Protection",
       "runtime": true,
-      "docsPages": [
-        "hashing",
-        "csrf",
-        "cookies",
-        "markdown",
-        "s3"
-      ],
+      "docsPages": ["hashing", "csrf", "cookies", "markdown", "s3"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -358,11 +245,7 @@
       "api": "Bun.CSRF.verify",
       "topic": "CSRF Protection",
       "runtime": true,
-      "docsPages": [
-        "hashing",
-        "csrf",
-        "sql"
-      ],
+      "docsPages": ["hashing", "csrf", "sql"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -370,11 +253,7 @@
       "api": "bun:sqlite",
       "topic": "SQLite",
       "runtime": true,
-      "docsPages": [
-        "http/server",
-        "sqlite",
-        "nodejs-compat"
-      ],
+      "docsPages": ["http/server", "sqlite", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -382,10 +261,7 @@
       "api": "bun:sqlite Database",
       "topic": "SQLite",
       "runtime": true,
-      "docsPages": [
-        "http/server",
-        "sqlite"
-      ],
+      "docsPages": ["http/server", "sqlite"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -393,11 +269,7 @@
       "api": "bun:sqlite Statement",
       "topic": "SQLite",
       "runtime": true,
-      "docsPages": [
-        "sqlite",
-        "sql",
-        "module-resolution"
-      ],
+      "docsPages": ["sqlite", "sql", "module-resolution"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -405,9 +277,7 @@
       "api": "bun:sqlite SQLiteError",
       "topic": "SQLite",
       "runtime": true,
-      "docsPages": [
-        "sql"
-      ],
+      "docsPages": ["sql"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -415,10 +285,7 @@
       "api": "bun:sqlite constants",
       "topic": "SQLite",
       "runtime": true,
-      "docsPages": [
-        "sqlite",
-        "sql"
-      ],
+      "docsPages": ["sqlite", "sql"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -426,10 +293,7 @@
       "api": "Bun.SQL",
       "topic": "SQL Client",
       "runtime": true,
-      "docsPages": [
-        "sqlite",
-        "sql"
-      ],
+      "docsPages": ["sqlite", "sql"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -437,10 +301,7 @@
       "api": "Bun.sql (tagged)",
       "topic": "SQL Client",
       "runtime": true,
-      "docsPages": [
-        "sqlite",
-        "sql"
-      ],
+      "docsPages": ["sqlite", "sql"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -448,9 +309,7 @@
       "api": "Bun.postgres",
       "topic": "SQL Client",
       "runtime": true,
-      "docsPages": [
-        "sql"
-      ],
+      "docsPages": ["sql"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -458,9 +317,7 @@
       "api": "Bun.RedisClient",
       "topic": "Redis (Valkey) Client",
       "runtime": true,
-      "docsPages": [
-        "redis"
-      ],
+      "docsPages": ["redis"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -468,10 +325,7 @@
       "api": "Bun.redis",
       "topic": "Redis (Valkey) Client",
       "runtime": true,
-      "docsPages": [
-        "http/websockets",
-        "redis"
-      ],
+      "docsPages": ["http/websockets", "redis"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -479,9 +333,7 @@
       "api": "bun:ffi",
       "topic": "FFI (Foreign Function Interface)",
       "runtime": true,
-      "docsPages": [
-        "ffi"
-      ],
+      "docsPages": ["ffi"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -489,9 +341,7 @@
       "api": "Bun.FFI",
       "topic": "FFI (Foreign Function Interface)",
       "runtime": true,
-      "docsPages": [
-        "ffi"
-      ],
+      "docsPages": ["ffi"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -499,10 +349,7 @@
       "api": "bun:ffi dlopen",
       "topic": "FFI (Foreign Function Interface)",
       "runtime": true,
-      "docsPages": [
-        "ffi",
-        "node-api"
-      ],
+      "docsPages": ["ffi", "node-api"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -510,9 +357,7 @@
       "api": "bun:ffi linkSymbols",
       "topic": "FFI (Foreign Function Interface)",
       "runtime": true,
-      "docsPages": [
-        "ffi"
-      ],
+      "docsPages": ["ffi"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -520,9 +365,7 @@
       "api": "bun:ffi CFunction",
       "topic": "FFI (Foreign Function Interface)",
       "runtime": true,
-      "docsPages": [
-        "ffi"
-      ],
+      "docsPages": ["ffi"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -530,9 +373,7 @@
       "api": "bun:ffi JSCallback",
       "topic": "FFI (Foreign Function Interface)",
       "runtime": true,
-      "docsPages": [
-        "ffi"
-      ],
+      "docsPages": ["ffi"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -540,9 +381,7 @@
       "api": "bun:ffi CString",
       "topic": "FFI (Foreign Function Interface)",
       "runtime": true,
-      "docsPages": [
-        "ffi"
-      ],
+      "docsPages": ["ffi"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -550,9 +389,7 @@
       "api": "bun:ffi FFIType",
       "topic": "FFI (Foreign Function Interface)",
       "runtime": true,
-      "docsPages": [
-        "ffi"
-      ],
+      "docsPages": ["ffi"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -560,9 +397,7 @@
       "api": "bun:ffi suffix",
       "topic": "FFI (Foreign Function Interface)",
       "runtime": true,
-      "docsPages": [
-        "ffi"
-      ],
+      "docsPages": ["ffi"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -570,9 +405,7 @@
       "api": "bun:ffi ptr",
       "topic": "FFI (Foreign Function Interface)",
       "runtime": true,
-      "docsPages": [
-        "ffi"
-      ],
+      "docsPages": ["ffi"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -580,9 +413,7 @@
       "api": "bun:ffi toBuffer",
       "topic": "FFI (Foreign Function Interface)",
       "runtime": true,
-      "docsPages": [
-        "ffi"
-      ],
+      "docsPages": ["ffi"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -590,9 +421,7 @@
       "api": "bun:ffi toArrayBuffer",
       "topic": "FFI (Foreign Function Interface)",
       "runtime": true,
-      "docsPages": [
-        "ffi"
-      ],
+      "docsPages": ["ffi"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -608,9 +437,7 @@
       "api": "bun:ffi cc",
       "topic": "FFI (Foreign Function Interface)",
       "runtime": true,
-      "docsPages": [
-        "ffi"
-      ],
+      "docsPages": ["ffi"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -618,9 +445,7 @@
       "api": "bun:ffi read",
       "topic": "FFI (Foreign Function Interface)",
       "runtime": true,
-      "docsPages": [
-        "ffi"
-      ],
+      "docsPages": ["ffi"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -628,9 +453,7 @@
       "api": "Bun.dns.lookup",
       "topic": "DNS",
       "runtime": true,
-      "docsPages": [
-        "networking/dns"
-      ],
+      "docsPages": ["networking/dns"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -638,9 +461,7 @@
       "api": "Bun.dns.prefetch",
       "topic": "DNS",
       "runtime": true,
-      "docsPages": [
-        "networking/dns"
-      ],
+      "docsPages": ["networking/dns"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -648,9 +469,7 @@
       "api": "Bun.dns.getCacheStats",
       "topic": "DNS",
       "runtime": true,
-      "docsPages": [
-        "networking/dns"
-      ],
+      "docsPages": ["networking/dns"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -658,10 +477,7 @@
       "api": "bun:test",
       "topic": "Testing",
       "runtime": true,
-      "docsPages": [
-        "utils",
-        "nodejs-compat"
-      ],
+      "docsPages": ["utils", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -669,16 +485,7 @@
       "api": "bun:test expect",
       "topic": "Testing",
       "runtime": true,
-      "docsPages": [
-        "networking/tcp",
-        "webview",
-        "sqlite",
-        "sql",
-        "redis",
-        "ffi",
-        "utils",
-        "nodejs-compat"
-      ],
+      "docsPages": ["networking/tcp", "webview", "sqlite", "sql", "redis", "ffi", "utils", "nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -686,9 +493,7 @@
       "api": "bun:test mock",
       "topic": "Testing",
       "runtime": false,
-      "docsPages": [
-        "nodejs-compat"
-      ],
+      "docsPages": ["nodejs-compat"],
       "inTable": false,
       "anomaly": "runtime-n/a"
     },
@@ -704,9 +509,7 @@
       "api": "new Worker()",
       "topic": "Workers",
       "runtime": true,
-      "docsPages": [
-        "workers"
-      ],
+      "docsPages": ["workers"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -714,9 +517,7 @@
       "api": "Bun.isMainThread",
       "topic": "Workers",
       "runtime": true,
-      "docsPages": [
-        "workers"
-      ],
+      "docsPages": ["workers"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -724,10 +525,7 @@
       "api": "Bun.plugin",
       "topic": "Module Loaders",
       "runtime": true,
-      "docsPages": [
-        "sql",
-        "nodejs-compat"
-      ],
+      "docsPages": ["sql", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -735,10 +533,7 @@
       "api": "Bun.Glob",
       "topic": "Glob",
       "runtime": true,
-      "docsPages": [
-        "glob",
-        "nodejs-compat"
-      ],
+      "docsPages": ["glob", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -746,11 +541,7 @@
       "api": "Bun.Cookie",
       "topic": "Cookies",
       "runtime": true,
-      "docsPages": [
-        "http/websockets",
-        "csrf",
-        "cookies"
-      ],
+      "docsPages": ["http/websockets", "csrf", "cookies"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -758,10 +549,7 @@
       "api": "Bun.CookieMap",
       "topic": "Cookies",
       "runtime": true,
-      "docsPages": [
-        "http/websockets",
-        "cookies"
-      ],
+      "docsPages": ["http/websockets", "cookies"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -769,10 +557,7 @@
       "api": "Node-API",
       "topic": "Node-API",
       "runtime": true,
-      "docsPages": [
-        "ffi",
-        "node-api"
-      ],
+      "docsPages": ["ffi", "node-api"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -804,19 +589,7 @@
       "api": "import.meta.main",
       "topic": "import.meta",
       "runtime": true,
-      "docsPages": [
-        "child-process",
-        "http/websockets",
-        "transpiler",
-        "webview",
-        "sqlite",
-        "ffi",
-        "workers",
-        "module-resolution",
-        "utils",
-        "xml",
-        "nodejs-compat"
-      ],
+      "docsPages": ["child-process", "http/websockets", "transpiler", "webview", "sqlite", "ffi", "workers", "module-resolution", "utils", "xml", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -852,21 +625,7 @@
       "api": "Bun.version",
       "topic": "Utilities",
       "runtime": true,
-      "docsPages": [
-        "child-process",
-        "http/server",
-        "transpiler",
-        "hashing",
-        "sqlite",
-        "sql",
-        "ffi",
-        "workers",
-        "module-resolution",
-        "utils",
-        "semver",
-        "xml",
-        "nodejs-compat"
-      ],
+      "docsPages": ["child-process", "http/server", "transpiler", "hashing", "sqlite", "sql", "ffi", "workers", "module-resolution", "utils", "semver", "xml", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -874,9 +633,7 @@
       "api": "Bun.revision",
       "topic": "Utilities",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -884,17 +641,7 @@
       "api": "Bun.env",
       "topic": "Utilities",
       "runtime": true,
-      "docsPages": [
-        "child-process",
-        "transpiler",
-        "csrf",
-        "redis",
-        "module-resolution",
-        "utils",
-        "xml",
-        "s3",
-        "nodejs-compat"
-      ],
+      "docsPages": ["child-process", "transpiler", "csrf", "redis", "module-resolution", "utils", "xml", "s3", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -902,19 +649,7 @@
       "api": "Bun.main",
       "topic": "Utilities",
       "runtime": true,
-      "docsPages": [
-        "child-process",
-        "http/websockets",
-        "transpiler",
-        "webview",
-        "sqlite",
-        "ffi",
-        "workers",
-        "module-resolution",
-        "utils",
-        "xml",
-        "nodejs-compat"
-      ],
+      "docsPages": ["child-process", "http/websockets", "transpiler", "webview", "sqlite", "ffi", "workers", "module-resolution", "utils", "xml", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -922,9 +657,7 @@
       "api": "Bun.openInEditor()",
       "topic": "Utilities",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -932,9 +665,7 @@
       "api": "Bun.stripANSI()",
       "topic": "Utilities",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -942,9 +673,7 @@
       "api": "Bun.wrapAnsi()",
       "topic": "Utilities",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -960,11 +689,7 @@
       "api": "Bun.sleep()",
       "topic": "Sleep & Timing",
       "runtime": true,
-      "docsPages": [
-        "child-process",
-        "html-rewriter",
-        "utils"
-      ],
+      "docsPages": ["child-process", "html-rewriter", "utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -972,9 +697,7 @@
       "api": "Bun.sleepSync()",
       "topic": "Sleep & Timing",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -982,9 +705,7 @@
       "api": "Bun.nanoseconds()",
       "topic": "Sleep & Timing",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -992,9 +713,7 @@
       "api": "Bun.randomUUIDv7()",
       "topic": "Random & UUID",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1037,10 +756,7 @@
       "api": "Bun.argv",
       "topic": "System & Environment",
       "runtime": true,
-      "docsPages": [
-        "file-io",
-        "webview"
-      ],
+      "docsPages": ["file-io", "webview"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1080,9 +796,7 @@
       "api": "Bun.peek()",
       "topic": "Comparison & Inspection",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1090,10 +804,7 @@
       "api": "Bun.deepEquals()",
       "topic": "Comparison & Inspection",
       "runtime": true,
-      "docsPages": [
-        "utils",
-        "nodejs-compat"
-      ],
+      "docsPages": ["utils", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1109,12 +820,7 @@
       "api": "Bun.inspect()",
       "topic": "Comparison & Inspection",
       "runtime": true,
-      "docsPages": [
-        "http/websockets",
-        "webview",
-        "utils",
-        "nodejs-compat"
-      ],
+      "docsPages": ["http/websockets", "webview", "utils", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1122,15 +828,7 @@
       "api": "Bun.inspect.custom",
       "topic": "Comparison & Inspection",
       "runtime": true,
-      "docsPages": [
-        "http/server",
-        "http/websockets",
-        "transpiler",
-        "redis",
-        "utils",
-        "markdown",
-        "nodejs-compat"
-      ],
+      "docsPages": ["http/server", "http/websockets", "transpiler", "redis", "utils", "markdown", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1138,11 +836,7 @@
       "api": "Bun.inspect.table()",
       "topic": "Comparison & Inspection",
       "runtime": true,
-      "docsPages": [
-        "sqlite",
-        "utils",
-        "markdown"
-      ],
+      "docsPages": ["sqlite", "utils", "markdown"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1150,9 +844,7 @@
       "api": "Bun.escapeHTML()",
       "topic": "String & Text Processing",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1160,9 +852,7 @@
       "api": "Bun.stringWidth()",
       "topic": "String & Text Processing",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1186,9 +876,7 @@
       "api": "Bun.fileURLToPath()",
       "topic": "URL & Path Utilities",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1196,9 +884,7 @@
       "api": "Bun.pathToFileURL()",
       "topic": "URL & Path Utilities",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1214,9 +900,7 @@
       "api": "Bun.gzipSync()",
       "topic": "Compression",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1224,9 +908,7 @@
       "api": "Bun.gunzipSync()",
       "topic": "Compression",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1234,9 +916,7 @@
       "api": "Bun.deflateSync()",
       "topic": "Compression",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1244,9 +924,7 @@
       "api": "Bun.inflateSync()",
       "topic": "Compression",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1254,9 +932,7 @@
       "api": "Bun.zstdCompressSync()",
       "topic": "Compression",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1264,9 +940,7 @@
       "api": "Bun.zstdDecompressSync()",
       "topic": "Compression",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1274,9 +948,7 @@
       "api": "Bun.zstdCompress()",
       "topic": "Compression",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1284,9 +956,7 @@
       "api": "Bun.zstdDecompress()",
       "topic": "Compression",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1294,9 +964,7 @@
       "api": "Bun.readableStreamToBytes()",
       "topic": "Stream Processing",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1304,9 +972,7 @@
       "api": "Bun.readableStreamToBlob()",
       "topic": "Stream Processing",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1314,9 +980,7 @@
       "api": "Bun.readableStreamToFormData()",
       "topic": "Stream Processing",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1324,9 +988,7 @@
       "api": "Bun.readableStreamToJSON()",
       "topic": "Stream Processing",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1334,9 +996,7 @@
       "api": "Bun.readableStreamToArray()",
       "topic": "Stream Processing",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1344,9 +1004,7 @@
       "api": "Bun.readableStreamToText()",
       "topic": "Stream Processing",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1354,9 +1012,7 @@
       "api": "Bun.readableStreamToArrayBuffer()",
       "topic": "Stream Processing",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1364,9 +1020,7 @@
       "api": "Bun.ArrayBufferSink",
       "topic": "Memory & Buffer Management",
       "runtime": true,
-      "docsPages": [
-        "networking/tcp"
-      ],
+      "docsPages": ["networking/tcp"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1390,9 +1044,7 @@
       "api": "Bun.resolveSync()",
       "topic": "Module Resolution",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1400,9 +1052,7 @@
       "api": "Bun.semver",
       "topic": "Parsing & Formatting",
       "runtime": true,
-      "docsPages": [
-        "semver"
-      ],
+      "docsPages": ["semver"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1410,15 +1060,7 @@
       "api": "Bun.TOML.parse",
       "topic": "Parsing & Formatting",
       "runtime": true,
-      "docsPages": [
-        "child-process",
-        "webview",
-        "sql",
-        "redis",
-        "cookies",
-        "xml",
-        "color"
-      ],
+      "docsPages": ["child-process", "webview", "sql", "redis", "cookies", "xml", "color"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1426,15 +1068,7 @@
       "api": "Bun.YAML.parse",
       "topic": "Parsing & Formatting",
       "runtime": true,
-      "docsPages": [
-        "child-process",
-        "webview",
-        "sql",
-        "redis",
-        "cookies",
-        "xml",
-        "color"
-      ],
+      "docsPages": ["child-process", "webview", "sql", "redis", "cookies", "xml", "color"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1442,15 +1076,7 @@
       "api": "Bun.JSON5.parse",
       "topic": "Parsing & Formatting",
       "runtime": true,
-      "docsPages": [
-        "child-process",
-        "webview",
-        "sql",
-        "redis",
-        "cookies",
-        "xml",
-        "color"
-      ],
+      "docsPages": ["child-process", "webview", "sql", "redis", "cookies", "xml", "color"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1458,15 +1084,7 @@
       "api": "Bun.JSONC.parse",
       "topic": "Parsing & Formatting",
       "runtime": true,
-      "docsPages": [
-        "child-process",
-        "webview",
-        "sql",
-        "redis",
-        "cookies",
-        "xml",
-        "color"
-      ],
+      "docsPages": ["child-process", "webview", "sql", "redis", "cookies", "xml", "color"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1474,15 +1092,7 @@
       "api": "Bun.JSONL.parse",
       "topic": "Parsing & Formatting",
       "runtime": true,
-      "docsPages": [
-        "child-process",
-        "webview",
-        "sql",
-        "redis",
-        "cookies",
-        "xml",
-        "color"
-      ],
+      "docsPages": ["child-process", "webview", "sql", "redis", "cookies", "xml", "color"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1490,9 +1100,7 @@
       "api": "Bun.XML",
       "topic": "Parsing & Formatting",
       "runtime": true,
-      "docsPages": [
-        "xml"
-      ],
+      "docsPages": ["xml"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1528,11 +1136,7 @@
       "api": "Bun.markdown.ansi()",
       "topic": "Parsing & Formatting",
       "runtime": true,
-      "docsPages": [
-        "utils",
-        "markdown",
-        "color"
-      ],
+      "docsPages": ["utils", "markdown", "color"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1540,11 +1144,7 @@
       "api": "Bun.markdown.react()",
       "topic": "Parsing & Formatting",
       "runtime": true,
-      "docsPages": [
-        "transpiler",
-        "module-resolution",
-        "markdown"
-      ],
+      "docsPages": ["transpiler", "module-resolution", "markdown"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1552,9 +1152,7 @@
       "api": "Bun.markdown.render()",
       "topic": "Parsing & Formatting",
       "runtime": true,
-      "docsPages": [
-        "markdown"
-      ],
+      "docsPages": ["markdown"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1562,10 +1160,7 @@
       "api": "Bun.color",
       "topic": "Parsing & Formatting",
       "runtime": true,
-      "docsPages": [
-        "color",
-        "image"
-      ],
+      "docsPages": ["color", "image"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1573,12 +1168,7 @@
       "api": "Bun.Image",
       "topic": "Parsing & Formatting",
       "runtime": true,
-      "docsPages": [
-        "webview",
-        "ffi",
-        "markdown",
-        "image"
-      ],
+      "docsPages": ["webview", "ffi", "markdown", "image"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1586,9 +1176,7 @@
       "api": "Bun.mmap",
       "topic": "Low-level / Internals",
       "runtime": true,
-      "docsPages": [
-        "webview"
-      ],
+      "docsPages": ["webview"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1612,9 +1200,7 @@
       "api": "Bun.unsafe",
       "topic": "Low-level / Internals",
       "runtime": true,
-      "docsPages": [
-        "sql"
-      ],
+      "docsPages": ["sql"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1622,9 +1208,7 @@
       "api": "Bun.generateHeapSnapshot",
       "topic": "Low-level / Internals",
       "runtime": true,
-      "docsPages": [
-        "utils"
-      ],
+      "docsPages": ["utils"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1632,10 +1216,7 @@
       "api": "bun:jsc",
       "topic": "Low-level / Internals",
       "runtime": true,
-      "docsPages": [
-        "utils",
-        "nodejs-compat"
-      ],
+      "docsPages": ["utils", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1643,10 +1224,7 @@
       "api": "Bun.s3",
       "topic": "S3 (File Storage)",
       "runtime": true,
-      "docsPages": [
-        "image",
-        "s3"
-      ],
+      "docsPages": ["image", "s3"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1654,9 +1232,7 @@
       "api": "Bun.S3Client",
       "topic": "S3 (File Storage)",
       "runtime": true,
-      "docsPages": [
-        "s3"
-      ],
+      "docsPages": ["s3"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1664,10 +1240,7 @@
       "api": "S3File",
       "topic": "S3 (File Storage)",
       "runtime": true,
-      "docsPages": [
-        "image",
-        "s3"
-      ],
+      "docsPages": ["image", "s3"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1675,21 +1248,7 @@
       "api": "fetch",
       "topic": "Globals (web standards)",
       "runtime": true,
-      "docsPages": [
-        "file-io",
-        "child-process",
-        "networking/dns",
-        "http/server",
-        "http/websockets",
-        "html-rewriter",
-        "webview",
-        "redis",
-        "utils",
-        "xml",
-        "image",
-        "s3",
-        "nodejs-compat"
-      ],
+      "docsPages": ["file-io", "child-process", "networking/dns", "http/server", "http/websockets", "html-rewriter", "webview", "redis", "utils", "xml", "image", "s3", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1697,16 +1256,7 @@
       "api": "Request",
       "topic": "Globals (web standards)",
       "runtime": true,
-      "docsPages": [
-        "child-process",
-        "http/server",
-        "http/websockets",
-        "file-system-router",
-        "csrf",
-        "utils",
-        "s3",
-        "nodejs-compat"
-      ],
+      "docsPages": ["child-process", "http/server", "http/websockets", "file-system-router", "csrf", "utils", "s3", "nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1714,21 +1264,7 @@
       "api": "Response",
       "topic": "Globals (web standards)",
       "runtime": true,
-      "docsPages": [
-        "file-io",
-        "child-process",
-        "http/server",
-        "http/websockets",
-        "file-system-router",
-        "html-rewriter",
-        "webview",
-        "csrf",
-        "cookies",
-        "xml",
-        "image",
-        "s3",
-        "nodejs-compat"
-      ],
+      "docsPages": ["file-io", "child-process", "http/server", "http/websockets", "file-system-router", "html-rewriter", "webview", "csrf", "cookies", "xml", "image", "s3", "nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1736,12 +1272,7 @@
       "api": "Headers",
       "topic": "Globals (web standards)",
       "runtime": true,
-      "docsPages": [
-        "http/websockets",
-        "csrf",
-        "s3",
-        "nodejs-compat"
-      ],
+      "docsPages": ["http/websockets", "csrf", "s3", "nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1749,12 +1280,7 @@
       "api": "WebSocket",
       "topic": "Globals (web standards)",
       "runtime": true,
-      "docsPages": [
-        "networking/tcp",
-        "http/server",
-        "http/websockets",
-        "webview"
-      ],
+      "docsPages": ["networking/tcp", "http/server", "http/websockets", "webview"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1762,11 +1288,7 @@
       "api": "Worker",
       "topic": "Globals (web standards)",
       "runtime": true,
-      "docsPages": [
-        "webview",
-        "workers",
-        "nodejs-compat"
-      ],
+      "docsPages": ["webview", "workers", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1774,14 +1296,7 @@
       "api": "crypto",
       "topic": "Globals (web standards)",
       "runtime": true,
-      "docsPages": [
-        "http/server",
-        "hashing",
-        "csrf",
-        "redis",
-        "utils",
-        "nodejs-compat"
-      ],
+      "docsPages": ["http/server", "hashing", "csrf", "redis", "utils", "nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1789,13 +1304,7 @@
       "api": "TextEncoder",
       "topic": "Globals (web standards)",
       "runtime": true,
-      "docsPages": [
-        "file-io",
-        "child-process",
-        "html-rewriter",
-        "ffi",
-        "nodejs-compat"
-      ],
+      "docsPages": ["file-io", "child-process", "html-rewriter", "ffi", "nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1803,11 +1312,7 @@
       "api": "structuredClone",
       "topic": "Globals (web standards)",
       "runtime": true,
-      "docsPages": [
-        "child-process",
-        "utils",
-        "nodejs-compat"
-      ],
+      "docsPages": ["child-process", "utils", "nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1815,10 +1320,7 @@
       "api": "queueMicrotask",
       "topic": "Globals (web standards)",
       "runtime": true,
-      "docsPages": [
-        "networking/tcp",
-        "nodejs-compat"
-      ],
+      "docsPages": ["networking/tcp", "nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1826,12 +1328,7 @@
       "api": "node:fs",
       "topic": "Node Compatibility",
       "runtime": true,
-      "docsPages": [
-        "file-io",
-        "child-process",
-        "glob",
-        "nodejs-compat"
-      ],
+      "docsPages": ["file-io", "child-process", "glob", "nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1839,10 +1336,7 @@
       "api": "node:crypto",
       "topic": "Node Compatibility",
       "runtime": true,
-      "docsPages": [
-        "hashing",
-        "nodejs-compat"
-      ],
+      "docsPages": ["hashing", "nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1850,9 +1344,7 @@
       "api": "node:path",
       "topic": "Node Compatibility",
       "runtime": true,
-      "docsPages": [
-        "nodejs-compat"
-      ],
+      "docsPages": ["nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1860,9 +1352,7 @@
       "api": "node:util",
       "topic": "Node Compatibility",
       "runtime": true,
-      "docsPages": [
-        "nodejs-compat"
-      ],
+      "docsPages": ["nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1870,9 +1360,7 @@
       "api": "node:os",
       "topic": "Node Compatibility",
       "runtime": true,
-      "docsPages": [
-        "nodejs-compat"
-      ],
+      "docsPages": ["nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1880,9 +1368,7 @@
       "api": "node:zlib",
       "topic": "Node Compatibility",
       "runtime": true,
-      "docsPages": [
-        "nodejs-compat"
-      ],
+      "docsPages": ["nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1890,12 +1376,7 @@
       "api": "node:http",
       "topic": "Node Compatibility",
       "runtime": true,
-      "docsPages": [
-        "networking/dns",
-        "http/server",
-        "cookies",
-        "nodejs-compat"
-      ],
+      "docsPages": ["networking/dns", "http/server", "cookies", "nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1903,9 +1384,7 @@
       "api": "node:stream",
       "topic": "Node Compatibility",
       "runtime": true,
-      "docsPages": [
-        "nodejs-compat"
-      ],
+      "docsPages": ["nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1913,9 +1392,7 @@
       "api": "node:events",
       "topic": "Node Compatibility",
       "runtime": true,
-      "docsPages": [
-        "nodejs-compat"
-      ],
+      "docsPages": ["nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1923,9 +1400,7 @@
       "api": "node:child_process",
       "topic": "Node Compatibility",
       "runtime": true,
-      "docsPages": [
-        "nodejs-compat"
-      ],
+      "docsPages": ["nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1933,9 +1408,7 @@
       "api": "node:vm",
       "topic": "Node Compatibility",
       "runtime": true,
-      "docsPages": [
-        "nodejs-compat"
-      ],
+      "docsPages": ["nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1943,10 +1416,7 @@
       "api": "bun:test module",
       "topic": "Testing",
       "runtime": true,
-      "docsPages": [
-        "utils",
-        "nodejs-compat"
-      ],
+      "docsPages": ["utils", "nodejs-compat"],
       "inTable": true,
       "anomaly": "ok"
     },
@@ -1954,16 +1424,7 @@
       "api": "expect()",
       "topic": "Testing",
       "runtime": true,
-      "docsPages": [
-        "networking/tcp",
-        "webview",
-        "sqlite",
-        "sql",
-        "redis",
-        "ffi",
-        "utils",
-        "nodejs-compat"
-      ],
+      "docsPages": ["networking/tcp", "webview", "sqlite", "sql", "redis", "ffi", "utils", "nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1971,12 +1432,7 @@
       "api": "describe()",
       "topic": "Testing",
       "runtime": true,
-      "docsPages": [
-        "child-process",
-        "networking/udp",
-        "xml",
-        "nodejs-compat"
-      ],
+      "docsPages": ["child-process", "networking/udp", "xml", "nodejs-compat"],
       "inTable": false,
       "anomaly": "ok"
     },
@@ -1984,9 +1440,7 @@
       "api": "bun install / add / remove",
       "topic": "Package Management",
       "runtime": true,
-      "docsPages": [
-        "networking/dns"
-      ],
+      "docsPages": ["networking/dns"],
       "inTable": false,
       "anomaly": "ok"
     },

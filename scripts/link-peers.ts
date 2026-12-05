@@ -8,17 +8,7 @@ import { join } from "node:path"
 
 const src = join(process.env.HOME ?? "", ".dsh/profiles/node_modules/@deepseek-ai")
 const dest = join(import.meta.dir, "../node_modules/@deepseek-ai")
-const pkgs = [
-  "cordis",
-  "dsh-agent",
-  "dsh-brand",
-  "dsh-llm",
-  "dsh-session",
-  "dsh-system-prompt",
-  "dsh-tools",
-  "dsh-typert-registry",
-  "schemastery",
-]
+const pkgs = ["cordis", "dsh-agent", "dsh-brand", "dsh-llm", "dsh-session", "dsh-system-prompt", "dsh-tools", "dsh-typert-registry", "schemastery"]
 
 await mkdir(dest, { recursive: true })
 for (const pkg of pkgs) {

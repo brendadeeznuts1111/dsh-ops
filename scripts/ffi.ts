@@ -33,9 +33,7 @@ export type Tier = { tier: string; ok: boolean; detail: string }
 
 function sqlitePath(): string {
   const libSuffix = process.platform === "darwin" ? "dylib" : "so"
-  const candidates = process.platform === "darwin"
-    ? ["/usr/lib/libsqlite3.dylib", `libsqlite3.${libSuffix}`]
-    : ["libsqlite3.so.0", "libsqlite3.so", "libsqlite3"]
+  const candidates = process.platform === "darwin" ? ["/usr/lib/libsqlite3.dylib", `libsqlite3.${libSuffix}`] : ["libsqlite3.so.0", "libsqlite3.so", "libsqlite3"]
   return candidates[0]!
 }
 
@@ -66,11 +64,7 @@ export async function runConformance(): Promise<Tier[]> {
   try {
     const raw = Buffer.from("dsh-ffi-ok\0", "utf8")
     const cs = new CString(ptr(raw))
-    record(
-      "cstring",
-      cs.toString() === "dsh-ffi-ok" && cs.length === 10,
-      `CString("${cs.toString()}") length ${cs.length} · cstring return = plain string`,
-    )
+    record("cstring", cs.toString() === "dsh-ffi-ok" && cs.length === 10, `CString("${cs.toString()}") length ${cs.length} · cstring return = plain string`)
   } catch (e) {
     record("cstring", false, errorHeadline(e, "failed"))
   }
@@ -82,10 +76,7 @@ export async function runConformance(): Promise<Tier[]> {
     const p = ptr(buf)
     const view = toBuffer(p, 0, 16)
     const ab = toArrayBuffer(p, 0, 16)
-    const ok =
-      read.i32(p) === 42 &&
-      view[0] === buf[0] && view.length === 16 &&
-      new Uint8Array(ab)[0] === buf[0] && ab.byteLength === 16
+    const ok = read.i32(p) === 42 && view[0] === buf[0] && view.length === 16 && new Uint8Array(ab)[0] === buf[0] && ab.byteLength === 16
     record("memory", ok, `read.i32 ${read.i32(p)} · toBuffer alias ${view[0] === buf[0]} · toArrayBuffer ${ab.byteLength}B`)
   } catch (e) {
     record("memory", false, errorHeadline(e, "failed"))
@@ -95,10 +86,7 @@ export async function runConformance(): Promise<Tier[]> {
   let compiledSymbols: Record<string, (...args: never[]) => unknown> | undefined
   const cFile = `${Bun.env.TMPDIR ?? "/tmp"}/dsh-ops-ffi-${Date.now()}.c`
   try {
-    await Bun.write(
-      cFile,
-      "typedef int (*cb_t)(int);\nint add7(int x) { return x + 7; }\nint apply_cb(cb_t f, int x) { return f(x) + 100; }\n",
-    )
+    await Bun.write(cFile, "typedef int (*cb_t)(int);\nint add7(int x) { return x + 7; }\nint apply_cb(cb_t f, int x) { return f(x) + 100; }\n")
     const compiled = cc({
       source: cFile,
       symbols: {
@@ -136,9 +124,7 @@ export async function runConformance(): Promise<Tier[]> {
   // 7. enum/suffix — FFIType numeric identity + platform library suffix.
   try {
     const expectedSuffix = process.platform === "darwin" ? "dylib" : "so"
-    const ok =
-      suffix === expectedSuffix &&
-      FFIType.char === 0 && FFIType.cstring === 14 && FFIType.function === 17 && FFIType.void === 13
+    const ok = suffix === expectedSuffix && FFIType.char === 0 && FFIType.cstring === 14 && FFIType.function === 17 && FFIType.void === 13
     record("enum/suffix", ok, `suffix "${suffix}" · FFIType cstring=${FFIType.cstring} function=${FFIType.function}`)
   } catch (e) {
     record("enum/suffix", false, errorHeadline(e, "failed"))
@@ -170,10 +156,7 @@ export async function globalAliasTier(): Promise<Tier & { missing: string[] }> {
 
 export async function run(args: string[]): Promise<number> {
   const json = args.includes("--json")
-  const [referenceHtml, ffiMd] = await Promise.all([
-    fetch("https://bun.com/reference/bun/ffi").then((r) => r.text()),
-    Bun.file(`${TYPES_DIR}/ffi.d.ts`).text(),
-  ])
+  const [referenceHtml, ffiMd] = await Promise.all([fetch("https://bun.com/reference/bun/ffi").then((r) => r.text()), Bun.file(`${TYPES_DIR}/ffi.d.ts`).text()])
   const { inventory, counts, mismatches } = parseReferencePage(referenceHtml)
   const runtime = (await import("bun:ffi")) as unknown as Record<string, unknown>
   const typed = parseFfiDeclarations(ffiMd)
@@ -199,63 +182,90 @@ export async function run(args: string[]): Promise<number> {
   const passed = conformance.filter((t) => t.ok).length
 
   if (json) {
-    console.log(JSON.stringify({
-      generatedAt: new Date().toISOString(),
-      bun: { version: Bun.version, revision: String(Bun.revision).slice(0, 9) },
-      reference: { url: "https://bun.com/reference/bun/ffi", counts, mismatches },
-      runtimeExports: Object.keys(runtime).sort(),
-      typedValueSymbols: [...typed.values.keys()].sort(),
-      undocumentedRuntimeExports: undocumented.map((r) => r.symbol),
-      matrix: rows,
-      globalAlias: alias,
-      conformance,
-      totals: {
-        documentedValueSymbols: rows.filter((r) => r.types !== null).length,
-        undocumented: undocumented.length,
-        absent: broken.length,
-        typeOnly: typeOnly.length,
-        conformance: `${passed}/${conformance.length}`,
-      },
-    }, null, 2))
+    console.log(
+      JSON.stringify(
+        {
+          generatedAt: new Date().toISOString(),
+          bun: { version: Bun.version, revision: String(Bun.revision).slice(0, 9) },
+          reference: { url: "https://bun.com/reference/bun/ffi", counts, mismatches },
+          runtimeExports: Object.keys(runtime).sort(),
+          typedValueSymbols: [...typed.values.keys()].sort(),
+          undocumentedRuntimeExports: undocumented.map((r) => r.symbol),
+          matrix: rows,
+          globalAlias: alias,
+          conformance,
+          totals: {
+            documentedValueSymbols: rows.filter((r) => r.types !== null).length,
+            undocumented: undocumented.length,
+            absent: broken.length,
+            typeOnly: typeOnly.length,
+            conformance: `${passed}/${conformance.length}`,
+          },
+        },
+        null,
+        2,
+      ),
+    )
     return passed === conformance.length && broken.length === 0 ? 0 : 1
   }
 
   console.log(`bun:ffi surface · bun ${Bun.version}+${String(Bun.revision).slice(0, 9)} · ${TYPES_DIR}`)
   console.log(
-    `reference page: ${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(" · ")}`,
+    `reference page: ${Object.entries(counts)
+      .map(([k, v]) => `${k} ${v}`)
+      .join(" · ")}`,
   )
   if (mismatches.length > 0) console.log(styleText("yellow", `reference count mismatches: ${mismatches.join("; ")}`))
   console.log(`typed value symbols: ${typed.values.size} · runtime exports: ${Object.keys(runtime).length}`)
-  console.log(Bun.inspect.table(rows.map((r) => ({
-    symbol: r.symbol,
-    types: r.types ?? "—",
-    runtime: r.runtime ?? "—",
-    reference: r.reference ? "✓" : "✗",
-    catalog: r.catalog ? "✓" : "—",
-    state: r.state,
-  })), ["symbol", "types", "runtime", "reference", "catalog", "state"], { colors: true }))
+  console.log(
+    Bun.inspect.table(
+      rows.map((r) => ({
+        symbol: r.symbol,
+        types: r.types ?? "—",
+        runtime: r.runtime ?? "—",
+        reference: r.reference ? "✓" : "✗",
+        catalog: r.catalog ? "✓" : "—",
+        state: r.state,
+      })),
+      ["symbol", "types", "runtime", "reference", "catalog", "state"],
+      { colors: true },
+    ),
+  )
 
   console.log(`\nglobal alias: ${alias.detail}`)
-  console.log(Bun.inspect.table(conformance.map((t) => ({
-    tier: t.tier,
-    ok: t.ok ? "✓" : "✗",
-    detail: t.detail,
-  })), ["tier", "ok", "detail"], { colors: true }))
+  console.log(
+    Bun.inspect.table(
+      conformance.map((t) => ({
+        tier: t.tier,
+        ok: t.ok ? "✓" : "✗",
+        detail: t.detail,
+      })),
+      ["tier", "ok", "detail"],
+      { colors: true },
+    ),
+  )
 
   const color = (n: number) => (n === 0 ? "green" : "red") as "green" | "red"
   console.log(styleText(color(undocumented.length), `\nundocumented runtime exports: ${undocumented.length === 0 ? "none" : undocumented.map((r) => r.symbol).join(", ")}`))
   console.log(styleText(color(broken.length), `declared-but-absent value symbols: ${broken.length === 0 ? "none — the module matches its types" : broken.map((r) => r.symbol).join(", ")}`))
   console.log(`type-only reference members: ${typeOnly.length} (interfaces/types/brand — no runtime value)`)
   console.log(styleText(passed === conformance.length ? "green" : "red", `conformance: ${passed}/${conformance.length} tiers verified by execution`))
-  await Bun.write(new URL("../targets/ffi.json", import.meta.url), JSON.stringify({
-    generatedAt: new Date().toISOString(),
-    reference: { counts, mismatches },
-    runtimeExports: Object.keys(runtime).sort(),
-    undocumentedRuntimeExports: undocumented.map((r) => r.symbol),
-    matrix: rows,
-    globalAlias: alias,
-    conformance,
-  }, null, 2))
+  await Bun.write(
+    new URL("../targets/ffi.json", import.meta.url),
+    JSON.stringify(
+      {
+        generatedAt: new Date().toISOString(),
+        reference: { counts, mismatches },
+        runtimeExports: Object.keys(runtime).sort(),
+        undocumentedRuntimeExports: undocumented.map((r) => r.symbol),
+        matrix: rows,
+        globalAlias: alias,
+        conformance,
+      },
+      null,
+      2,
+    ),
+  )
   console.log("\nmatrix: targets/ffi.json")
   return passed === conformance.length && broken.length === 0 ? 0 : 1
 }

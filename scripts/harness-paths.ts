@@ -8,23 +8,17 @@ const home = process.env.HOME ?? ""
 export const CODE_ROOT = process.env.CODE_ROOT ?? join(home, "code")
 
 /** Product / WIP checkout (preview branches). */
-export const HARNESS_WIP_ROOT =
-  process.env.DSH_HARNESS_WIP_ROOT ?? join(CODE_ROOT, "deepseek-harness")
+export const HARNESS_WIP_ROOT = process.env.DSH_HARNESS_WIP_ROOT ?? join(CODE_ROOT, "deepseek-harness")
 
 /** Launchd production tree (official master). */
-export const HARNESS_WEB_ROOT =
-  process.env.DSH_HARNESS_ROOT
-  ?? process.env.DSH_HARNESS_WEB_ROOT
-  ?? join(CODE_ROOT, "deepseek-harness-web")
+export const HARNESS_WEB_ROOT = process.env.DSH_HARNESS_ROOT ?? process.env.DSH_HARNESS_WEB_ROOT ?? join(CODE_ROOT, "deepseek-harness-web")
 
 export const DSH_OPS_ROOT = process.env.DSH_OPS_ROOT ?? join(CODE_ROOT, "dsh-ops")
 
-export const SPORTSDESK_OPS_ROOT =
-  process.env.SPORTSDESK_OPS_ROOT ?? join(CODE_ROOT, "sportsdesk-ops")
+export const SPORTSDESK_OPS_ROOT = process.env.SPORTSDESK_OPS_ROOT ?? join(CODE_ROOT, "sportsdesk-ops")
 
 /** Optional 4C odds probes checkout (legacy stdio MCP; prefer dsh-plugin-fourc-odds). */
-export const FOURC_ROOT =
-  process.env.FOURC_ROOT ?? join(CODE_ROOT, "4c-odds-intergration")
+export const FOURC_ROOT = process.env.FOURC_ROOT ?? join(CODE_ROOT, "4c-odds-intergration")
 
 export const DOTFILES_ROOT = process.env.DOTFILES_ROOT ?? join(home, "dotfiles")
 

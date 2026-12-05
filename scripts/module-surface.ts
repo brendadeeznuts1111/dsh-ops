@@ -70,10 +70,7 @@ export type ReferenceInventory = Map<string, string[]>
  * no markdown negotiation): `<section id="…">` blocks with the kind count in
  * the `<h2>` and members as `/reference/bun/<slug>/<name>` hrefs.
  */
-export function parseReferenceModule(
-  html: string,
-  slug: string,
-): { inventory: ReferenceInventory; counts: Record<string, number>; mismatches: string[] } {
+export function parseReferenceModule(html: string, slug: string): { inventory: ReferenceInventory; counts: Record<string, number>; mismatches: string[] } {
   const inventory: ReferenceInventory = new Map()
   const counts: Record<string, number> = {}
   const mismatches: string[] = []

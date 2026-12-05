@@ -11,12 +11,7 @@
 
 import { styleText } from "node:util"
 import { errorMessage } from "./errors.ts"
-import {
-  HARNESS_FORK_REMOTE,
-  HARNESS_OFFICIAL_REMOTE,
-  HARNESS_WEB_ROOT,
-  HARNESS_WIP_ROOT,
-} from "./harness-paths.ts"
+import { HARNESS_FORK_REMOTE, HARNESS_OFFICIAL_REMOTE, HARNESS_WEB_ROOT, HARNESS_WIP_ROOT } from "./harness-paths.ts"
 import { runWatch } from "../watch.ts"
 
 type GitRun = { ok: boolean; stdout: string; stderr: string }
@@ -82,11 +77,7 @@ export async function runSyncTip(argv: string[]): Promise<number> {
   const watch = await runWatch()
   const official = watch.snapshot.officialMaster
 
-  console.log(
-    styleText("bold", "official master"),
-    short(official),
-    `(npm @deepseek-ai/dsh ${watch.snapshot.npmDsh})`,
-  )
+  console.log(styleText("bold", "official master"), short(official), `(npm @deepseek-ai/dsh ${watch.snapshot.npmDsh})`)
   console.log(`fork remote     ${HARNESS_FORK_REMOTE}`)
   console.log(`official remote ${HARNESS_OFFICIAL_REMOTE}`)
   console.log("")
@@ -94,14 +85,9 @@ export async function runSyncTip(argv: string[]): Promise<number> {
   {
     const { before, after } = await ffPrimaryMaster(official, dryRun)
     const moved = before !== after
-    console.log(
-      `${HARNESS_WIP_ROOT} (master)`,
-      moved ? `${short(before)} → ${short(after)}` : `${short(after)} (already at tip)`,
-    )
+    console.log(`${HARNESS_WIP_ROOT} (master)`, moved ? `${short(before)} → ${short(after)}` : `${short(after)} (already at tip)`)
     if (after !== official) {
-      console.error(
-        styleText("red", `✗ master ${short(after)} ≠ official ${short(official)}`),
-      )
+      console.error(styleText("red", `✗ master ${short(after)} ≠ official ${short(official)}`))
       return 1
     }
   }
@@ -111,14 +97,9 @@ export async function runSyncTip(argv: string[]): Promise<number> {
     // The real run switches this worktree to `web-tip`; print the branch it is on now so
     // a plan over e.g. `feat/csp-nonce-index` is not mislabelled as the target branch.
     const branch = git(HARNESS_WEB_ROOT, ["branch", "--show-current"]).stdout.trim() || "detached"
-    console.log(
-      `${HARNESS_WEB_ROOT} (${branch} → web-tip)`,
-      moved ? `${short(before)} → ${short(after)}` : `${short(after)} (already at tip)`,
-    )
+    console.log(`${HARNESS_WEB_ROOT} (${branch} → web-tip)`, moved ? `${short(before)} → ${short(after)}` : `${short(after)} (already at tip)`)
     if (after !== official) {
-      console.error(
-        styleText("red", `✗ web-tip ${short(after)} ≠ official ${short(official)}`),
-      )
+      console.error(styleText("red", `✗ web-tip ${short(after)} ≠ official ${short(official)}`))
       return 1
     }
   }
@@ -137,19 +118,12 @@ export async function runSyncTip(argv: string[]): Promise<number> {
 
   const preview = revParse(HARNESS_WIP_ROOT, "preview/local-access")
   if (preview !== undefined && preview !== official) {
-    console.log(
-      styleText("yellow", "! preview/local-access"),
-      `${short(preview)} — rebase onto master (notes/REBASE.md §3) before switching production off perf/* branches`,
-    )
+    console.log(styleText("yellow", "! preview/local-access"), `${short(preview)} — rebase onto master (notes/REBASE.md §3) before switching production off perf/* branches`)
   }
 
   const webBranch = git(HARNESS_WEB_ROOT, ["branch", "--show-current"]).stdout.trim()
   if (webBranch !== "web-tip" && webBranch !== "master") {
-    console.log(
-      styleText("yellow", "! web checkout branch"),
-      webBranch,
-      "— run sync-tip to move the web worktree to web-tip @ official master",
-    )
+    console.log(styleText("yellow", "! web checkout branch"), webBranch, "— run sync-tip to move the web worktree to web-tip @ official master")
   }
 
   console.log("\nNext: cd", HARNESS_WEB_ROOT, "&& pnpm install && pnpm run build")

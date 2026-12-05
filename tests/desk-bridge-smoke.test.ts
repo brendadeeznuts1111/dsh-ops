@@ -5,11 +5,11 @@ describe("desk bridge smoke targets", () => {
   test("defaults to both targets, no JSON", () => {
     const parsed = parseTargets([])
     expect(parsed.json).toBe(false)
-    expect(parsed.targets.map(target => target.name)).toEqual(["direct", "proxy"])
+    expect(parsed.targets.map((target) => target.name)).toEqual(["direct", "proxy"])
   })
 
   test("--target selects one, --json flips the format", () => {
-    expect(parseTargets(["--target", "direct"]).targets.map(target => target.name)).toEqual(["direct"])
+    expect(parseTargets(["--target", "direct"]).targets.map((target) => target.name)).toEqual(["direct"])
     expect(parseTargets(["--json"]).json).toBe(true)
   })
 

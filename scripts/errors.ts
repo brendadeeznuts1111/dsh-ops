@@ -41,7 +41,7 @@ function messageText(error: unknown, depth = 0): string {
   if (typeof error === "object" && error !== null) {
     if ("message" in error && typeof (error as { message?: unknown }).message === "string") {
       const message = (error as { message: string }).message
-      return message === "" ? errorCode(error) ?? "unknown error" : message
+      return message === "" ? (errorCode(error) ?? "unknown error") : message
     }
     // A foreign rejection may carry only a code (`{ code: 'ENOENT' }`).
     const code = errorCode(error)
@@ -52,9 +52,7 @@ function messageText(error: unknown, depth = 0): string {
 
 /** Node's `ErrnoException.code` (``ENOENT``, ``EACCES``, …) when present. */
 export function errorCode(error: unknown): string | undefined {
-  return typeof error === "object" && error !== null && "code" in error && typeof (error as { code?: unknown }).code === "string"
-    ? (error as { code: string }).code
-    : undefined
+  return typeof error === "object" && error !== null && "code" in error && typeof (error as { code?: unknown }).code === "string" ? (error as { code: string }).code : undefined
 }
 
 /**

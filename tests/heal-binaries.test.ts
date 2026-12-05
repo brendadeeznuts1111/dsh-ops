@@ -51,9 +51,7 @@ describe("kegBinary", () => {
 
   test("skips a keg version that lost its executable", () => {
     const prefix = fakePrefix("cloudflared", ["2026.10.0", "2026.11.1"], ["2026.10.0"])
-    expect(kegBinary(spec(prefix, "cloudflared"))).toBe(
-      join(prefix, "Cellar", "cloudflared", "2026.10.0", "bin", "cloudflared"),
-    )
+    expect(kegBinary(spec(prefix, "cloudflared"))).toBe(join(prefix, "Cellar", "cloudflared", "2026.10.0", "bin", "cloudflared"))
   })
 
   test("returns null when the keg is gone", () => {

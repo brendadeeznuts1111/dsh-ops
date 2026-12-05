@@ -43,6 +43,7 @@ Ruled out along the way: the YAML parses, the remote blob equals local, the `pus
 - Rank only when `state.json` shows official git or npm moved.
 
 <!-- bun-baseline:start (managed by ~/dotfiles/bun/baseline; edit there, then run bbase --fix) -->
+
 ## Bun baseline
 
 - Before calling a change done, run `bun run verify` and fix what it reports. `verify` passes on a clean checkout of HEAD (`bbase --verify` proves it), so a failure comes from the current change.
@@ -52,4 +53,5 @@ Ruled out along the way: the YAML parses, the remote blob equals local, the `pus
 - Check Bun behavior with the `bun-docs` MCP at https://bun.sh/docs/mcp (`search_bun`, `read_bun_page`, `grep_bun`) before relying on memory; dotfiles: `bun run check:bun-docs-mcp`.
 - Shared rules live in `~/dotfiles/bun/baseline/` (`repos.toml`, `baseline.ts`, `README.md`).
 - Run `bbase` before committing config changes (package.json, bunfig.toml, bun.lock, tsconfig, CI workflows). `bbase --fix` applies the safe fixes.
+
 <!-- bun-baseline:end -->

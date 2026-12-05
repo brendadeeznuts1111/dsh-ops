@@ -26,11 +26,7 @@ type FollowupAgent = {
   followup(message: UserMessage): void
 }
 
-export async function deliverToAgent(
-  ctx: Pick<Context, "agents"> & Partial<Pick<Context, "typert">> | undefined,
-  text: string,
-  target?: Target,
-): Promise<{ target: Target; mode: DeliverMode }> {
+export async function deliverToAgent(ctx: (Pick<Context, "agents"> & Partial<Pick<Context, "typert">>) | undefined, text: string, target?: Target): Promise<{ target: Target; mode: DeliverMode }> {
   const inbox = target ?? (await ensureInbox())
   const sessionId = SessionId(inbox.sessionId)
   const message = createUserMessage({
@@ -54,10 +50,7 @@ export async function deliverToAgent(
   return { target: inbox, mode: "http" }
 }
 
-async function resolveViaTypert(
-  ctx: Partial<Pick<Context, "typert">> | undefined,
-  sessionId: SessionId,
-): Promise<FollowupAgent | undefined> {
+async function resolveViaTypert(ctx: Partial<Pick<Context, "typert">> | undefined, sessionId: SessionId): Promise<FollowupAgent | undefined> {
   const resolve = ctx?.typert?.lookups.get("agent")?.resolve
   if (resolve === undefined) return undefined
   try {

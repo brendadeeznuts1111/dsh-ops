@@ -59,12 +59,9 @@ describe("Bun.semver.satisfies stringification", () => {
 
 describe("floor evaluation with a throwing order", () => {
   test("an order throw leaves the direction unknown instead of failing the row", () => {
-    const report = evaluateBunFloors(
-      "1.4.5",
-      [{ repo: "bookdeskops", range: "1.4.4" }],
-      satisfies,
-      () => { throw new Error("Invalid SemVer") },
-    )
+    const report = evaluateBunFloors("1.4.5", [{ repo: "bookdeskops", range: "1.4.4" }], satisfies, () => {
+      throw new Error("Invalid SemVer")
+    })
     expect(report.ok).toBe(false)
     expect(report.unsatisfied[0]).toEqual({ repo: "bookdeskops", range: "1.4.4", kind: "exact-pin" })
     expect(report.detail).toBe("bun 1.4.5 vs bookdeskops pins exactly 1.4.4")

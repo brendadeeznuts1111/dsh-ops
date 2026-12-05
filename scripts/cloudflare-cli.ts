@@ -106,20 +106,8 @@ function renderTable(rows: Check[]): string {
     w.status = Math.max(w.status, Bun.stringWidth(row.status))
     w.detail = Math.max(w.detail, Bun.stringWidth(row.detail))
   }
-  const header = [
-    styleText("bold", pad("COMPONENT", w.component)),
-    styleText("bold", pad("STATUS", w.status)),
-    styleText("bold", "DETAIL"),
-  ].join("  ")
-  const body = rows
-    .map((row) =>
-      [
-        pad(row.component, w.component),
-        pad(styleText(row.ok ? "green" : row.warn === true ? "yellow" : "red", row.status), w.status),
-        row.detail,
-      ].join("  "),
-    )
-    .join("\n")
+  const header = [styleText("bold", pad("COMPONENT", w.component)), styleText("bold", pad("STATUS", w.status)), styleText("bold", "DETAIL")].join("  ")
+  const body = rows.map((row) => [pad(row.component, w.component), pad(styleText(row.ok ? "green" : row.warn === true ? "yellow" : "red", row.status), w.status), row.detail].join("  ")).join("\n")
   return `${header}\n${body}`
 }
 
@@ -162,15 +150,7 @@ function edgeCheck(probe: EdgeProbe, configured: boolean): Check {
     }
   }
   const label =
-    probe.kind === "origin"
-      ? "DELIVERED"
-      : probe.kind === "access_login"
-        ? "ACCESS BLOCKED"
-        : probe.kind === "access_denied"
-          ? "DENIED"
-          : probe.kind === "edge_error"
-            ? "EDGE ERROR"
-            : "UNEXPECTED"
+    probe.kind === "origin" ? "DELIVERED" : probe.kind === "access_login" ? "ACCESS BLOCKED" : probe.kind === "access_denied" ? "DENIED" : probe.kind === "edge_error" ? "EDGE ERROR" : "UNEXPECTED"
   return {
     component: "public edge",
     ok: probe.ok,
@@ -335,7 +315,7 @@ function driftCheck(differences: IngressDifference[], error: string | null): Che
     ok: differences.length === 0,
     // Remote drift is benign while cloudflared runs with --config; --strict
     // turns it into a failure for callers that want the two sides identical.
-    ...differences.length === 0 ? {} : { warn: true },
+    ...(differences.length === 0 ? {} : { warn: true }),
     status: differences.length === 0 ? "IN SYNC" : `${differences.length} DIFF`,
     detail:
       differences.length === 0
@@ -346,9 +326,7 @@ function driftCheck(differences: IngressDifference[], error: string | null): Che
 }
 
 /** Read both sides of the tunnel config, reporting API failure instead of throwing. */
-async function readIngress(
-  credentials: ApiCredentials | null,
-): Promise<{ local: IngressRule[]; remote: IngressRule[]; differences: IngressDifference[]; error: string | null }> {
+async function readIngress(credentials: ApiCredentials | null): Promise<{ local: IngressRule[]; remote: IngressRule[]; differences: IngressDifference[]; error: string | null }> {
   let local: IngressRule[] = []
   try {
     local = readLocalIngress(await Bun.file(LOCAL_TUNNEL_CONFIG).text()).ingress
@@ -557,8 +535,10 @@ async function collectAudit(): Promise<Finding[]> {
   if (dns !== null) {
     const records = await dnsRecords(dns)
     const apps = await accessApps(credentials)
-    const gaps = accessGaps(records, apps.map((app) => app.domain))
-      .filter((gap) => !PUBLIC_HOSTS.has(gap.name.toLowerCase()))
+    const gaps = accessGaps(
+      records,
+      apps.map((app) => app.domain),
+    ).filter((gap) => !PUBLIC_HOSTS.has(gap.name.toLowerCase()))
     const open: string[] = []
     const wsOpen: string[] = []
     const originBacked: string[] = []
@@ -652,7 +632,11 @@ async function collectAudit(): Promise<Finding[]> {
       id: "dormant-tokens",
       severity: dormant.length > 10 ? "high" : "medium",
       summary: `${dormant.length} of ${tokens.length} active tokens never expire and are unused/dormant`,
-      detail: dormant.slice(0, 8).map((token) => `${token.name} (last ${token.lastUsedOn ?? "never"})`).join("; ") + (dormant.length > 8 ? " …" : ""),
+      detail:
+        dormant
+          .slice(0, 8)
+          .map((token) => `${token.name} (last ${token.lastUsedOn ?? "never"})`)
+          .join("; ") + (dormant.length > 8 ? " …" : ""),
       fix: "revoke dormant tokens; give new ones an expiry and the narrowest scope",
     })
   }

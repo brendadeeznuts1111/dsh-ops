@@ -1,16 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import {
-  classifyLevel,
-  groupSignatures,
-  incidentWindows,
-  matches,
-  parseDuration,
-  parseLogArgs,
-  parseLogLine,
-  parseSince,
-  readNewLines,
-  signature,
-} from "../scripts/logs.ts"
+import { classifyLevel, groupSignatures, incidentWindows, matches, parseDuration, parseLogArgs, parseLogLine, parseSince, readNewLines, signature } from "../scripts/logs.ts"
 
 describe("parseSince", () => {
   const now = Date.parse("2026-12-04T00:00:00Z")
@@ -124,14 +113,12 @@ describe("signature", () => {
   })
 
   test("replaces URLs, IPv4, quoted values, hex and numbers", () => {
-    expect(signature('GET https://x.test/a?token=1 from 10.0.0.1 said "hi" at 0xdeadbeef after 42 tries'))
-      .toBe('GET <url> from <ip> said "<value>" at <hex> after # tries')
+    expect(signature('GET https://x.test/a?token=1 from 10.0.0.1 said "hi" at 0xdeadbeef after 42 tries')).toBe('GET <url> from <ip> said "<value>" at <hex> after # tries')
   })
 })
 
 describe("groupSignatures", () => {
-  const record = (message: string, at: string, source: "heal" | "tunnel-err" = "heal", level: "info" | "error" = "info") =>
-    ({ source, at: new Date(at), level, message })
+  const record = (message: string, at: string, source: "heal" | "tunnel-err" = "heal", level: "info" | "error" = "info") => ({ source, at: new Date(at), level, message })
 
   test("counts repeated shapes and tracks their span", () => {
     const groups = groupSignatures([
@@ -156,11 +143,7 @@ describe("incidentWindows", () => {
   const record = (at: string) => ({ source: "tunnel-err" as const, at: new Date(at), level: "error" as const, message: "stream 1 canceled" })
 
   test("splits bursts separated by more than the gap", () => {
-    const windows = incidentWindows([
-      record("2026-12-04T03:00:00Z"),
-      record("2026-12-04T03:01:00Z"),
-      record("2026-12-04T03:10:00Z"),
-    ], 5 * 60_000)
+    const windows = incidentWindows([record("2026-12-04T03:00:00Z"), record("2026-12-04T03:01:00Z"), record("2026-12-04T03:10:00Z")], 5 * 60_000)
     expect(windows).toHaveLength(2)
     expect(windows[0]!.count).toBe(2)
     expect(windows[1]!.count).toBe(1)

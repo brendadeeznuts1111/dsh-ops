@@ -1,12 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import {
-  formatCheckCard,
-  formatStatusCard,
-  presentCheckCall,
-  presentCheckResult,
-  presentStatusCall,
-  presentStatusResult,
-} from "../presentation.ts"
+import { formatCheckCard, formatStatusCard, presentCheckCall, presentCheckResult, presentStatusCall, presentStatusResult } from "../presentation.ts"
 
 describe("watch cards", () => {
   test("pending titles stay short", () => {
@@ -43,20 +36,26 @@ describe("watch cards", () => {
   })
 
   test("presentResult prefers meta over raw JSON", () => {
-    const view = presentStatusResult({}, {
-      isError: false,
-      content: [{ type: "text", text: "{}" }],
-      meta: { snapshot: { npmDsh: "0.1.0-rc.6" } },
-    })
+    const view = presentStatusResult(
+      {},
+      {
+        isError: false,
+        content: [{ type: "text", text: "{}" }],
+        meta: { snapshot: { npmDsh: "0.1.0-rc.6" } },
+      },
+    )
     expect(view.title).toBe("Official vs fork")
     expect(view.content?.[0]).toEqual({ type: "text", text: expect.stringContaining("npm: 0.1.0-rc.6") })
   })
 
   test("error results keep the raw content", () => {
-    const view = presentCheckResult({}, {
-      isError: true,
-      content: [{ type: "text", text: "boom" }],
-    })
+    const view = presentCheckResult(
+      {},
+      {
+        isError: true,
+        content: [{ type: "text", text: "boom" }],
+      },
+    )
     expect(view.content).toEqual([{ type: "text", text: "boom" }])
   })
 })

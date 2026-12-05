@@ -14,10 +14,10 @@ and the launchd jobs operate on. It is **not** the same thing as the desktop app
 
 ## The two surfaces
 
-| Surface | Host / port | Profile | Version | Serves |
-|---|---|---|---|---|
-| Checkout + launchd (`com.nolarose.dsh-web`) | `127.0.0.1:3080`, public `https://dsh.bookdeskops.com` | `web` | **0.2.2-rc.1** | ops UI only: `dsh-official-watch`, fourc, inspector, plugin-market — **no sportsdesk bundles** ([PROFILES.md](./PROFILES.md)) |
-| Desktop app (`DeepSeek Harness.app`) | `127.0.0.1:53269` (OS-assigned) | `desktop` | 0.2.1-rc.5 | local GUI: sportsdesk, polymarket, terminal, session-search — **not** `dsh-official-watch`; retired `agent-team-profile` bundle removed from manifest |
+| Surface                                     | Host / port                                            | Profile   | Version        | Serves                                                                                                                                                |
+| ------------------------------------------- | ------------------------------------------------------ | --------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Checkout + launchd (`com.nolarose.dsh-web`) | `127.0.0.1:3080`, public `https://dsh.bookdeskops.com` | `web`     | **0.2.2-rc.1** | ops UI only: `dsh-official-watch`, fourc, inspector, plugin-market — **no sportsdesk bundles** ([PROFILES.md](./PROFILES.md))                         |
+| Desktop app (`DeepSeek Harness.app`)        | `127.0.0.1:53269` (OS-assigned)                        | `desktop` | 0.2.1-rc.5     | local GUI: sportsdesk, polymarket, terminal, session-search — **not** `dsh-official-watch`; retired `agent-team-profile` bundle removed from manifest |
 
 Both read the same `~/.dsh` (sessions, credentials, workspaces) but keep separate
 profile directories (`~/.dsh/profiles/web`, `~/.dsh/profiles/desktop`). A tool
@@ -53,7 +53,7 @@ Host process on the `web` profile.
   `bash ~/code/dsh-ops/deploy/dsh/install.sh`). Program args match
   [public-deployments.md](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/public-deployments.md):
   `node --import tsx/esm apps/cli/src/bin.ts web --no-open --port 3080
-  --public-url https://dsh.bookdeskops.com/ --trusted-host dsh.bookdeskops.com`.
+--public-url https://dsh.bookdeskops.com/ --trusted-host dsh.bookdeskops.com`.
   Checklist vs upstream: [deploy/PUBLIC-DEPLOYMENT.md](../deploy/PUBLIC-DEPLOYMENT.md).
 
 ## Browser auth
@@ -108,16 +108,16 @@ pointing at `bun scripts/mcp.ts` (`dsh_health`, `dsh_watch_now`, `dsh_token`, `d
 
 ## Launchd jobs
 
-| Label | Schedule | Purpose |
-|---|---|---|
-| `com.nolarose.dsh-web` | KeepAlive | boots the `web` profile (the server) |
-| `com.nolarose.dsh-tunnel` | KeepAlive | `cloudflared` tunnel for the public origin |
-| `bun.cron.dsh-heal` | `StartInterval 300` | re-bootstrap web/tunnel if unloaded; quiet when healthy |
-| `bun.cron.dsh-watch` | `StartInterval 21600` | external official-vs-fork poll (independent of DSH uptime) |
-| `bun.cron.dsh-radar` | weekly | dependency/radar scan |
-| `com.nolarose.dsh-doctor` | daily 08:00 | `~/dotfiles/bin/dsh-doctor` environment report |
-| `com.nolarose.dsh-nightly-gate` | daily 05:10 | repo nightly proof run |
-| `com.nolarose.dsh-backup-4c` | Sun 04:30 | history.db backup (plist installed Nov 1; first launchd run due Sun Nov 8, manual run OK Nov 1) |
+| Label                           | Schedule              | Purpose                                                                                         |
+| ------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------- |
+| `com.nolarose.dsh-web`          | KeepAlive             | boots the `web` profile (the server)                                                            |
+| `com.nolarose.dsh-tunnel`       | KeepAlive             | `cloudflared` tunnel for the public origin                                                      |
+| `bun.cron.dsh-heal`             | `StartInterval 300`   | re-bootstrap web/tunnel if unloaded; quiet when healthy                                         |
+| `bun.cron.dsh-watch`            | `StartInterval 21600` | external official-vs-fork poll (independent of DSH uptime)                                      |
+| `bun.cron.dsh-radar`            | weekly                | dependency/radar scan                                                                           |
+| `com.nolarose.dsh-doctor`       | daily 08:00           | `~/dotfiles/bin/dsh-doctor` environment report                                                  |
+| `com.nolarose.dsh-nightly-gate` | daily 05:10           | repo nightly proof run                                                                          |
+| `com.nolarose.dsh-backup-4c`    | Sun 04:30             | history.db backup (plist installed Nov 1; first launchd run due Sun Nov 8, manual run OK Nov 1) |
 
 Status 2026-11-04 12:45 (all 8 labels loaded, per-label `launchctl print`): web/tunnel
 running; doctor runs=4, nightly runs=3, both last exit 0; **heal runs=5 exit 0** — its

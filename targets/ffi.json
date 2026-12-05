@@ -12,27 +12,8 @@
     },
     "mismatches": []
   },
-  "runtimeExports": [
-    "CFunction",
-    "CString",
-    "FFIType",
-    "JSCallback",
-    "cc",
-    "default",
-    "dlopen",
-    "linkSymbols",
-    "native",
-    "ptr",
-    "read",
-    "suffix",
-    "toArrayBuffer",
-    "toBuffer",
-    "viewSource"
-  ],
-  "undocumentedRuntimeExports": [
-    "native",
-    "default"
-  ],
+  "runtimeExports": ["CFunction", "CString", "FFIType", "JSCallback", "cc", "default", "dlopen", "linkSymbols", "native", "ptr", "read", "suffix", "toArrayBuffer", "toBuffer", "viewSource"],
+  "undocumentedRuntimeExports": ["native", "default"],
   "matrix": [
     {
       "symbol": "CFunction",
@@ -255,15 +236,7 @@
     "tier": "Bun.FFI global",
     "ok": false,
     "detail": "hidden alias with 8/15 module members (omits CFunction, FFIType, JSCallback, cc, default, native, suffix) — untyped + undocumented",
-    "missing": [
-      "CFunction",
-      "FFIType",
-      "JSCallback",
-      "cc",
-      "default",
-      "native",
-      "suffix"
-    ]
+    "missing": ["CFunction", "FFIType", "JSCallback", "cc", "default", "native", "suffix"]
   },
   "conformance": [
     {

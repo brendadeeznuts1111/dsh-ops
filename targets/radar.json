@@ -10,16 +10,7 @@
     "sqlite :: ts Type Reference icon=\"/icons/typescript.svg\" expandable",
     "s3 :: ts Type Reference icon=\"/icons/typescript.svg\" expandable"
   ],
-  "orphaned": [
-    "Bun.dns.lookup",
-    "Bun.plugin",
-    "Bun.env",
-    "Bun.peek()",
-    "Bun.escapeHTML()",
-    "Bun.semver",
-    "Bun.TOML.parse",
-    "Bun.XML"
-  ],
+  "orphaned": ["Bun.dns.lookup", "Bun.plugin", "Bun.env", "Bun.peek()", "Bun.escapeHTML()", "Bun.semver", "Bun.TOML.parse", "Bun.XML"],
   "hidden": [
     "Bun.HeadersInit",
     "Bun.S3Client",

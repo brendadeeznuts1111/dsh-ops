@@ -151,9 +151,7 @@ function describe(floor: UnsatisfiedFloor, machineBun: string): string {
     case "machine-older":
       return `${floor.repo} pins exactly ${pin} — machine ${machineBun} is older${prerelease}`
     default: {
-      const conflict = floor.pin !== undefined && floor.pin !== pin
-        ? ` — its .bun-version says ${floor.pin}`
-        : ""
+      const conflict = floor.pin !== undefined && floor.pin !== pin ? ` — its .bun-version says ${floor.pin}` : ""
       return `${floor.repo} pins exactly ${pin}${conflict}${prerelease}`
     }
   }
@@ -177,25 +175,29 @@ export function evaluateBunFloors(
     // A declaration Bun cannot parse matches everything, so it must be refused
     // before `satisfies` gets a chance to call it satisfied.
     if (!isRangeDeclaration(floor.range)) {
-      return [{
-        repo: floor.repo,
-        range: floor.range,
-        ...floor.pin === undefined ? {} : { pin: floor.pin },
-        kind: "unparseable" as const,
-      }]
+      return [
+        {
+          repo: floor.repo,
+          range: floor.range,
+          ...(floor.pin === undefined ? {} : { pin: floor.pin }),
+          kind: "unparseable" as const,
+        },
+      ]
     }
     if (satisfies(machineBun, floor.range)) return []
     const exact = isExactPin(floor.range)
     const relation = exact ? relationOf(machineBun, floor.range.trim(), order) : undefined
     const prerelease = isPrerelease(machineBun) || isPrerelease(floor.range)
-    return [{
-      repo: floor.repo,
-      range: floor.range,
-      ...floor.pin === undefined ? {} : { pin: floor.pin },
-      kind: exact ? "exact-pin" as const : "range" as const,
-      ...relation === undefined ? {} : { relation },
-      ...prerelease ? { prerelease } : {},
-    }]
+    return [
+      {
+        repo: floor.repo,
+        range: floor.range,
+        ...(floor.pin === undefined ? {} : { pin: floor.pin }),
+        kind: exact ? ("exact-pin" as const) : ("range" as const),
+        ...(relation === undefined ? {} : { relation }),
+        ...(prerelease ? { prerelease } : {}),
+      },
+    ]
   })
 
   if (unsatisfied.length === 0) {
@@ -209,7 +211,7 @@ export function evaluateBunFloors(
   return {
     ok: false,
     status: "UNMET",
-    detail: `bun ${machineBun} vs ${unsatisfied.map(floor => describe(floor, machineBun)).join(", ")}`,
+    detail: `bun ${machineBun} vs ${unsatisfied.map((floor) => describe(floor, machineBun)).join(", ")}`,
     unsatisfied,
   }
 }

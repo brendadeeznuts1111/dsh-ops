@@ -72,7 +72,7 @@ The whole §1–§5 flow is complete:
 4. Gates on the result: `typecheck` 5/5, `doc-sync` 43/43, bun/tutorial tests 58/58,
    pairing 1220 consistent, `dsh nightly --only deepseek-harness` 0 red.
 5. Deployment: `deepseek-harness-web` switched to `fcc0ad4`, `pnpm install && pnpm run
-   build` (10/10), profile reconciled for the new bundle closure, `dsh-web` restarted
+build` (10/10), profile reconciled for the new bundle closure, `dsh-web` restarted
    (`runs = 10`) and the token re-minted.
 
 Backup refs from before the resolution: tag `backup/pre-rebase-a3b0f175`, branch

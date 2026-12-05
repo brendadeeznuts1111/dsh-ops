@@ -102,13 +102,7 @@
     "Cookie",
     "CookieMap"
   ],
-  "typedMissingRuntime": [
-    "__internal",
-    "Build",
-    "Password",
-    "udp",
-    "Spawn"
-  ],
+  "typedMissingRuntime": ["__internal", "Build", "Password", "udp", "Spawn"],
   "runtimeUntyped": [
     "$",
     "Archive",
@@ -132,57 +126,31 @@
   "nested": [
     {
       "name": "XML",
-      "nested": [
-        "parse",
-        "stringify"
-      ]
+      "nested": ["parse", "stringify"]
     },
     {
       "name": "peek",
-      "nested": [
-        "status"
-      ]
+      "nested": ["status"]
     },
     {
       "name": "dns",
-      "nested": [
-        "ADDRCONFIG",
-        "ALL",
-        "V4MAPPED",
-        "getCacheStats",
-        "lookup",
-        "prefetch"
-      ]
+      "nested": ["ADDRCONFIG", "ALL", "V4MAPPED", "getCacheStats", "lookup", "prefetch"]
     },
     {
       "name": "CSRF",
-      "nested": [
-        "generate",
-        "verify"
-      ]
+      "nested": ["generate", "verify"]
     },
     {
       "name": "inspect",
-      "nested": [
-        "custom",
-        "table"
-      ]
+      "nested": ["custom", "table"]
     },
     {
       "name": "semver",
-      "nested": [
-        "order",
-        "satisfies"
-      ]
+      "nested": ["order", "satisfies"]
     },
     {
       "name": "unsafe",
-      "nested": [
-        "arrayBufferToString",
-        "gcAggressionLevel",
-        "memoryFootprint",
-        "mimallocDump"
-      ]
+      "nested": ["arrayBufferToString", "gcAggressionLevel", "memoryFootprint", "mimallocDump"]
     }
   ]
 }

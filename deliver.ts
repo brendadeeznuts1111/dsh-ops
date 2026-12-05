@@ -95,11 +95,7 @@ export async function deliverText(text: string, target?: Target): Promise<Target
   return inbox
 }
 
-export async function deliverReport(
-  next: Snapshot,
-  prev: Snapshot | null,
-  keys: string[],
-): Promise<Target> {
+export async function deliverReport(next: Snapshot, prev: Snapshot | null, keys: string[]): Promise<Target> {
   const text = formatReport(next, prev, keys)
   await mkdir(fileURLToPath(REPORTS_DIR), { recursive: true })
   const stamp = next.checkedAt.replaceAll(":", "").replaceAll(".", "")
@@ -120,9 +116,7 @@ export async function run(argv: string[]): Promise<void> {
     )
     console.log(`handshake session=${inbox.sessionId} workspace=${inbox.workspaceId}`)
   } else {
-    const inbox = await deliverText(
-      "Manual dsh-ops deliver. No official change detected by this command. Reply with one line that you are the official-watch inbox, then wait.",
-    )
+    const inbox = await deliverText("Manual dsh-ops deliver. No official change detected by this command. Reply with one line that you are the official-watch inbox, then wait.")
     console.log(`delivered session=${inbox.sessionId}`)
   }
 }

@@ -37,7 +37,7 @@ describe("proof report rendering", () => {
   })
 
   test("details are escaped, so a failing command cannot inject markup", () => {
-    expect(escapeHtml('<script>alert("x")</script>')).toBe('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;')
+    expect(escapeHtml('<script>alert("x")</script>')).toBe("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;")
     const html = renderReport({
       meta,
       pass: 0,

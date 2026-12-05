@@ -71,15 +71,9 @@ export const TOPICS: Topic[] = [
     entry("Child Processes", "Bun.spawnSync", ["Bun.spawnSync"]),
     entry("Child Processes", "Bun.Terminal (PTY)", ["Bun.Terminal"]),
   ]),
-  topic("TCP Sockets", [
-    entry("TCP Sockets", "Bun.listen", ["Bun.listen"]),
-    entry("TCP Sockets", "Bun.connect", ["Bun.connect"]),
-  ]),
+  topic("TCP Sockets", [entry("TCP Sockets", "Bun.listen", ["Bun.listen"]), entry("TCP Sockets", "Bun.connect", ["Bun.connect"])]),
   topic("UDP Sockets", [entry("UDP Sockets", "Bun.udpSocket", ["Bun.udpSocket"])]),
-  topic("WebSockets", [
-    entry("WebSockets", "new WebSocket()", ["new WebSocket("]),
-    entry("WebSockets", "Bun.serve websocket", ["websocket:"]),
-  ]),
+  topic("WebSockets", [entry("WebSockets", "new WebSocket()", ["new WebSocket("]), entry("WebSockets", "Bun.serve websocket", ["websocket:"])]),
   topic("Transpiler", [entry("Transpiler", "Bun.Transpiler", ["Bun.Transpiler"])]),
   topic("Routing", [entry("Routing", "Bun.FileSystemRouter", ["Bun.FileSystemRouter"])]),
   topic("Streaming HTML", [entry("Streaming HTML", "HTMLRewriter", ["HTMLRewriter"])]),
@@ -93,10 +87,7 @@ export const TOPICS: Topic[] = [
     entry("Hashing", "SHA-2 constants", ["Bun.SHA224", "Bun.SHA256", "Bun.SHA384", "Bun.SHA512", "Bun.SHA512_256"]),
     entry("Hashing", "SHA-1 / MD constants", ["Bun.SHA1", "Bun.MD4", "Bun.MD5"]),
   ]),
-  topic("CSRF Protection", [
-    entry("CSRF Protection", "Bun.CSRF.generate", ["Bun.CSRF.generate"]),
-    entry("CSRF Protection", "Bun.CSRF.verify", ["Bun.CSRF.verify"]),
-  ]),
+  topic("CSRF Protection", [entry("CSRF Protection", "Bun.CSRF.generate", ["Bun.CSRF.generate"]), entry("CSRF Protection", "Bun.CSRF.verify", ["Bun.CSRF.verify"])]),
   topic("SQLite", [
     entry("SQLite", "bun:sqlite", ["bun:sqlite"]),
     entry("SQLite", "bun:sqlite Database", ["new Database("]),
@@ -104,15 +95,8 @@ export const TOPICS: Topic[] = [
     entry("SQLite", "bun:sqlite SQLiteError", ["SQLiteError"]),
     entry("SQLite", "bun:sqlite constants", ["SQLITE_"]),
   ]),
-  topic("SQL Client", [
-    entry("SQL Client", "Bun.SQL", ["Bun.SQL"]),
-    entry("SQL Client", "Bun.sql (tagged)", ["Bun.sql`"]),
-    entry("SQL Client", "Bun.postgres", ["Bun.postgres"]),
-  ]),
-  topic("Redis (Valkey) Client", [
-    entry("Redis (Valkey) Client", "Bun.RedisClient", ["Bun.RedisClient"]),
-    entry("Redis (Valkey) Client", "Bun.redis", ["Bun.redis"]),
-  ]),
+  topic("SQL Client", [entry("SQL Client", "Bun.SQL", ["Bun.SQL"]), entry("SQL Client", "Bun.sql (tagged)", ["Bun.sql`"]), entry("SQL Client", "Bun.postgres", ["Bun.postgres"])]),
+  topic("Redis (Valkey) Client", [entry("Redis (Valkey) Client", "Bun.RedisClient", ["Bun.RedisClient"]), entry("Redis (Valkey) Client", "Bun.redis", ["Bun.redis"])]),
   topic("FFI (Foreign Function Interface)", [
     entry("FFI (Foreign Function Interface)", "bun:ffi", ["bun:ffi"]),
     entry("FFI (Foreign Function Interface)", "Bun.FFI", ["Bun.FFI"]),
@@ -130,27 +114,17 @@ export const TOPICS: Topic[] = [
     entry("FFI (Foreign Function Interface)", "bun:ffi cc", ["cc("]),
     entry("FFI (Foreign Function Interface)", "bun:ffi read", ["read.i8"]),
   ]),
-  topic("DNS", [
-    entry("DNS", "Bun.dns.lookup", ["Bun.dns.lookup"]),
-    entry("DNS", "Bun.dns.prefetch", ["Bun.dns.prefetch"]),
-    entry("DNS", "Bun.dns.getCacheStats", ["Bun.dns.getCacheStats"]),
-  ]),
+  topic("DNS", [entry("DNS", "Bun.dns.lookup", ["Bun.dns.lookup"]), entry("DNS", "Bun.dns.prefetch", ["Bun.dns.prefetch"]), entry("DNS", "Bun.dns.getCacheStats", ["Bun.dns.getCacheStats"])]),
   topic("Testing", [
     entry("Testing", "bun:test", ["bun:test"]),
     entry("Testing", "bun:test expect", ["expect("]),
     entry("Testing", "bun:test mock", ["mock("]),
     entry("Testing", "bun:test spyOn", ["spyOn("]),
   ]),
-  topic("Workers", [
-    entry("Workers", "new Worker()", ["new Worker("]),
-    entry("Workers", "Bun.isMainThread", ["Bun.isMainThread"]),
-  ]),
+  topic("Workers", [entry("Workers", "new Worker()", ["new Worker("]), entry("Workers", "Bun.isMainThread", ["Bun.isMainThread"])]),
   topic("Module Loaders", [entry("Module Loaders", "Bun.plugin", ["Bun.plugin"])]),
   topic("Glob", [entry("Glob", "Bun.Glob", ["Bun.Glob"])]),
-  topic("Cookies", [
-    entry("Cookies", "Bun.Cookie", ["Bun.Cookie."]),
-    entry("Cookies", "Bun.CookieMap", ["Bun.CookieMap"]),
-  ]),
+  topic("Cookies", [entry("Cookies", "Bun.Cookie", ["Bun.Cookie."]), entry("Cookies", "Bun.CookieMap", ["Bun.CookieMap"])]),
   topic("Node-API", [entry("Node-API", "Node-API", ["Node-API"])]),
   topic("import.meta", [
     entry("import.meta", "import.meta.url", ["import.meta.url"], true),
@@ -173,10 +147,7 @@ export const TOPICS: Topic[] = [
     entry("Sleep & Timing", "Bun.sleepSync()", ["Bun.sleepSync"]),
     entry("Sleep & Timing", "Bun.nanoseconds()", ["Bun.nanoseconds"]),
   ]),
-  topic("Random & UUID", [
-    entry("Random & UUID", "Bun.randomUUIDv7()", ["Bun.randomUUIDv7"]),
-    entry("Random & UUID", "Bun.randomUUIDv5()", ["Bun.randomUUIDv5"]),
-  ]),
+  topic("Random & UUID", [entry("Random & UUID", "Bun.randomUUIDv7()", ["Bun.randomUUIDv7"]), entry("Random & UUID", "Bun.randomUUIDv5()", ["Bun.randomUUIDv5"])]),
   topic("System & Environment", [
     entry("System & Environment", "Bun.which()", ["Bun.which"]),
     entry("System & Environment", "Bun.argv", ["Bun.argv"]),
@@ -200,10 +171,7 @@ export const TOPICS: Topic[] = [
     entry("String & Text Processing", "Bun.sliceAnsi()", ["Bun.sliceAnsi"]),
     entry("String & Text Processing", "Bun.indexOfLine", ["Bun.indexOfLine"]),
   ]),
-  topic("URL & Path Utilities", [
-    entry("URL & Path Utilities", "Bun.fileURLToPath()", ["Bun.fileURLToPath"]),
-    entry("URL & Path Utilities", "Bun.pathToFileURL()", ["Bun.pathToFileURL"]),
-  ]),
+  topic("URL & Path Utilities", [entry("URL & Path Utilities", "Bun.fileURLToPath()", ["Bun.fileURLToPath"]), entry("URL & Path Utilities", "Bun.pathToFileURL()", ["Bun.pathToFileURL"])]),
   topic("Compression", [
     entry("Compression", "Bun.Archive (tar)", ["Bun.Archive"]),
     entry("Compression", "Bun.gzipSync()", ["Bun.gzipSync"]),
@@ -258,11 +226,7 @@ export const TOPICS: Topic[] = [
   ]),
   // Beyond the official 39 topics: fully documented on its own page but
   // absent from the API table (see the upstream issue draft).
-  topic("S3 (File Storage)", [
-    entry("S3 (File Storage)", "Bun.s3", ["Bun.s3"]),
-    entry("S3 (File Storage)", "Bun.S3Client", ["Bun.S3Client"]),
-    entry("S3 (File Storage)", "S3File", ["S3File"]),
-  ]),
+  topic("S3 (File Storage)", [entry("S3 (File Storage)", "Bun.s3", ["Bun.s3"]), entry("S3 (File Storage)", "Bun.S3Client", ["Bun.S3Client"]), entry("S3 (File Storage)", "S3File", ["S3File"])]),
   topic("Globals (web standards)", [
     entry("Globals (web standards)", "fetch", ["fetch("]),
     entry("Globals (web standards)", "Request", ["new Request("]),
@@ -288,11 +252,7 @@ export const TOPICS: Topic[] = [
     entry("Node Compatibility", "node:child_process", ["node:child_process"]),
     entry("Node Compatibility", "node:vm", ["node:vm"]),
   ]),
-  topic("Testing", [
-    entry("Testing", "bun:test module", ["bun:test"]),
-    entry("Testing", "expect()", ["expect("]),
-    entry("Testing", "describe()", ["describe("]),
-  ]),
+  topic("Testing", [entry("Testing", "bun:test module", ["bun:test"]), entry("Testing", "expect()", ["expect("]), entry("Testing", "describe()", ["describe("])]),
   topic("Package Management", [
     entry("Package Management", "bun install / add / remove", ["bun install"]),
     entry("Package Management", "bun audit", ["bun audit"]),

@@ -83,9 +83,7 @@
           "detail": "[\"rename:a.txt\"]"
         }
       ],
-      "divergences": [
-        "cp missing-src → ERR_FS_CP_ENOENT: got ENOENT — divergence vs Node (bare ENOENT)"
-      ]
+      "divergences": ["cp missing-src → ERR_FS_CP_ENOENT: got ENOENT — divergence vs Node (bare ENOENT)"]
     },
     {
       "id": "worker_threads",

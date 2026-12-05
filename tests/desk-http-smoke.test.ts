@@ -29,13 +29,11 @@ describe("delivery classification", () => {
   })
 
   test("a file that ignores Range is a failure", () => {
-    expect(classifyDelivery({ ...base, rangeWorks: false, identityRangeStatus: 200, contentRange: null }))
-      .toMatchObject({ verdict: "range-missing" })
+    expect(classifyDelivery({ ...base, rangeWorks: false, identityRangeStatus: 200, contentRange: null })).toMatchObject({ verdict: "range-missing" })
   })
 
   test("gzip dropping Range is its own verdict", () => {
-    expect(classifyDelivery({ ...base, compressedWorks: false, compressedRangeStatus: 200 }))
-      .toMatchObject({ verdict: "compression-drops-range" })
+    expect(classifyDelivery({ ...base, compressedWorks: false, compressedRangeStatus: 200 })).toMatchObject({ verdict: "compression-drops-range" })
   })
 
   test("a ranged path without a validator is reported", () => {
@@ -43,7 +41,6 @@ describe("delivery classification", () => {
   })
 
   test("a JSON endpoint that ignores Range is fine", () => {
-    expect(classifyDelivery({ ...base, kind: "json", rangeWorks: false, identityRangeStatus: 200, contentRange: null }))
-      .toMatchObject({ verdict: "ok" })
+    expect(classifyDelivery({ ...base, kind: "json", rangeWorks: false, identityRangeStatus: 200, contentRange: null })).toMatchObject({ verdict: "ok" })
   })
 })

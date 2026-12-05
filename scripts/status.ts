@@ -51,11 +51,7 @@ function renderTable(rows: Row[]): string {
     widths.status = Math.max(widths.status, Bun.stringWidth(row.status))
     widths.detail = Math.max(widths.detail, Bun.stringWidth(row.detail))
   }
-  const header = [
-    styleText("bold", pad("COMPONENT", widths.component)),
-    styleText("bold", pad("STATUS", widths.status)),
-    styleText("bold", "DETAIL"),
-  ].join("  ")
+  const header = [styleText("bold", pad("COMPONENT", widths.component)), styleText("bold", pad("STATUS", widths.status)), styleText("bold", "DETAIL")].join("  ")
   const body = rows
     .map((row) =>
       [
@@ -172,18 +168,19 @@ async function gatherRows(): Promise<Row[]> {
     component: "browser token",
     ok: info.valid,
     status: info.valid ? "VALID" : "STALE",
-    detail: info.valid && info.cookie !== undefined
-      ? `mint ok for ${info.cookie.authority} · ${info.cookie.daysLeft}d left · each authority mints its own (bun run token)`
-      : "restart minted a new token — run: bun run token (or --renew)",
+    detail:
+      info.valid && info.cookie !== undefined
+        ? `mint ok for ${info.cookie.authority} · ${info.cookie.daysLeft}d left · each authority mints its own (bun run token)`
+        : "restart minted a new token — run: bun run token (or --renew)",
     data: {
       valid: info.valid,
-      ...info.cookie === undefined
-        ? {}
-        : { authority: info.cookie.authority, daysLeft: info.cookie.daysLeft, expiresAt: info.cookie.expiresAt },
+      ...(info.cookie === undefined ? {} : { authority: info.cookie.authority, daysLeft: info.cookie.daysLeft, expiresAt: info.cookie.expiresAt }),
     },
   })
 
-  const state = await Bun.file(new URL("../state.json", import.meta.url)).json().catch(() => null) as null | {
+  const state = (await Bun.file(new URL("../state.json", import.meta.url))
+    .json()
+    .catch(() => null)) as null | {
     officialMaster?: string
     forkMaster?: string
     previewLocalAccess?: string
@@ -229,7 +226,7 @@ async function gatherRows(): Promise<Row[]> {
     rows.push({
       component: label,
       ok: atTip && deployBranch,
-      status: atTip ? (deployBranch ? "AT TIP" : branch?.toUpperCase() ?? "?") : "BEHIND",
+      status: atTip ? (deployBranch ? "AT TIP" : (branch?.toUpperCase() ?? "?")) : "BEHIND",
       detail: `${branch ?? "?"} @ ${head === undefined ? "—" : head.slice(0, 12)} · official ${officialTip === undefined ? "—" : officialTip.slice(0, 12)} · bun run ops sync-tip`,
       data: { root, branch: branch ?? null, head: head ?? null, atTip, deploymentBranch: deployBranch },
     })
@@ -242,27 +239,34 @@ async function gatherRows(): Promise<Row[]> {
   const floors: BunFloor[] = []
   const machineBun = Bun.version ?? "0.0.0"
   const readPin = async (root: string): Promise<string | undefined> => {
-    const pin = await Bun.file(`${root}/.bun-version`).text().catch(() => "")
+    const pin = await Bun.file(`${root}/.bun-version`)
+      .text()
+      .catch(() => "")
     return pin.trim() === "" ? undefined : pin.trim()
   }
   const readEnginesBun = async (root: string): Promise<string | undefined> => {
-    const pkg = await Bun.file(`${root}/package.json`).json().catch(() => null) as null | { engines?: { bun?: string } }
+    const pkg = (await Bun.file(`${root}/package.json`)
+      .json()
+      .catch(() => null)) as null | { engines?: { bun?: string } }
     return pkg?.engines?.bun
   }
   const opsEngines = await readEnginesBun(new URL("..", import.meta.url).pathname)
-  const opsPin = await Bun.file(new URL("../.bun-version", import.meta.url)).text().catch(() => "").then(text => text.trim())
-  if (opsEngines !== undefined) floors.push({ repo: "dsh-ops", range: opsEngines, ...opsPin === "" ? {} : { pin: opsPin } })
+  const opsPin = await Bun.file(new URL("../.bun-version", import.meta.url))
+    .text()
+    .catch(() => "")
+    .then((text) => text.trim())
+  if (opsEngines !== undefined) floors.push({ repo: "dsh-ops", range: opsEngines, ...(opsPin === "" ? {} : { pin: opsPin }) })
   const kalshiPin = await readPin(`${CODE_ROOT}/Kalshi-bot`)
   if (kalshiPin !== undefined) floors.push({ repo: "Kalshi-bot", range: `>=${kalshiPin}`, pin: kalshiPin })
   const bookdeskopsEngines = await readEnginesBun(`${CODE_ROOT}/bookdeskops`)
   const bookdeskopsPin = await readPin(`${CODE_ROOT}/bookdeskops`)
   if (bookdeskopsEngines !== undefined) {
-    floors.push({ repo: "bookdeskops", range: bookdeskopsEngines, ...bookdeskopsPin === undefined ? {} : { pin: bookdeskopsPin } })
+    floors.push({ repo: "bookdeskops", range: bookdeskopsEngines, ...(bookdeskopsPin === undefined ? {} : { pin: bookdeskopsPin }) })
   }
   const sportsdeskEngines = await readEnginesBun(`${CODE_ROOT}/sportsdesk-ops`)
   const sportsdeskPin = await readPin(`${CODE_ROOT}/sportsdesk-ops`)
   if (sportsdeskEngines !== undefined) {
-    floors.push({ repo: "sportsdesk-ops", range: sportsdeskEngines, ...sportsdeskPin === undefined ? {} : { pin: sportsdeskPin } })
+    floors.push({ repo: "sportsdesk-ops", range: sportsdeskEngines, ...(sportsdeskPin === undefined ? {} : { pin: sportsdeskPin }) })
   }
   const floorReport = evaluateBunFloors(machineBun, floors)
   rows.push({
@@ -318,7 +322,7 @@ export function parseStatusArgs(argv: string[]): { ok: true; options: StatusOpti
   if (json && watchSeconds !== undefined) {
     return { ok: false, message: "--json is a one-shot report and cannot combine with --watch" }
   }
-  return { ok: true, options: { json, ...watchSeconds === undefined ? {} : { watchSeconds } } }
+  return { ok: true, options: { json, ...(watchSeconds === undefined ? {} : { watchSeconds }) } }
 }
 
 /** Machine-readable one-shot report: the same rows the table renders. */
@@ -329,7 +333,7 @@ export function statusReport(rows: Row[]): {
   rows: Row[]
 } {
   return {
-    verdict: rows.every(row => row.ok) ? "HEALTHY" : "DEGRADED",
+    verdict: rows.every((row) => row.ok) ? "HEALTHY" : "DEGRADED",
     checkedAt: new Date().toISOString(),
     machine: { bun: Bun.version ?? "0.0.0" },
     rows,
@@ -346,11 +350,9 @@ export async function main(argv: string[]): Promise<number> {
   }
   if (parsed.options.watchSeconds === undefined) {
     const rows = await gatherRows()
-    console.log(parsed.options.json
-      ? JSON.stringify(statusReport(rows), null, 2)
-      : renderFrame(rows))
+    console.log(parsed.options.json ? JSON.stringify(statusReport(rows), null, 2) : renderFrame(rows))
     // Documented contract: 0 healthy, 1 degraded — usable in `if bun run ops status`.
-    return rows.every(row => row.ok) ? 0 : 1
+    return rows.every((row) => row.ok) ? 0 : 1
   }
   for (;;) {
     const frame = renderFrame(await gatherRows())

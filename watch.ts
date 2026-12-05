@@ -58,12 +58,7 @@ async function loadState(): Promise<Snapshot | null> {
 
 function changedKeys(prev: Snapshot | null, next: Snapshot): string[] {
   if (!prev) return ["initial"]
-  const keys: Array<keyof Omit<Snapshot, "checkedAt">> = [
-    "officialMaster",
-    "forkMaster",
-    "previewLocalAccess",
-    "npmDsh",
-  ]
+  const keys: Array<keyof Omit<Snapshot, "checkedAt">> = ["officialMaster", "forkMaster", "previewLocalAccess", "npmDsh"]
   return keys.filter((key) => prev[key] !== next[key])
 }
 
@@ -81,11 +76,7 @@ export function formatWatchLine(next: Snapshot, prev: Snapshot | null, keys: str
 }
 
 export async function runWatch(): Promise<WatchResult> {
-  const [officialOut, forkOut, npmDsh] = await Promise.all([
-    lsRemote(OFFICIAL, ["refs/heads/master"]),
-    lsRemote(FORK, ["refs/heads/master", "refs/heads/preview/local-access"]),
-    npmLatest(),
-  ])
+  const [officialOut, forkOut, npmDsh] = await Promise.all([lsRemote(OFFICIAL, ["refs/heads/master"]), lsRemote(FORK, ["refs/heads/master", "refs/heads/preview/local-access"]), npmLatest()])
 
   const next: Snapshot = {
     checkedAt: new Date().toISOString(),

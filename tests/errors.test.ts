@@ -97,8 +97,7 @@ describe("annotate", () => {
 
 describe("redact", () => {
   test("masks a launch token in a URL", () => {
-    expect(redact("GET https://dsh.bookdeskops.com/?token=abc123_-x failed"))
-      .toBe("GET https://dsh.bookdeskops.com/?token=<redacted> failed")
+    expect(redact("GET https://dsh.bookdeskops.com/?token=abc123_-x failed")).toBe("GET https://dsh.bookdeskops.com/?token=<redacted> failed")
   })
 
   test("masks an access client secret header and a bearer token", () => {

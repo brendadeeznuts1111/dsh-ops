@@ -41,11 +41,7 @@ async function authCookie(baseUrl: string): Promise<string> {
   return cachedCookie
 }
 
-export async function dshRpc<T>(
-  method: string,
-  args: Record<string, unknown>,
-  baseUrl = process.env.DSH_URL ?? DEFAULT_DSH_URL,
-): Promise<T> {
+export async function dshRpc<T>(method: string, args: Record<string, unknown>, baseUrl = process.env.DSH_URL ?? DEFAULT_DSH_URL): Promise<T> {
   const cookie = await authCookie(baseUrl)
   const response = await fetch(`${baseUrl.replace(/\/$/, "")}/api/${method}`, {
     method: "POST",

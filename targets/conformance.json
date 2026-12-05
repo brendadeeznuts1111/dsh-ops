@@ -13,21 +13,8 @@
         },
         "mismatches": []
       },
-      "runtimeExports": [
-        "Database",
-        "SQLiteError",
-        "Statement",
-        "__esModule",
-        "constants",
-        "default"
-      ],
-      "typedValueSymbols": [
-        "Database",
-        "SQLiteError",
-        "Statement",
-        "constants",
-        "native"
-      ],
+      "runtimeExports": ["Database", "SQLiteError", "Statement", "__esModule", "constants", "default"],
+      "typedValueSymbols": ["Database", "SQLiteError", "Statement", "constants", "native"],
       "undocumented": [],
       "absentValueSymbols": [],
       "matrix": [
@@ -210,11 +197,7 @@
         "xdescribe",
         "xtest"
       ],
-      "undocumented": [
-        "default",
-        "it",
-        "xit"
-      ],
+      "undocumented": ["default", "it", "xit"],
       "absentValueSymbols": [],
       "matrix": [
         {
@@ -551,12 +534,8 @@
         },
         "mismatches": []
       },
-      "runtimeExports": [
-        "Worker"
-      ],
-      "typedValueSymbols": [
-        "Worker"
-      ],
+      "runtimeExports": ["Worker"],
+      "typedValueSymbols": ["Worker"],
       "undocumented": [],
       "absentValueSymbols": [],
       "matrix": [
@@ -691,12 +670,8 @@
         "counts": {},
         "mismatches": []
       },
-      "runtimeExports": [
-        "fetch"
-      ],
-      "typedValueSymbols": [
-        "fetch"
-      ],
+      "runtimeExports": ["fetch"],
+      "typedValueSymbols": ["fetch"],
       "undocumented": [],
       "absentValueSymbols": [],
       "matrix": [
@@ -746,10 +721,7 @@
           "detail": "delete-then-set never picks up HTTP_PROXY — upstream bug (#28614 follow-up)"
         }
       ],
-      "notes": [
-        "CONNECT-tunnel reuse through HTTPS proxies (#37715) needs a TLS mitm harness — not tiered",
-        "custom-TLS-options connection interning (v1.3.10) needs a TLS mitm harness — not tiered"
-      ]
+      "notes": ["CONNECT-tunnel reuse through HTTPS proxies (#37715) needs a TLS mitm harness — not tiered", "custom-TLS-options connection interning (v1.3.10) needs a TLS mitm harness — not tiered"]
     }
   ]
 }

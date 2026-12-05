@@ -17,12 +17,7 @@ import type {} from "@deepseek-ai/dsh-agent"
 import type {} from "@deepseek-ai/dsh-typert-registry"
 import { deliverToAgent } from "./inbox.ts"
 import { formatReport } from "./deliver.ts"
-import {
-  presentCheckCall,
-  presentCheckResult,
-  presentStatusCall,
-  presentStatusResult,
-} from "./presentation.ts"
+import { presentCheckCall, presentCheckResult, presentStatusCall, presentStatusResult } from "./presentation.ts"
 import { readJsonFile } from "./fs.ts"
 import { runWatch, type Snapshot } from "./watch.ts"
 
@@ -46,16 +41,14 @@ export const Config: Schema<Config> = Schema.object({
 })
 
 const PROMPT_TEXT =
-  "official_watch_status reads the last official-vs-fork snapshot. "
-  + "official_watch_check polls official git master, fork/master, preview/local-access, and npm @deepseek-ai/dsh. "
-  + "A real change queues a turn in the official-watch session. Idle polls stay silent. "
-  + "Take only official git master onto fork/master. Do not vendor an npm-only bump."
+  "official_watch_status reads the last official-vs-fork snapshot. " +
+  "official_watch_check polls official git master, fork/master, preview/local-access, and npm @deepseek-ai/dsh. " +
+  "A real change queues a turn in the official-watch session. Idle polls stay silent. " +
+  "Take only official git master onto fork/master. Do not vendor an npm-only bump."
 
 const TEXT_OUTPUT = {
   schema: { type: "object" as const, additionalProperties: true as const },
-  render: (_args: unknown, value: Record<string, unknown>) => [
-    { type: "text" as const, text: JSON.stringify(value, null, 2) },
-  ],
+  render: (_args: unknown, value: Record<string, unknown>) => [{ type: "text" as const, text: JSON.stringify(value, null, 2) }],
 }
 
 export function apply(ctx: Context, config: Config): void {
@@ -66,57 +59,59 @@ export function apply(ctx: Context, config: Config): void {
     text: PROMPT_TEXT,
   })
 
-  ctx.tools.register(defineTool({
-    name: "official_watch_status",
-    description: "Read the last official DeepSeek Harness vs fork snapshot (git SHAs and npm version).",
-    parameters: {},
-    output: {
-      ...TEXT_OUTPUT,
-      presentationMeta: (_args, value) => value,
-    },
-    isConcurrencySafe: () => true,
-    presentCall: presentStatusCall,
-    presentResult: presentStatusResult,
-    async execute() {
-      return readStatus()
-    },
-  }))
-
-  ctx.tools.register(defineTool({
-    name: "official_watch_check",
-    description:
-      "Poll official git master, the fork refs, and npm @deepseek-ai/dsh now. "
-      + "Queues the official-watch session only when something moved.",
-    parameters: {
-      notify: {
-        type: "boolean",
-        description: "Queue the official-watch session on a real change. Defaults to true.",
+  ctx.tools.register(
+    defineTool({
+      name: "official_watch_status",
+      description: "Read the last official DeepSeek Harness vs fork snapshot (git SHAs and npm version).",
+      parameters: {},
+      output: {
+        ...TEXT_OUTPUT,
+        presentationMeta: (_args, value) => value,
       },
-    },
-    output: {
-      ...TEXT_OUTPUT,
-      presentationMeta: (_args, value) => value,
-    },
-    presentCall: presentCheckCall,
-    presentResult: presentCheckResult,
-    async execute(args) {
-      const result = await runWatch()
-      const realChange = result.keys.length > 0 && !result.keys.includes("initial")
-      const notify = args.notify !== false && realChange
-      let delivery: { sessionId: string; mode: string } | undefined
-      if (notify) {
-        const text = formatReport(result.snapshot, result.previous, result.keys)
-        const sent = await deliverToAgent(ctx, text)
-        delivery = { sessionId: sent.target.sessionId, mode: sent.mode }
-      }
-      return {
-        changed: realChange,
-        keys: result.keys,
-        snapshot: result.snapshot,
-        ...(delivery === undefined ? {} : { delivery }),
-      }
-    },
-  }))
+      isConcurrencySafe: () => true,
+      presentCall: presentStatusCall,
+      presentResult: presentStatusResult,
+      async execute() {
+        return readStatus()
+      },
+    }),
+  )
+
+  ctx.tools.register(
+    defineTool({
+      name: "official_watch_check",
+      description: "Poll official git master, the fork refs, and npm @deepseek-ai/dsh now. " + "Queues the official-watch session only when something moved.",
+      parameters: {
+        notify: {
+          type: "boolean",
+          description: "Queue the official-watch session on a real change. Defaults to true.",
+        },
+      },
+      output: {
+        ...TEXT_OUTPUT,
+        presentationMeta: (_args, value) => value,
+      },
+      presentCall: presentCheckCall,
+      presentResult: presentCheckResult,
+      async execute(args) {
+        const result = await runWatch()
+        const realChange = result.keys.length > 0 && !result.keys.includes("initial")
+        const notify = args.notify !== false && realChange
+        let delivery: { sessionId: string; mode: string } | undefined
+        if (notify) {
+          const text = formatReport(result.snapshot, result.previous, result.keys)
+          const sent = await deliverToAgent(ctx, text)
+          delivery = { sessionId: sent.target.sessionId, mode: sent.mode }
+        }
+        return {
+          changed: realChange,
+          keys: result.keys,
+          snapshot: result.snapshot,
+          ...(delivery === undefined ? {} : { delivery }),
+        }
+      },
+    }),
+  )
 
   ctx.effect(() => {
     ctx.logger.info(`official-watch mounted; every ${config.everySeconds}s`)

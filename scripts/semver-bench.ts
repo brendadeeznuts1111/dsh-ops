@@ -43,7 +43,7 @@ export type Summary = {
   opsPerSecond: number
 }
 
-export type BaselineEntry = { bunP50Ns: number, nodeP50Ns?: number, ratio?: number }
+export type BaselineEntry = { bunP50Ns: number; nodeP50Ns?: number; ratio?: number }
 
 export type Baseline = {
   version: 1
@@ -93,7 +93,7 @@ export function percentile(sorted: readonly number[], fraction: number): number 
  * @returns distribution of nanoseconds per operation.
  */
 export function summarize(label: string, sampleNs: readonly number[], iterations: number): Summary {
-  const perOp = sampleNs.map(sample => sample / iterations).sort((left, right) => left - right)
+  const perOp = sampleNs.map((sample) => sample / iterations).sort((left, right) => left - right)
   const mean = perOp.reduce((total, value) => total + value, 0) / perOp.length
   const variance = perOp.reduce((total, value) => total + (value - mean) ** 2, 0) / perOp.length
   return {
@@ -112,7 +112,7 @@ export function summarize(label: string, sampleNs: readonly number[], iterations
 }
 
 /** One measured workload, as the comparison needs it. */
-export type CurrentRow = { workload: string, bunP50Ns: number, nodeP50Ns?: number, ratio?: number }
+export type CurrentRow = { workload: string; bunP50Ns: number; nodeP50Ns?: number; ratio?: number }
 
 /**
  * Compare a measurement with a recorded baseline. The ratio path is preferred so
@@ -122,11 +122,7 @@ export type CurrentRow = { workload: string, bunP50Ns: number, nodeP50Ns?: numbe
  * @param threshold - fractional tolerance; 0.5 allows a 50% swing.
  * @returns regressions past the tolerance, improvements past it, and workloads with no baseline row.
  */
-export function compareBaseline(
-  rows: readonly CurrentRow[],
-  baseline: Baseline,
-  threshold: number,
-): BaselineComparison {
+export function compareBaseline(rows: readonly CurrentRow[], baseline: Baseline, threshold: number): BaselineComparison {
   const regressions: Change[] = []
   const improvements: Change[] = []
   const missing: string[] = []
@@ -196,20 +192,13 @@ type NodeSemver = {
   compare: (left: string, right: string) => number
 }
 
-const CANDIDATES = [
-  `${HARNESS_WEB_ROOT}/node_modules/semver/index.js`,
-  `${SPORTSDESK_OPS_ROOT}/node_modules/semver/index.js`,
-  `${CODE_ROOT}/deepseek-harness/node_modules/semver/index.js`,
-  "semver",
-]
+const CANDIDATES = [`${HARNESS_WEB_ROOT}/node_modules/semver/index.js`, `${SPORTSDESK_OPS_ROOT}/node_modules/semver/index.js`, `${CODE_ROOT}/deepseek-harness/node_modules/semver/index.js`, "semver"]
 
-async function loadNodeSemver(): Promise<{ api: NodeSemver, from: string } | undefined> {
+async function loadNodeSemver(): Promise<{ api: NodeSemver; from: string } | undefined> {
   for (const candidate of CANDIDATES) {
     try {
       const module: unknown = await import(candidate)
-      const api = (typeof module === "object" && module !== null && "satisfies" in module
-        ? module
-        : (module as { default?: unknown }).default) as Partial<NodeSemver> | undefined
+      const api = (typeof module === "object" && module !== null && "satisfies" in module ? module : (module as { default?: unknown }).default) as Partial<NodeSemver> | undefined
       if (api === undefined) continue
       if (typeof api.satisfies !== "function" || typeof api.compare !== "function") continue
       return { api: api as NodeSemver, from: candidate }
@@ -230,26 +219,26 @@ const WORKLOADS: Workload[] = [
   {
     name: "satisfies simple (>=1.4.4)",
     bun: () => void Bun.semver.satisfies("1.4.5", ">=1.4.4"),
-    node: api => void api.satisfies("1.4.5", ">=1.4.4"),
+    node: (api) => void api.satisfies("1.4.5", ">=1.4.4"),
   },
   {
     name: "satisfies complex",
     bun: () => void Bun.semver.satisfies("1.4.5", ">=1.2.0 <2.0.0 || ^1.9.0-beta"),
-    node: api => void api.satisfies("1.4.5", ">=1.2.0 <2.0.0 || ^1.9.0-beta"),
+    node: (api) => void api.satisfies("1.4.5", ">=1.2.0 <2.0.0 || ^1.9.0-beta"),
   },
   {
     name: "satisfies exact pin",
     bun: () => void Bun.semver.satisfies("1.4.5", "1.4.5"),
-    node: api => void api.satisfies("1.4.5", "1.4.5"),
+    node: (api) => void api.satisfies("1.4.5", "1.4.5"),
   },
   {
     name: "order (1.4.5 vs 1.4.4)",
     bun: () => void Bun.semver.order("1.4.5", "1.4.4"),
-    node: api => void api.compare("1.4.5", "1.4.4"),
+    node: (api) => void api.compare("1.4.5", "1.4.4"),
   },
 ]
 
-export type BenchOptions = { iterations: number, samples: number, warmupBatches: number }
+export type BenchOptions = { iterations: number; samples: number; warmupBatches: number }
 
 function parseOptions(argv: string[]): BenchOptions & { threshold: number } {
   const value = (flag: string, fallback: number): number => {
@@ -279,29 +268,27 @@ async function main(argv: string[]): Promise<number> {
   const options = parseOptions(argv)
   const loaded = await loadNodeSemver()
   const passes = argv.includes("--save") || argv.includes("--check") ? 2 : 1
-  const rows: Array<{ workload: string, bun: Summary, node?: Summary, ratio?: number }> = []
+  const rows: Array<{ workload: string; bun: Summary; node?: Summary; ratio?: number }> = []
 
   for (const workload of WORKLOADS) {
     const bunSummary = bestOf(workload.name, workload.bun, options, passes)
-    const node = loaded === undefined || workload.node === undefined
-      ? undefined
-      : bestOf(workload.name, () => workload.node?.(loaded.api), options, passes)
+    const node = loaded === undefined || workload.node === undefined ? undefined : bestOf(workload.name, () => workload.node?.(loaded.api), options, passes)
     rows.push({
       workload: workload.name,
       bun: bunSummary,
-      ...node === undefined ? {} : { node },
+      ...(node === undefined ? {} : { node }),
       // Compare medians: a single GC pause moves a mean, not a p50.
-      ...node === undefined || bunSummary.p50Ns === 0 ? {} : { ratio: node.p50Ns / bunSummary.p50Ns },
+      ...(node === undefined || bunSummary.p50Ns === 0 ? {} : { ratio: node.p50Ns / bunSummary.p50Ns }),
     })
   }
 
   const save = argv.includes("--save")
   const check = argv.includes("--check")
-  const currentRows: CurrentRow[] = rows.map(row => ({
+  const currentRows: CurrentRow[] = rows.map((row) => ({
     workload: row.workload,
     bunP50Ns: row.bun.p50Ns,
-    ...row.node === undefined ? {} : { nodeP50Ns: row.node.p50Ns },
-    ...row.ratio === undefined ? {} : { ratio: row.ratio },
+    ...(row.node === undefined ? {} : { nodeP50Ns: row.node.p50Ns }),
+    ...(row.ratio === undefined ? {} : { ratio: row.ratio }),
   }))
 
   if (save) {
@@ -311,11 +298,16 @@ async function main(argv: string[]): Promise<number> {
       bunVersion: Bun.version ?? "0.0.0",
       iterations: options.iterations,
       samples: options.samples,
-      workloads: Object.fromEntries(rows.map(row => [row.workload, {
-        bunP50Ns: row.bun.p50Ns,
-        ...row.node === undefined ? {} : { nodeP50Ns: row.node.p50Ns },
-        ...row.ratio === undefined ? {} : { ratio: row.ratio },
-      }])),
+      workloads: Object.fromEntries(
+        rows.map((row) => [
+          row.workload,
+          {
+            bunP50Ns: row.bun.p50Ns,
+            ...(row.node === undefined ? {} : { nodeP50Ns: row.node.p50Ns }),
+            ...(row.ratio === undefined ? {} : { ratio: row.ratio }),
+          },
+        ]),
+      ),
     }
     writeFileSync(BASELINE_PATH, `${JSON.stringify(baseline, null, 2)}\n`)
     console.log(`baseline recorded: ${BASELINE_PATH} (bun ${baseline.bunVersion}, ${options.iterations}×${options.samples})`)
@@ -332,18 +324,11 @@ async function main(argv: string[]): Promise<number> {
     console.log(`baseline       ${baseline.recordedAt} · bun ${baseline.bunVersion} · tolerance ${(options.threshold * 100).toFixed(0)}% · best of ${passes} passes`)
     console.log(styleText("dim", "advisory: this machine's run-to-run ratio spread measured 3.1x–12.1x; use --strict deliberately"))
     console.log("workload                    engine    baseline    current    change")
-    const fmt = (engine: Change["engine"], value: number) =>
-      (engine === "ratio" ? `${value.toFixed(1)}x` : `${value.toFixed(0)}ns`).padStart(10)
+    const fmt = (engine: Change["engine"], value: number) => (engine === "ratio" ? `${value.toFixed(1)}x` : `${value.toFixed(0)}ns`).padStart(10)
     for (const row of [...comparison.regressions, ...comparison.improvements]) {
       const worse = row.engine === "ratio" ? row.change < 0 : row.change > 0
       const change = `${row.change >= 0 ? "+" : ""}${(row.change * 100).toFixed(0)}%`.padStart(9)
-      console.log([
-        row.workload.padEnd(26),
-        row.engine.padEnd(8),
-        fmt(row.engine, row.baselineNs),
-        fmt(row.engine, row.currentNs),
-        styleText(worse ? "red" : "green", change),
-      ].join(" "))
+      console.log([row.workload.padEnd(26), row.engine.padEnd(8), fmt(row.engine, row.baselineNs), fmt(row.engine, row.currentNs), styleText(worse ? "red" : "green", change)].join(" "))
     }
     if (comparison.missing.length > 0) console.log(`new workloads  ${comparison.missing.join(", ")}`)
     if (comparison.regressions.length === 0) {
@@ -352,9 +337,7 @@ async function main(argv: string[]): Promise<number> {
     }
     const strict = argv.includes("--strict")
     const label = `${comparison.regressions.length} change(s) past ${(options.threshold * 100).toFixed(0)}%`
-    console.log(strict
-      ? styleText("red", `${label} — failing because --strict`)
-      : styleText("yellow", `${label} — advisory only; pass --strict to fail on this`))
+    console.log(strict ? styleText("red", `${label} — failing because --strict`) : styleText("yellow", `${label} — advisory only; pass --strict to fail on this`))
     return checkExit(comparison.regressions, strict)
   }
 
@@ -369,14 +352,16 @@ async function main(argv: string[]): Promise<number> {
   console.log("workload                    bun p50     bun p99    bun sd     node p50  ratio(p50)")
   for (const row of rows) {
     const fmt = (value: number) => `${value.toFixed(0)}ns`.padStart(8)
-    console.log([
-      row.workload.padEnd(26),
-      fmt(row.bun.p50Ns),
-      fmt(row.bun.p99Ns),
-      fmt(row.bun.stddevNs),
-      row.node === undefined ? "        —" : fmt(row.node.p50Ns),
-      row.ratio === undefined ? "     —" : `${row.ratio.toFixed(1)}x`.padStart(7),
-    ].join(" "))
+    console.log(
+      [
+        row.workload.padEnd(26),
+        fmt(row.bun.p50Ns),
+        fmt(row.bun.p99Ns),
+        fmt(row.bun.stddevNs),
+        row.node === undefined ? "        —" : fmt(row.node.p50Ns),
+        row.ratio === undefined ? "     —" : `${row.ratio.toFixed(1)}x`.padStart(7),
+      ].join(" "),
+    )
   }
   return loaded === undefined ? 2 : 0
 }

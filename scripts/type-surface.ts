@@ -96,16 +96,14 @@ export async function main(): Promise<void> {
 
   // 3. catalog coverage: runtime+typed members our 99 entries don't mention
   const catalogNeedles = ENTRIES.flatMap((e) => e.needles)
-  const covered = (name: string): boolean =>
-    catalogNeedles.some((needle) => needle.includes(name) || name.includes(needle.replace(/^Bun\./, "")))
-  const catalogGaps = typedNames
-    .filter((name) => name in Bun && !covered(name) && name !== "peek")
-    .sort()
+  const covered = (name: string): boolean => catalogNeedles.some((needle) => needle.includes(name) || name.includes(needle.replace(/^Bun\./, "")))
+  const catalogGaps = typedNames.filter((name) => name in Bun && !covered(name) && name !== "peek").sort()
 
-  const typedMissing = styleText(typedMissingRuntime.length === 0 ? "green" : "yellow",
-    `typed ∧ ¬runtime: ${typedMissingRuntime.length === 0 ? "none" : typedMissingRuntime.join(", ")}`)
+  const typedMissing = styleText(typedMissingRuntime.length === 0 ? "green" : "yellow", `typed ∧ ¬runtime: ${typedMissingRuntime.length === 0 ? "none" : typedMissingRuntime.join(", ")}`)
   console.log(`typed surface: ${typedNames.length} runtime-visible members · runtime surface: ${runtime.size} keys`)
-  console.log(`module "bun": ${declarationLines} value declarations → ${typedNames.length} unique members (${declarationLines - typedNames.length} overload lines) · ${typeMembers.size} type-only members (interfaces/types)`)
+  console.log(
+    `module "bun": ${declarationLines} value declarations → ${typedNames.length} unique members (${declarationLines - typedNames.length} overload lines) · ${typeMembers.size} type-only members (interfaces/types)`,
+  )
   console.log(typedMissing)
   console.log(`runtime ∧ ¬typed (ahead of published types): ${runtimeUntyped.length === 0 ? "none" : runtimeUntyped.join(", ")}`)
   console.log(`catalog gaps (typed+runtime, not in our ${ENTRIES.length} entries): ${catalogGaps.length === 0 ? "none" : ""}`)
@@ -113,15 +111,19 @@ export async function main(): Promise<void> {
 
   await Bun.write(
     new URL("../targets/type-surface.json", import.meta.url),
-    JSON.stringify({
-      generatedAt: new Date().toISOString(),
-      typesDir: TYPES_DIR,
-      typedMembers: typedNames,
-      typedMissingRuntime,
-      runtimeUntyped,
-      catalogGaps,
-      nested: [...typed.entries()].filter(([, m]) => m.nested.size > 0).map(([name, m]) => ({ name, nested: [...m.nested].sort() })),
-    }, null, 2),
+    JSON.stringify(
+      {
+        generatedAt: new Date().toISOString(),
+        typesDir: TYPES_DIR,
+        typedMembers: typedNames,
+        typedMissingRuntime,
+        runtimeUntyped,
+        catalogGaps,
+        nested: [...typed.entries()].filter(([, m]) => m.nested.size > 0).map(([name, m]) => ({ name, nested: [...m.nested].sort() })),
+      },
+      null,
+      2,
+    ),
   )
   console.log("matrix: targets/type-surface.json")
 }

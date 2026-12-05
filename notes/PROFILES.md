@@ -6,10 +6,10 @@ bundles + `cordis.patch.yml` + optional `dsh plugin` deps. See
 
 ## This machine
 
-| Profile | Launcher | Live port | Purpose |
-|---------|----------|-----------|---------|
-| `web` | `com.nolarose.dsh-web` (launchd, KeepAlive) | **`127.0.0.1:3080`**, fixed by the plist | Ops / tunnel UI at **`~/dsh-web-home/profiles/web`** (`DSH_HOME=~/dsh-web-home`): official-watch, inspector, plugin-market, and **all five sportsdesk bundles installed from git pins** (`market-pin-3`) — its Discover lists *and* installs the catalog. |
-| `desktop` | DeepSeek Harness.app | **OS-assigned, changes every launch** (53269 on 2026-11-04, 61626 on 2026-11-27) | Local GUI: sportsdesk (linked from the local checkout), polymarket, terminal, session-search; **Discover** index for sportsdesk bundles ([SPORTSDESK-MARKET.md](./SPORTSDESK-MARKET.md)). Lives at `~/.dsh/profiles/desktop`. |
+| Profile   | Launcher                                    | Live port                                                                        | Purpose                                                                                                                                                                                                                                                   |
+| --------- | ------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `web`     | `com.nolarose.dsh-web` (launchd, KeepAlive) | **`127.0.0.1:3080`**, fixed by the plist                                         | Ops / tunnel UI at **`~/dsh-web-home/profiles/web`** (`DSH_HOME=~/dsh-web-home`): official-watch, inspector, plugin-market, and **all five sportsdesk bundles installed from git pins** (`market-pin-3`) — its Discover lists _and_ installs the catalog. |
+| `desktop` | DeepSeek Harness.app                        | **OS-assigned, changes every launch** (53269 on 2026-11-04, 61626 on 2026-11-27) | Local GUI: sportsdesk (linked from the local checkout), polymarket, terminal, session-search; **Discover** index for sportsdesk bundles ([SPORTSDESK-MARKET.md](./SPORTSDESK-MARKET.md)). Lives at `~/.dsh/profiles/desktop`.                             |
 
 There are **two `web` profiles** on this machine: the live one under
 `~/dsh-web-home` and a stale copy under `~/.dsh`. Config edits to the `~/.dsh`

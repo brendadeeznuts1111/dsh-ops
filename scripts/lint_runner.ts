@@ -11,23 +11,19 @@
  * @file scripts/lint_runner.ts
  */
 
-import { accessSync, constants, existsSync } from "node:fs";
-import { homedir } from "node:os";
-import { join } from "node:path";
+import { accessSync, constants, existsSync } from "node:fs"
+import { homedir } from "node:os"
+import { join } from "node:path"
 
-const GLOB_META_RE = /[*?[\]{}]/;
-const CANARY_ONLY_FLAGS = new Set([
-  "--fix",
-  "--fix-suggestions",
-  "--fix-dangerously",
-]);
+const GLOB_META_RE = /[*?[\]{}]/
+const CANARY_ONLY_FLAGS = new Set(["--fix", "--fix-suggestions", "--fix-dangerously"])
 
 function isExecutable(bin: string): boolean {
   try {
-    accessSync(bin, constants.X_OK);
-    return true;
+    accessSync(bin, constants.X_OK)
+    return true
   } catch {
-    return false;
+    return false
   }
 }
 
@@ -38,33 +34,28 @@ function hasNativeBunLint(bin: string): boolean {
       stdin: "ignore",
       stdout: "pipe",
       stderr: "pipe",
-    });
-    if (res.exitCode !== 0) return false;
-    const out = `${res.stdout.toString("utf8")}${res.stderr.toString("utf8")}`;
-    return out.includes("Usage: bun lint");
+    })
+    if (res.exitCode !== 0) return false
+    const out = `${res.stdout.toString("utf8")}${res.stderr.toString("utf8")}`
+    return out.includes("Usage: bun lint")
   } catch {
-    return false;
+    return false
   }
 }
 
 function resolveNativeBunLintBin(): string | null {
-  const candidates = [
-    process.env.BUN_LINT_BIN?.trim(),
-    join(homedir(), ".bun-canary", "bin", "bun"),
-    Bun.which("bun-canary") ?? undefined,
-    process.execPath,
-  ].filter((c): c is string => Boolean(c));
-  const seen = new Set<string>();
+  const candidates = [process.env.BUN_LINT_BIN?.trim(), join(homedir(), ".bun-canary", "bin", "bun"), Bun.which("bun-canary") ?? undefined, process.execPath].filter((c): c is string => Boolean(c))
+  const seen = new Set<string>()
   for (const bin of candidates) {
-    if (seen.has(bin)) continue;
-    seen.add(bin);
-    if (isExecutable(bin) && hasNativeBunLint(bin)) return bin;
+    if (seen.has(bin)) continue
+    seen.add(bin)
+    if (isExecutable(bin) && hasNativeBunLint(bin)) return bin
   }
-  return null;
+  return null
 }
 
-const args = process.argv.slice(2);
-const nativeBin = resolveNativeBunLintBin();
+const args = process.argv.slice(2)
+const nativeBin = resolveNativeBunLintBin()
 
 if (args.includes("--doctor")) {
   console.log(
@@ -79,52 +70,47 @@ if (args.includes("--doctor")) {
       null,
       2,
     ),
-  );
-  process.exit(0);
+  )
+  process.exit(0)
 }
 
 if (nativeBin !== null) {
   const res = Bun.spawnSync([nativeBin, "lint", "--no-script", ...args], {
     cwd: process.cwd(),
     stdio: ["inherit", "inherit", "inherit"],
-  });
-  process.exit(res.exitCode ?? 1);
+  })
+  process.exit(res.exitCode ?? 1)
 }
 
 if (args[0] === "init" || args.some((a) => CANARY_ONLY_FLAGS.has(a))) {
-  const bad =
-    args[0] === "init" ? "init" : args.find((a) => CANARY_ONLY_FLAGS.has(a))!;
+  const bad = args[0] === "init" ? "init" : args.find((a) => CANARY_ONLY_FLAGS.has(a))!
   console.error(
     `[lint] '${bad}' requires native 'bun lint' (Bun canary / 1.5+); installed Bun ${Bun.version} falls back to 'bun check --no-script'. Set BUN_LINT_BIN or install $HOME/.bun-canary/bin/bun.`,
-  );
-  process.exit(2);
+  )
+  process.exit(2)
 }
 
-const forwarded: string[] = [];
+const forwarded: string[] = []
 for (const arg of args) {
   if (arg.startsWith("-") || !GLOB_META_RE.test(arg) || existsSync(arg)) {
-    forwarded.push(arg);
-    continue;
+    forwarded.push(arg)
+    continue
   }
-  const glob = new Bun.Glob(arg);
-  const matches: string[] = [];
+  const glob = new Bun.Glob(arg)
+  const matches: string[] = []
   for (const match of glob.scanSync({ cwd: process.cwd(), onlyFiles: true })) {
-    if (match.startsWith("node_modules/") || match.startsWith(".git/"))
-      continue;
-    matches.push(match);
+    if (match.startsWith("node_modules/") || match.startsWith(".git/")) continue
+    matches.push(match)
   }
   if (matches.length === 0) {
-    console.error(`[lint] Glob pattern "${arg}" matched 0 files.`);
-    process.exit(1);
+    console.error(`[lint] Glob pattern "${arg}" matched 0 files.`)
+    process.exit(1)
   }
-  forwarded.push(...matches.sort());
+  forwarded.push(...matches.sort())
 }
 
-const proc = Bun.spawnSync(
-  [process.execPath, "check", "--no-script", ...forwarded],
-  {
-    cwd: process.cwd(),
-    stdio: ["inherit", "inherit", "inherit"],
-  },
-);
-process.exit(proc.exitCode ?? 1);
+const proc = Bun.spawnSync([process.execPath, "check", "--no-script", ...forwarded], {
+  cwd: process.cwd(),
+  stdio: ["inherit", "inherit", "inherit"],
+})
+process.exit(proc.exitCode ?? 1)

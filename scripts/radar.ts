@@ -85,9 +85,7 @@ const SKIP_LABELS = new Set(["$", "Node-API", "import.meta"])
 /** Whether an API-table label appears anywhere in the docs fence corpus. */
 function usedInFences(label: string, corpus: string): boolean {
   if (SKIP_LABELS.has(label) || label.length <= 1) return true
-  const needle = label.includes("readableStreamTo")
-    ? "readableStreamTo"
-    : label.replace(/[()`].*$/, "").trim()
+  const needle = label.includes("readableStreamTo") ? "readableStreamTo" : label.replace(/[()`].*$/, "").trim()
   if (needle.length <= 1) return true
   const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
   if (new RegExp(`\\b${escaped}`).test(corpus)) return true
@@ -150,15 +148,17 @@ export async function run(args: string[] = []): Promise<void> {
   // Syntax validation: every code-language fence must transpile. Doc snippets
   // use `...` as an omission placeholder — normalized before parsing.
   const TRANSPILE: Record<string, "ts" | "tsx" | "js" | "jsx"> = {
-    ts: "ts", typescript: "ts", tsx: "tsx", js: "js", jsx: "jsx",
+    ts: "ts",
+    typescript: "ts",
+    tsx: "tsx",
+    js: "js",
+    jsx: "jsx",
   }
   const broken: Array<{ page: string; info: string; error: string }> = []
   for (const fence of fences) {
     const loader = TRANSPILE[fence.meta.language]
     if (loader === undefined) continue
-    const code = fence.code
-      .replace(/^[ \t]*\.\.\.[ \t]*$/gm, "null")
-      .replace(/\{\s*\.\.\.\s*\}/g, "{}")
+    const code = fence.code.replace(/^[ \t]*\.\.\.[ \t]*$/gm, "null").replace(/\{\s*\.\.\.\s*\}/g, "{}")
     try {
       new Bun.Transpiler({ loader }).transformSync(code)
     } catch (error) {
@@ -169,15 +169,12 @@ export async function run(args: string[] = []): Promise<void> {
   // P1: cross-reference
   const orphaned = linked.filter((label) => !usedInFences(label, corpus))
   const tableTokens = new Set([...linked, ...unlinked].map((t) => t.replace(/[()`*].*$/, "").trim()))
-  const hidden = fenceApiTokens(corpus).filter(
-    (token) =>
-      ![...tableTokens].some(
-        (t) => token === t || token.startsWith(`${t}.`) || t.startsWith(`${token}.`),
-      ),
-  )
+  const hidden = fenceApiTokens(corpus).filter((token) => ![...tableTokens].some((t) => token === t || token.startsWith(`${t}.`) || t.startsWith(`${token}.`)))
 
   // P3: delta vs snapshot
-  const stored = await Bun.file(SNAPSHOT).json().catch(() => null) as null | {
+  const stored = (await Bun.file(SNAPSHOT)
+    .json()
+    .catch(() => null)) as null | {
     fetchedAt: string
     linkCoverage: number
     prose: string[]
@@ -202,11 +199,23 @@ export async function run(args: string[] = []): Promise<void> {
   const pct = (n: number): string => `${(n * 100).toFixed(1)}%`
 
   if (json) {
-    console.log(JSON.stringify({ ...current, deltas: stored === null ? null : {
-      newProse: current.prose.filter((p) => !stored.prose.includes(p)),
-      resolvedProse: stored.prose.filter((p) => !current.prose.includes(p)),
-      linkCoverageDelta: current.linkCoverage - stored.linkCoverage,
-    } }, null, 2))
+    console.log(
+      JSON.stringify(
+        {
+          ...current,
+          deltas:
+            stored === null
+              ? null
+              : {
+                  newProse: current.prose.filter((p) => !stored.prose.includes(p)),
+                  resolvedProse: stored.prose.filter((p) => !current.prose.includes(p)),
+                  linkCoverageDelta: current.linkCoverage - stored.linkCoverage,
+                },
+        },
+        null,
+        2,
+      ),
+    )
     return
   }
 

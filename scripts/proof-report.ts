@@ -9,10 +9,10 @@
  * checks that produced it.
  */
 
-type Result = { status: "PASS" | "FAIL", name: string, detail: string }
+type Result = { status: "PASS" | "FAIL"; name: string; detail: string }
 
 type Proof = {
-  meta: { at: string, bun: string, repo: string, daemon: string }
+  meta: { at: string; bun: string; repo: string; daemon: string }
   pass: number
   fail: number
   results: Result[]
@@ -28,22 +28,20 @@ const UNPROVEN = [
 ]
 
 export function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
 }
 
 function rows(results: Result[]): string {
-  return results.map(result => {
-    const ok = result.status === "PASS"
-    return `      <tr class="${ok ? "ok" : "bad"}">
+  return results
+    .map((result) => {
+      const ok = result.status === "PASS"
+      return `      <tr class="${ok ? "ok" : "bad"}">
         <td><span class="badge">${escapeHtml(result.status)}</span></td>
         <td class="name">${escapeHtml(result.name)}</td>
         <td class="detail">${escapeHtml(result.detail) || "&mdash;"}</td>
       </tr>`
-  }).join("\n")
+    })
+    .join("\n")
 }
 
 export function renderReport(proof: Proof): string {
@@ -115,7 +113,7 @@ ${rows(proof.results)}
 
   <h2>Not proven here</h2>
   <ul>
-${UNPROVEN.map(line => `    <li>${escapeHtml(line)}</li>`).join("\n")}
+${UNPROVEN.map((line) => `    <li>${escapeHtml(line)}</li>`).join("\n")}
   </ul>
 
   <h2>How this was checked</h2>

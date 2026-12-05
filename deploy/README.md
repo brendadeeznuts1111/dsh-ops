@@ -8,12 +8,12 @@ export DSH_HARNESS_ROOT="${DSH_HARNESS_ROOT:-$CODE_ROOT/deepseek-harness-web}"
 bash deploy/dsh/install.sh                      # runs render-deploy.ts, then launchd
 ```
 
-| Variable | Default |
-|----------|---------|
-| `CODE_ROOT` | `$HOME/code` |
+| Variable                                    | Default                           |
+| ------------------------------------------- | --------------------------------- |
+| `CODE_ROOT`                                 | `$HOME/code`                      |
 | `DSH_HARNESS_ROOT` / `DSH_HARNESS_WEB_ROOT` | `$CODE_ROOT/deepseek-harness-web` |
-| `DSH_OPS_ROOT` | `$CODE_ROOT/dsh-ops` |
-| `BUN_INSTALL` | `$HOME/.bun` |
+| `DSH_OPS_ROOT`                              | `$CODE_ROOT/dsh-ops`              |
+| `BUN_INSTALL`                               | `$HOME/.bun`                      |
 
 Edit `deploy/macos/*.template` and `deploy/cloudflared/dsh-web.yml.template`, not the rendered copies (regenerated on install).
 

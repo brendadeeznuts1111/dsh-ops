@@ -20,5 +20,5 @@ export function loopbackFetch(url: string, timeoutMs = 3_000): Promise<Response>
     proxy: false,
     redirect: "manual",
     signal: AbortSignal.timeout(timeoutMs),
-  });
+  })
 }

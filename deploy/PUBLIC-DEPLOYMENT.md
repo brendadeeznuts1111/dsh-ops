@@ -21,24 +21,24 @@ Runtime: the **bundled CLI** at
 Electron-as-Node) — the upstream `README.md#run` npm shape, not the source checkout.
 Nothing in the service path needs `/opt/homebrew/bin/node`, `tsx`, or a built checkout.
 
-| Flag | Role here |
-|------|-----------|
-| `--public-url` | Printed redemption URL, `DSH_WEB_URL`, agent context — **display/advertisement only** |
+| Flag             | Role here                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--public-url`   | Printed redemption URL, `DSH_WEB_URL`, agent context — **display/advertisement only**                                                                                                                                                                                                                                                                                        |
 | `--trusted-host` | Host/Origin fence admits `dsh.bookdeskops.com` (required for API + WebSocket from the browser). **Not sufficient alone:** a profile `connection` row that sets any config replaces the CLI-supplied `trustedHosts`, so mirror it in that row (`trustedHosts: [dsh.bookdeskops.com]`). Without the mirror, `/` loads but every `/api` call and WebSocket upgrade answers 403. |
-| Loopback `:3080` | No `--tls-cert`; TLS terminates at Cloudflare |
+| Loopback `:3080` | No `--tls-cert`; TLS terminates at Cloudflare                                                                                                                                                                                                                                                                                                                                |
 
 SSOT: `deploy/macos/com.nolarose.dsh-web.plist.template`, `scripts/harness-host.ts`, hand-start `scripts/web.ts`.
 
 ## Proxy (cloudflared) vs upstream checklist
 
-| Upstream requirement | This deployment |
-|----------------------|-----------------|
-| Preserve browser `Host` | `originRequest.httpHostHeader: dsh.bookdeskops.com`; measured: `Host: dsh.bookdeskops.com` → 401 (fence admits), not 403 |
-| Strip mount prefix | N/A (root mount) |
-| Forward WebSocket upgrades | Default cloudflared HTTP origin behavior to `127.0.0.1:3080` |
+| Upstream requirement                               | This deployment                                                                                                                                                                                                                                                                                                                                         |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Preserve browser `Host`                            | `originRequest.httpHostHeader: dsh.bookdeskops.com`; measured: `Host: dsh.bookdeskops.com` → 401 (fence admits), not 403                                                                                                                                                                                                                                |
+| Strip mount prefix                                 | N/A (root mount)                                                                                                                                                                                                                                                                                                                                        |
+| Forward WebSocket upgrades                         | Default cloudflared HTTP origin behavior to `127.0.0.1:3080`                                                                                                                                                                                                                                                                                            |
 | Rewrite cookie `Path` / `Secure` for subpath HTTPS | `Path=/` needs no rewrite (root mount). The HTTP listener issues `Path=/; HttpOnly; SameSite=Strict` **without `Secure`** — exactly what the upstream guide says a plain-HTTP listener does; the browser leg is HTTPS behind Access. To get `Secure`, add it at the edge (Transform Rule) or terminate TLS on the listener with `--tls-cert/--tls-key`. |
-| Restrict who can reach the listener | Measured `127.0.0.1:3080` (loopback, not `*`); the tunnel is the only off-machine path |
-| Redirect bare mount | N/A (root mount) |
+| Restrict who can reach the listener                | Measured `127.0.0.1:3080` (loopback, not `*`); the tunnel is the only off-machine path                                                                                                                                                                                                                                                                  |
+| Redirect bare mount                                | N/A (root mount)                                                                                                                                                                                                                                                                                                                                        |
 
 Tunnel SSOT: `deploy/cloudflared/dsh-web.yml.template` → `~/.cloudflared/config-dsh.yml`.
 Outbound network: no `HTTP(S)_PROXY`/`ALL_PROXY` in the launchd environment and no

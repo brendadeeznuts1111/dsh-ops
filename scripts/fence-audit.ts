@@ -30,8 +30,13 @@ export type FenceMeta = {
 }
 
 const EXT_LAYER: Record<string, string> = {
-  ts: "typescript", tsx: "typescript", toml: "toml", json: "json",
-  sh: "shell", css: "css", html: "html",
+  ts: "typescript",
+  tsx: "typescript",
+  toml: "toml",
+  json: "json",
+  sh: "shell",
+  css: "css",
+  html: "html",
 }
 
 /** Structured flags the docs pipeline is known to use. Anything else is suspect. */
@@ -56,9 +61,7 @@ export function parseInfo(info: string): FenceMeta {
     attrs[t.slice(0, eq)] = t.slice(eq + 1).replaceAll('"', "")
   }
   // Layer precedence: explicit flag > file extension > the language itself.
-  let layer = file !== undefined
-    ? (EXT_LAYER[file.split(".").pop()?.toLowerCase() ?? ""] ?? "file")
-    : language
+  let layer = file !== undefined ? (EXT_LAYER[file.split(".").pop()?.toLowerCase() ?? ""] ?? "file") : language
   if (flags.includes("expandable")) layer = "expandable"
   if (flags.includes("terminal")) layer = "terminal"
   const prose = proseSuspect(flags)
@@ -97,8 +100,13 @@ export async function collect(pages: readonly string[] = DOC_PAGES): Promise<{
   const byLang = new Map<string, LangStat & { flagCounts: Map<string, number>; attrCounts: Map<string, number> }>()
   for (const f of fences) {
     const stat = byLang.get(f.meta.language) ?? {
-      language: f.meta.language, fences: 0, files: 0,
-      flags: "", attrs: "", flagCounts: new Map(), attrCounts: new Map(),
+      language: f.meta.language,
+      fences: 0,
+      files: 0,
+      flags: "",
+      attrs: "",
+      flagCounts: new Map(),
+      attrCounts: new Map(),
     }
     stat.fences++
     if (f.meta.file !== undefined) stat.files++
@@ -107,10 +115,12 @@ export async function collect(pages: readonly string[] = DOC_PAGES): Promise<{
     byLang.set(f.meta.language, stat)
   }
   const top = (m: Map<string, number>): string =>
-    [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${k}×${n}`).join(" ")
-  const stats: LangStat[] = [...byLang.values()]
-    .map(({ flagCounts, attrCounts, ...rest }) => ({ ...rest, flags: top(flagCounts), attrs: top(attrCounts) }))
-    .sort((a, b) => b.fences - a.fences)
+    [...m.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([k, n]) => `${k}×${n}`)
+      .join(" ")
+  const stats: LangStat[] = [...byLang.values()].map(({ flagCounts, attrCounts, ...rest }) => ({ ...rest, flags: top(flagCounts), attrs: top(attrCounts) })).sort((a, b) => b.fences - a.fences)
   return { fences, stats }
 }
 
@@ -134,11 +144,13 @@ export async function run(): Promise<void> {
   }
 
   console.log("\nper-language census:")
-  console.log(Bun.inspect.table(
-    stats.map((s) => ({ language: s.language, fences: s.fences, withFile: s.files, topFlags: s.flags, topAttrs: s.attrs })),
-    ["language", "fences", "withFile", "topFlags", "topAttrs"],
-    { colors: true },
-  ))
+  console.log(
+    Bun.inspect.table(
+      stats.map((s) => ({ language: s.language, fences: s.fences, withFile: s.files, topFlags: s.flags, topAttrs: s.attrs })),
+      ["language", "fences", "withFile", "topFlags", "topAttrs"],
+      { colors: true },
+    ),
+  )
 
   // Combination census: language → layer → file → flag signature, most common first.
   const combos = new Map<string, number>()

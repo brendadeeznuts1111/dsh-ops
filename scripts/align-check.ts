@@ -5,27 +5,14 @@
 
 import { access, readdir, readFile } from "node:fs/promises"
 import { join } from "node:path"
-import {
-  CODE_ROOT,
-  DSH_OPS_ROOT,
-  HARNESS_WEB_ROOT,
-  HARNESS_WIP_ROOT,
-} from "./harness-paths.ts"
+import { CODE_ROOT, DSH_OPS_ROOT, HARNESS_WEB_ROOT, HARNESS_WIP_ROOT } from "./harness-paths.ts"
 
 const home = process.env.HOME ?? ""
 const dshHome = process.env.DSH_HOME ?? join(home, ".dsh")
 
-const RETIRED_BUNDLE_IDS = new Set([
-  "@deepseek-ai/dsh-experimental-agent-team-profile",
-])
+const RETIRED_BUNDLE_IDS = new Set(["@deepseek-ai/dsh-experimental-agent-team-profile"])
 
-const SKIP_UNDER_DSH_OPS = new Set([
-  "targets/type-surface.json",
-  "deploy/cloudflared/dsh-web.yml",
-  "notes/RANKING.md",
-  "notes/REBASE.md",
-  "notes/ALIGNMENT.md",
-])
+const SKIP_UNDER_DSH_OPS = new Set(["targets/type-surface.json", "deploy/cloudflared/dsh-web.yml", "notes/RANKING.md", "notes/REBASE.md", "notes/ALIGNMENT.md"])
 
 type Issue = { where: string; detail: string }
 
@@ -43,13 +30,7 @@ async function scanTextFile(path: string, issues: Issue[]): Promise<void> {
   }
 }
 
-const SKIP_DIR_NAMES = new Set([
-  "node_modules",
-  ".git",
-  "reports",
-  ".turbo",
-  "dist",
-])
+const SKIP_DIR_NAMES = new Set(["node_modules", ".git", "reports", ".turbo", "dist"])
 
 async function walkRepo(root: string, issues: Issue[]): Promise<void> {
   async function visit(dir: string): Promise<void> {
@@ -177,9 +158,7 @@ async function main(): Promise<void> {
   }
 
   if (hard.length > 0) process.exit(1)
-  console.log(
-    `align ok — web root ${HARNESS_WEB_ROOT}, CODE_ROOT ${CODE_ROOT}, profiles under ${dshHome}`,
-  )
+  console.log(`align ok — web root ${HARNESS_WEB_ROOT}, CODE_ROOT ${CODE_ROOT}, profiles under ${dshHome}`)
 }
 
 await main()

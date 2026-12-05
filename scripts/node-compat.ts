@@ -134,7 +134,15 @@ async function runFsTiers(): Promise<Tier[]> {
     probe("file → dir", () => cpSync(`${dir}/f`, `${dir}/d`))
     probe("missing src", () => cpSync(`${dir}/nope`, `${dir}/x`))
     const hasFull = codes.slice(0, 2).every(([, c]) => c?.startsWith("ERR_FS_CP_"))
-    record(t, "cp/cpSync ERR_FS_CP_* semantics (dir↔file)", hasFull, codes.slice(0, 2).map(([n, c]) => `${n}: ${c}`).join(" · "))
+    record(
+      t,
+      "cp/cpSync ERR_FS_CP_* semantics (dir↔file)",
+      hasFull,
+      codes
+        .slice(0, 2)
+        .map(([n, c]) => `${n}: ${c}`)
+        .join(" · "),
+    )
     const missing = codes[2]![1]
     record(t, "cp missing-src → ERR_FS_CP_ENOENT", missing === "ERR_FS_CP_ENOENT", `got ${missing} — divergence vs Node (bare ENOENT)`)
   } finally {
@@ -157,12 +165,7 @@ async function runFsTiers(): Promise<Tier[]> {
     await Bun.sleep(300)
     ac.abort()
     rmSync(dir2, { recursive: true, force: true })
-    record(
-      t,
-      "watch ignore + AbortSignal",
-      seen.some((s) => s.includes("a.txt")) && !seen.some((s) => s.includes("skip")),
-      `${JSON.stringify(seen)}`,
-    )
+    record(t, "watch ignore + AbortSignal", seen.some((s) => s.includes("a.txt")) && !seen.some((s) => s.includes("skip")), `${JSON.stringify(seen)}`)
   }
   return t
 }
@@ -208,7 +211,12 @@ async function runWorkerThreadsTiers(): Promise<Tier[]> {
     await new Promise((r) => w.on("message", r))
     await Bun.sleep(150)
     const stats = { heap: typeof w.getHeapStatistics === "function", cpu: typeof w.cpuUsage === "function" }
-    record(t, "captured stdio + introspection", captured.includes("captured-stdout-marker") && stats.heap && stats.cpu, `stdout captured: ${captured.includes("captured-stdout-marker")} · getHeapStatistics/cpuUsage: ${stats.heap}/${stats.cpu}`)
+    record(
+      t,
+      "captured stdio + introspection",
+      captured.includes("captured-stdout-marker") && stats.heap && stats.cpu,
+      `stdout captured: ${captured.includes("captured-stdout-marker")} · getHeapStatistics/cpuUsage: ${stats.heap}/${stats.cpu}`,
+    )
     await w.terminate()
   }
   // unsettled top-level await → exit code 13
@@ -260,10 +268,7 @@ async function runNetTiers(): Promise<Tier[]> {
       })
     const withData = await shape(true)
     record(t, "socket.end() half-closes (server has data consumer)", withData === "still-here-after-client-end", `server replied after client FIN: ${JSON.stringify(withData)}`)
-    const endOnly = await Promise.race([
-      shape(false),
-      Bun.sleep(3_000).then(() => "TIMEOUT"),
-    ])
+    const endOnly = await Promise.race([shape(false), Bun.sleep(3_000).then(() => "TIMEOUT")])
     if (endOnly === "TIMEOUT") {
       pendingSocket?.destroy()
       pendingServer?.close()
@@ -319,8 +324,17 @@ async function runHttpTiers(): Promise<Tier[]> {
     const port = await listen(server)
     const agent = new http.Agent({ keepAlive: true, maxSockets: 4 })
     const get = (): Promise<void> =>
-      new Promise((r) => http.request({ host: "127.0.0.1", port, agent }, (res) => { res.resume(); res.on("end", r) }).end())
-    await get(); await get(); await get()
+      new Promise((r) =>
+        http
+          .request({ host: "127.0.0.1", port, agent }, (res) => {
+            res.resume()
+            res.on("end", r)
+          })
+          .end(),
+      )
+    await get()
+    await get()
+    await get()
     record(t, "keepAlive agent socket reuse", connections === 1, `${connections} connection(s) for 3 requests`)
     server.closeIdleConnections()
     record(t, "closeIdleConnections()", typeof server.closeIdleConnections === "function", "called after keep-alive round")
@@ -334,7 +348,9 @@ async function runHttpTiers(): Promise<Tier[]> {
     await new Promise((r) => s.on("connect", r))
     s.write("GET / HTTP/1.1\r\nHost: x\r\n") // never finish headers
     let status = ""
-    s.on("data", (c) => { if (!status) status = String(c).slice(0, 24) })
+    s.on("data", (c) => {
+      if (!status) status = String(c).slice(0, 24)
+    })
     await Bun.sleep(800)
     record(t, "headersTimeout sweep → raw 408 (options form)", status.startsWith("HTTP/1.1 408"), JSON.stringify(status || "(no reply)"))
     s.destroy()
@@ -350,7 +366,9 @@ async function runHttpTiers(): Promise<Tier[]> {
     await new Promise((r) => s.on("connect", r))
     s.write("GET / HTTP/1.1\r\nHost: x\r\n")
     let status = ""
-    s.on("data", (c) => { if (!status) status = String(c).slice(0, 24) })
+    s.on("data", (c) => {
+      if (!status) status = String(c).slice(0, 24)
+    })
     await Bun.sleep(800)
     record(t, "headersTimeout sweep → raw 408 (property form)", status.startsWith("HTTP/1.1 408"), status || "(no reply) — property assignment not wired to the sweep")
     s.destroy()
@@ -363,7 +381,8 @@ async function runHttpTiers(): Promise<Tier[]> {
     const s = net.connect(port, "127.0.0.1")
     await new Promise((r) => s.on("connect", r))
     s.write("GET / HTTP/1.1\r\nHost: x\r\n\r\n")
-    let saw = false, closed = false
+    let saw = false,
+      closed = false
     s.on("data", () => (saw = true))
     s.on("close", () => (closed = true))
     await Bun.sleep(1000)
@@ -444,7 +463,12 @@ async function runVmTiers(): Promise<Tier[]> {
   }
   mod.instantiate()
   await mod.evaluate()
-  record(t, "SourceTextModule TLA + microtaskMode afterEvaluate", (mod.namespace as { n: unknown }).n === 42 && mod.hasTopLevelAwait() === true, `n = ${String((mod.namespace as { n: unknown }).n)} · hasTopLevelAwait: ${String(mod.hasTopLevelAwait())} · linkRequests takes ${linkShape}`)
+  record(
+    t,
+    "SourceTextModule TLA + microtaskMode afterEvaluate",
+    (mod.namespace as { n: unknown }).n === 42 && mod.hasTopLevelAwait() === true,
+    `n = ${String((mod.namespace as { n: unknown }).n)} · hasTopLevelAwait: ${String(mod.hasTopLevelAwait())} · linkRequests takes ${linkShape}`,
+  )
   const vmScript = new vm.Script("1 + 1")
   record(t, "vm.Script", vmScript.runInNewContext() === 2, "script run")
   return t
@@ -470,12 +494,13 @@ async function runStreamTiers(): Promise<Tier[]> {
     mapFilter = typeof si.map === "function" && typeof si.filter === "function"
     detail = `map + filter exported (no flag needed)`
   } catch {
-    const probe = Bun.spawnSync([process.execPath, "--experimental-stream-iter", "-e", `import * as si from "node:stream/iter"; console.log(JSON.stringify(Object.keys(si)))`], { stdout: "pipe", stderr: "pipe" })
+    const probe = Bun.spawnSync([process.execPath, "--experimental-stream-iter", "-e", `import * as si from "node:stream/iter"; console.log(JSON.stringify(Object.keys(si)))`], {
+      stdout: "pipe",
+      stderr: "pipe",
+    })
     const keys = JSON.parse(probe.stdout.toString().trim() || "[]") as string[]
     mapFilter = keys.includes("map") && keys.includes("filter")
-    detail = mapFilter
-      ? "map + filter exported behind --experimental-stream-iter"
-      : `behind flag, actual exports: ${keys.slice(0, 10).join(", ")}… — divergence vs changelog (no map/filter)`
+    detail = mapFilter ? "map + filter exported behind --experimental-stream-iter" : `behind flag, actual exports: ${keys.slice(0, 10).join(", ")}… — divergence vs changelog (no map/filter)`
   }
   record(t, "stream/iter map/filter (as documented)", mapFilter, detail)
   return t
@@ -532,7 +557,8 @@ async function runHttp2Tiers(): Promise<Tier[]> {
     server.listen(0, "127.0.0.1", () => {
       const client = http2.connect(`http://127.0.0.1:${portOf(server)}`)
       const stream = client.request({ ":path": "/" })
-      let main = "", pushed = ""
+      let main = "",
+        pushed = ""
       stream.on("data", (c: Buffer | string) => (main += String(c)))
       client.on("stream", (s) => s.on("data", (c: Buffer | string) => (pushed += String(c))))
       stream.on("close", async () => {
@@ -596,20 +622,32 @@ export async function run(args: string[]): Promise<number> {
   }
 
   if (json) {
-    console.log(JSON.stringify({
-      generatedAt: new Date().toISOString(),
-      bun: { version: Bun.version, revision: String(Bun.revision).slice(0, 9) },
-      suites: results,
-      notTiered: NOT_TIERED,
-    }, null, 2))
+    console.log(
+      JSON.stringify(
+        {
+          generatedAt: new Date().toISOString(),
+          bun: { version: Bun.version, revision: String(Bun.revision).slice(0, 9) },
+          suites: results,
+          notTiered: NOT_TIERED,
+        },
+        null,
+        2,
+      ),
+    )
   } else {
     for (const suite of results) {
       console.log(styleText("bold", `\n■ node:${suite.id === "process" ? "process (globals)" : suite.id} · bun ${Bun.version}+${String(Bun.revision).slice(0, 9)}`))
-      console.log(Bun.inspect.table(suite.tiers.map((x) => ({
-        claim: x.tier,
-        ok: x.ok ? "✓" : "✗",
-        detail: x.detail,
-      })), ["claim", "ok", "detail"], { colors: true }))
+      console.log(
+        Bun.inspect.table(
+          suite.tiers.map((x) => ({
+            claim: x.tier,
+            ok: x.ok ? "✓" : "✗",
+            detail: x.detail,
+          })),
+          ["claim", "ok", "detail"],
+          { colors: true },
+        ),
+      )
       const passed = suite.tiers.filter((x) => x.ok).length
       console.log(styleText(passed === suite.tiers.length ? "green" : "yellow", `verified: ${passed}/${suite.tiers.length} claims by execution`))
     }
@@ -620,11 +658,18 @@ export async function run(args: string[]): Promise<number> {
   // and the test import must not replace it with a one-suite matrix, and must not churn
   // its generatedAt on every `bun test`.
   if (import.meta.main && filter === undefined) {
-    await Bun.write(TARGET, JSON.stringify({
-      generatedAt: new Date().toISOString(),
-      suites: results,
-      notTiered: NOT_TIERED,
-    }, null, 2))
+    await Bun.write(
+      TARGET,
+      JSON.stringify(
+        {
+          generatedAt: new Date().toISOString(),
+          suites: results,
+          notTiered: NOT_TIERED,
+        },
+        null,
+        2,
+      ),
+    )
     if (!json) console.log("\nmatrix: targets/node-compat.json")
   }
 

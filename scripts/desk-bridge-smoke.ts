@@ -24,11 +24,11 @@ import { errorMessage } from "./errors.ts"
 const SUBPROTOCOL = "sportsdesk.bridge.v1"
 const CHANNEL = "bridge-smoke"
 
-export type Target = { name: "direct" | "proxy", url: string }
+export type Target = { name: "direct" | "proxy"; url: string }
 
-export type Frame = { type?: unknown, code?: unknown, channel?: unknown, channels?: unknown, subscriptions?: unknown, ts?: unknown }
+export type Frame = { type?: unknown; code?: unknown; channel?: unknown; channels?: unknown; subscriptions?: unknown; ts?: unknown }
 
-export type Step = { name: string, ok: boolean, detail: string }
+export type Step = { name: string; ok: boolean; detail: string }
 
 export type TargetResult = {
   target: Target["name"]
@@ -137,10 +137,14 @@ async function runTarget(target: Target): Promise<TargetResult> {
 
   const closeCode = await new Promise<number | null>((resolve) => {
     const timer = setTimeout(() => resolve(null), 3_000)
-    socket.addEventListener("close", (event) => {
-      clearTimeout(timer)
-      resolve(event.code)
-    }, { once: true })
+    socket.addEventListener(
+      "close",
+      (event) => {
+        clearTimeout(timer)
+        resolve(event.code)
+      },
+      { once: true },
+    )
     socket.close()
   })
   record("close", closeCode === 1005 || closeCode === 1000, `code=${String(closeCode)}`)
@@ -152,32 +156,30 @@ async function runTarget(target: Target): Promise<TargetResult> {
     subprotocol,
     steps,
     closeCode,
-    ok: steps.every(step => step.ok),
+    ok: steps.every((step) => step.ok),
   }
 }
 
-export function parseTargets(argv: string[]): { targets: Target[], json: boolean } {
+export function parseTargets(argv: string[]): { targets: Target[]; json: boolean } {
   const json = argv.includes("--json")
   const index = argv.indexOf("--target")
   const wanted = index === -1 ? "both" : String(argv[index + 1] ?? "both")
-  const targets = wanted === "both" ? DEFAULTS : DEFAULTS.filter(target => target.name === wanted)
+  const targets = wanted === "both" ? DEFAULTS : DEFAULTS.filter((target) => target.name === wanted)
   return { targets: targets.length === 0 ? DEFAULTS : targets, json }
 }
 
 async function main(argv: string[]): Promise<number> {
   const { targets, json } = parseTargets(argv)
   const results = await Promise.all(targets.map(runTarget))
-  const unreachable = results.filter(result => !result.reachable)
+  const unreachable = results.filter((result) => !result.reachable)
 
   if (json) {
     console.log(JSON.stringify({ protocol: SUBPROTOCOL, results }, null, 2))
-    return unreachable.length === results.length ? 2 : results.every(result => result.ok) ? 0 : 1
+    return unreachable.length === results.length ? 2 : results.every((result) => result.ok) ? 0 : 1
   }
 
   for (const result of results) {
-    const head = result.reachable
-      ? styleText(result.ok ? "green" : "red", result.ok ? "PASS" : "FAIL")
-      : styleText("yellow", "UNREACHABLE")
+    const head = result.reachable ? styleText(result.ok ? "green" : "red", result.ok ? "PASS" : "FAIL") : styleText("yellow", "UNREACHABLE")
     console.log(`${head} ${result.target.padEnd(6)} ${result.url}`)
     if (!result.reachable) {
       console.log(`       ${result.steps[0]?.detail ?? "connect failed"}`)
@@ -188,7 +190,7 @@ async function main(argv: string[]): Promise<number> {
       console.log(`       ${mark} ${step.name.padEnd(28)} ${step.detail}`)
     }
   }
-  return unreachable.length === results.length ? 2 : results.every(result => result.ok) ? 0 : 1
+  return unreachable.length === results.length ? 2 : results.every((result) => result.ok) ? 0 : 1
 }
 
 if (import.meta.main) process.exit(await main(process.argv.slice(2)))

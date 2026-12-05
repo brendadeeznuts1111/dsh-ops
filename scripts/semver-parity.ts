@@ -46,14 +46,55 @@ export type Verdict = {
 }
 
 /** Two corpora: the structural edges, and declarations that plausibly appear in `engines.bun`. */
-export const CORPORA: Record<Corpus, { versions: string[], ranges: string[] }> = {
+export const CORPORA: Record<Corpus, { versions: string[]; ranges: string[] }> = {
   structural: {
     versions: ["1.4.4", "1.4.5", "1.4.5-rc.1", "1.5.0", "1.5.0-rc.1", "1.0.0", "0.1.2", "0.0.1", "2.0.0", "1.4.5+build.7", "1.4", "v1.4.5", "01.4.5", "1.4.5.6", ""],
-    ranges: ["1.4.4", "1.4.5", ">=1.4.0", ">1.4.4", "^1.4.0", "~1.4.0", "1.4.x", "1.x", "*", ">=1.0.0 <1.5.0", "1.4.0 - 1.5.0", "^0.1.2", ">=1.5.0-rc.0", ">1.5.0-rc.0", "^1.5.0-rc.0", "1.4.5 || 2.0.0", ">=1.4.5 <2.0.0", "workspace:*", "latest", ""],
+    ranges: [
+      "1.4.4",
+      "1.4.5",
+      ">=1.4.0",
+      ">1.4.4",
+      "^1.4.0",
+      "~1.4.0",
+      "1.4.x",
+      "1.x",
+      "*",
+      ">=1.0.0 <1.5.0",
+      "1.4.0 - 1.5.0",
+      "^0.1.2",
+      ">=1.5.0-rc.0",
+      ">1.5.0-rc.0",
+      "^1.5.0-rc.0",
+      "1.4.5 || 2.0.0",
+      ">=1.4.5 <2.0.0",
+      "workspace:*",
+      "latest",
+      "",
+    ],
   },
   engines: {
     versions: ["1.4.5", "1.4.0", "1.3.9", "1.5.0-rc.1", "0.0.3", "0.1.2", "1.0.0"],
-    ranges: [">=1.4.0", ">= 1.4.0", "> = 1.4.0", ">=1.4.0 <2.0.0", ">=1.4.0, <2.0.0", ">= 1.4.0 < 2.0.0", "^0.0.3", "^0.1.2", "~0.1.2", "1.4", "1", ">=1.4.0-0", "^1.4.0-rc.1", "1.4.5 - 1.5", "1.4.x || 2.x", ">=1.4.0 || latest", " 1.4.5 ", "1.4.5+build", ">=1.4.0 || <0.9.0"],
+    ranges: [
+      ">=1.4.0",
+      ">= 1.4.0",
+      "> = 1.4.0",
+      ">=1.4.0 <2.0.0",
+      ">=1.4.0, <2.0.0",
+      ">= 1.4.0 < 2.0.0",
+      "^0.0.3",
+      "^0.1.2",
+      "~0.1.2",
+      "1.4",
+      "1",
+      ">=1.4.0-0",
+      "^1.4.0-rc.1",
+      "1.4.5 - 1.5",
+      "1.4.x || 2.x",
+      ">=1.4.0 || latest",
+      " 1.4.5 ",
+      "1.4.5+build",
+      ">=1.4.0 || <0.9.0",
+    ],
   },
 }
 
@@ -71,10 +112,7 @@ export type NodeSemver = {
  * @param node - node-semver, used only to decide whether the inputs are well-formed.
  * @returns the divergence, or undefined when the implementations agree.
  */
-export function classify(
-  comparison: Comparison,
-  node: NodeSemver,
-): Divergence | undefined {
+export function classify(comparison: Comparison, node: NodeSemver): Divergence | undefined {
   if (comparison.bun === comparison.node) return undefined
   const lenient = node.valid(comparison.version) === null || node.validRange(comparison.range) === null
   return { ...comparison, lenient }
@@ -147,18 +185,15 @@ function sign(value: number | string): number | string {
  * @param node - node-semver, used only to decide whether the inputs are well-formed.
  * @returns the divergence, or undefined when the orderings agree.
  */
-export function classifyOrder(
-  comparison: OrderComparison,
-  node: NodeSemver,
-): OrderDivergence | undefined {
+export function classifyOrder(comparison: OrderComparison, node: NodeSemver): OrderDivergence | undefined {
   if (sign(comparison.bun) === sign(comparison.node)) return undefined
   const lenient = node.valid(comparison.left) === null || node.valid(comparison.right) === null
   return { ...comparison, lenient }
 }
 
 /** Every unordered pair inside each corpus, plus equal and build-metadata cases. */
-function orderPairs(): Array<{ corpus: Corpus, left: string, right: string }> {
-  const pairs: Array<{ corpus: Corpus, left: string, right: string }> = []
+function orderPairs(): Array<{ corpus: Corpus; left: string; right: string }> {
+  const pairs: Array<{ corpus: Corpus; left: string; right: string }> = []
   for (const corpus of Object.keys(CORPORA) as Corpus[]) {
     const versions = [...CORPORA[corpus].versions]
     for (let left = 0; left < versions.length; left += 1) {
@@ -201,22 +236,16 @@ export function probeOrder(node: NodeSemver): OrderVerdict {
   return { comparisons: pairs.length, hazardous, lenient }
 }
 
-const CANDIDATES = [
-  `${HARNESS_WEB_ROOT}/node_modules/semver/index.js`,
-  `${SPORTSDESK_OPS_ROOT}/node_modules/semver/index.js`,
-  `${CODE_ROOT}/deepseek-harness/node_modules/semver/index.js`,
-  "semver",
-]
+const CANDIDATES = [`${HARNESS_WEB_ROOT}/node_modules/semver/index.js`, `${SPORTSDESK_OPS_ROOT}/node_modules/semver/index.js`, `${CODE_ROOT}/deepseek-harness/node_modules/semver/index.js`, "semver"]
 
 /** Load node-semver from a sibling checkout; this repo does not depend on it. */
-async function loadNodeSemver(): Promise<{ node: NodeSemver, from: string } | undefined> {
+async function loadNodeSemver(): Promise<{ node: NodeSemver; from: string } | undefined> {
   for (const candidate of CANDIDATES) {
     try {
       const module: unknown = await import(candidate)
       const api = (typeof module === "object" && module !== null && "satisfies" in module ? module : (module as { default?: unknown }).default) as Partial<NodeSemver> | undefined
       if (api === undefined) continue
-      if (typeof api.satisfies !== "function" || typeof api.compare !== "function"
-        || typeof api.validRange !== "function" || typeof api.valid !== "function") continue
+      if (typeof api.satisfies !== "function" || typeof api.compare !== "function" || typeof api.validRange !== "function" || typeof api.valid !== "function") continue
       return { node: api as NodeSemver, from: candidate }
     } catch {
       // try the next candidate

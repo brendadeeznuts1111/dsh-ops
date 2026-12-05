@@ -14,14 +14,7 @@
  *   dsh_watch_now run one watch.ts check (official git / fork / npm movement)
  */
 
-import {
-  LABELS,
-  kickstart,
-  launchctl,
-  restartService,
-  serviceLoaded,
-  webUp,
-} from "./heal.ts"
+import { LABELS, kickstart, launchctl, restartService, serviceLoaded, webUp } from "./heal.ts"
 import { HARNESS_PUBLIC_ORIGIN } from "./harness-host.ts"
 import { tokenInfo } from "./token.ts"
 import { collectStatus } from "./status.ts"
@@ -76,9 +69,7 @@ function toolRestart(args: { target?: string }): Record<string, unknown> {
     label,
     wasLoaded,
     action: result.action,
-    note: result.action === "failed"
-      ? "launchctl command failed; see stderr"
-      : "launchd KeepAlive will bring the process back; give it ~10s, then re-check dsh_health",
+    note: result.action === "failed" ? "launchctl command failed; see stderr" : "launchd KeepAlive will bring the process back; give it ~10s, then re-check dsh_health",
   }
 }
 
@@ -130,8 +121,7 @@ const TOOLS = [
   },
   {
     name: "dsh_token",
-    description:
-      `Return the current dsh web browser-auth launch token with ready-to-open redemption URLs (local and ${HARNESS_PUBLIC_ORIGIN}). The cookie is signed for whichever authority redeems it, so the public site always needs its own redemption. Use after a dsh-web restart, when the UI shows 'authentication required'.`,
+    description: `Return the current dsh web browser-auth launch token with ready-to-open redemption URLs (local and ${HARNESS_PUBLIC_ORIGIN}). The cookie is signed for whichever authority redeems it, so the public site always needs its own redemption. Use after a dsh-web restart, when the UI shows 'authentication required'.`,
     inputSchema: { type: "object", properties: {}, additionalProperties: false } as const,
   },
 ] as const
@@ -189,9 +179,7 @@ export async function handleMessage(line: string): Promise<string | null> {
   switch (msg.method) {
     case "initialize":
       return reply(msg.id, {
-        protocolVersion: KNOWN_PROTOCOL_VERSIONS.includes(String(msg.params?.protocolVersion))
-          ? msg.params!.protocolVersion
-          : FALLBACK_PROTOCOL_VERSION,
+        protocolVersion: KNOWN_PROTOCOL_VERSIONS.includes(String(msg.params?.protocolVersion)) ? msg.params!.protocolVersion : FALLBACK_PROTOCOL_VERSION,
         capabilities: { tools: {} },
         serverInfo: SERVER_INFO,
       })
