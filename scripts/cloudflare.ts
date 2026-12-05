@@ -53,10 +53,7 @@ export function parseEnvFile(text: string): Record<string, string> {
     if (eq <= 0) continue
     const key = body.slice(0, eq).trim()
     let value = body.slice(eq + 1).trim()
-    if (
-      (value.startsWith('"') && value.endsWith('"') && value.length >= 2) ||
-      (value.startsWith("'") && value.endsWith("'") && value.length >= 2)
-    ) {
+    if ((value.startsWith('"') && value.endsWith('"') && value.length >= 2) || (value.startsWith("'") && value.endsWith("'") && value.length >= 2)) {
       value = value.slice(1, -1)
     }
     out[key] = value
@@ -225,7 +222,7 @@ export function readLocalIngress(text: string): { tunnel?: string; ingress: Ingr
     if (rule.service === "") throw new Error("readLocalIngress: ingress rule without a service")
   }
   const tunnel = top.tunnel
-  return { ...tunnel === undefined ? {} : { tunnel }, ingress }
+  return { ...(tunnel === undefined ? {} : { tunnel }), ingress }
 }
 
 /** Normalize the account API's tunnel configuration into the same shape. */
@@ -233,11 +230,13 @@ export function remoteIngress(config: unknown): IngressRule[] {
   if (!isRecord(config) || !Array.isArray(config.ingress)) return []
   return config.ingress.flatMap((entry) => {
     if (!isRecord(entry)) return []
-    return [{
-      ...typeof entry.hostname === "string" ? { hostname: entry.hostname } : {},
-      service: typeof entry.service === "string" ? entry.service : "",
-      origin: isRecord(entry.originRequest) ? normalizeOrigin(entry.originRequest) : {},
-    }]
+    return [
+      {
+        ...(typeof entry.hostname === "string" ? { hostname: entry.hostname } : {}),
+        service: typeof entry.service === "string" ? entry.service : "",
+        origin: isRecord(entry.originRequest) ? normalizeOrigin(entry.originRequest) : {},
+      },
+    ]
   })
 }
 
@@ -305,11 +304,7 @@ export type EdgeProbe = {
  * to a login page, and `proxy: false` keeps a model-egress proxy out of a check
  * that is supposed to prove the public path (same rationale as `loopback.ts`).
  */
-export async function probeEdge(options: {
-  origin?: string
-  token?: ServiceToken | null
-  timeoutMs?: number
-}): Promise<EdgeProbe> {
+export async function probeEdge(options: { origin?: string; token?: ServiceToken | null; timeoutMs?: number }): Promise<EdgeProbe> {
   const origin = options.origin ?? PUBLIC_ORIGIN
   const timeoutMs = options.timeoutMs ?? 4_000
   const headers: Record<string, string> = {}
@@ -340,12 +335,7 @@ export async function probeEdge(options: {
  * public authority is what a real browser presents. Every probe below needs
  * that pair, so one redemption serves both.
  */
-export async function redeemLaunchToken(options: {
-  origin?: string
-  token?: ServiceToken | null
-  launchToken: string
-  timeoutMs?: number
-}): Promise<string | null> {
+export async function redeemLaunchToken(options: { origin?: string; token?: ServiceToken | null; launchToken: string; timeoutMs?: number }): Promise<string | null> {
   const origin = options.origin ?? PUBLIC_ORIGIN
   const headers: Record<string, string> = {}
   if (options.token != null) {
@@ -393,12 +383,7 @@ export function classifyFenceStatus(status: number): FenceKind {
  * `403` is the 2026-12-03 failure — the fence never learned the authority,
  * which leaves the UI loaded but every RPC refused.
  */
-export async function probeApiFence(options: {
-  origin?: string
-  token?: ServiceToken | null
-  launchToken: string
-  timeoutMs?: number
-}): Promise<FenceProbe> {
+export async function probeApiFence(options: { origin?: string; token?: ServiceToken | null; launchToken: string; timeoutMs?: number }): Promise<FenceProbe> {
   const origin = options.origin ?? PUBLIC_ORIGIN
   const started = Date.now()
   const cookie = await redeemLaunchToken(options)
@@ -480,9 +465,7 @@ async function handshakeStatus(url: URL, headers: Record<string, string>, timeou
       clearTimeout(timer)
       resolve(value)
     }
-    const socket = secure
-      ? tlsConnect({ host: url.hostname, port, servername: url.hostname })
-      : netConnect({ host: url.hostname, port })
+    const socket = secure ? tlsConnect({ host: url.hostname, port, servername: url.hostname }) : netConnect({ host: url.hostname, port })
     const timer = setTimeout(() => {
       socket.destroy()
       finish({ ok: false, status: null, kind: "timeout" })
@@ -496,33 +479,30 @@ async function handshakeStatus(url: URL, headers: Record<string, string>, timeou
       if (lineEnd === -1) return
       const status = parseStatusLine(buffer.slice(0, lineEnd))
       socket.destroy()
-      finish(status === null
-        ? { ok: false, status: null, kind: "unexpected" }
-        : { ok: status === 101, status, kind: classifyUpgrade(status) })
+      finish(status === null ? { ok: false, status: null, kind: "unexpected" } : { ok: status === 101, status, kind: classifyUpgrade(status) })
     })
   })
 }
 
-export async function probeUpgrade(options: {
-  origin?: string
-  token?: ServiceToken | null
-  launchToken: string
-  timeoutMs?: number
-}): Promise<UpgradeProbe> {
+export async function probeUpgrade(options: { origin?: string; token?: ServiceToken | null; launchToken: string; timeoutMs?: number }): Promise<UpgradeProbe> {
   const origin = options.origin ?? PUBLIC_ORIGIN
   const cookie = await redeemLaunchToken(options)
   if (cookie === null) return { ok: false, status: null, kind: "unauthorized" }
   const url = new URL("/api/remote.mux", origin)
-  return handshakeStatus(url, {
-    Origin: url.origin,
-    Cookie: cookie,
-    ...options.token == null
-      ? {}
-      : {
-          "CF-Access-Client-Id": options.token.clientId,
-          "CF-Access-Client-Secret": options.token.clientSecret,
-        },
-  }, options.timeoutMs ?? 6_000)
+  return handshakeStatus(
+    url,
+    {
+      Origin: url.origin,
+      Cookie: cookie,
+      ...(options.token == null
+        ? {}
+        : {
+            "CF-Access-Client-Id": options.token.clientId,
+            "CF-Access-Client-Secret": options.token.clientSecret,
+          }),
+    },
+    options.timeoutMs ?? 6_000,
+  )
 }
 
 /**
@@ -637,10 +617,12 @@ export function parseEnvelope(json: unknown): { success: boolean; errors: ApiErr
   }
   const errors = json.errors.flatMap((entry) => {
     if (!isRecord(entry)) return []
-    return [{
-      ...typeof entry.code === "number" ? { code: entry.code } : {},
-      ...typeof entry.message === "string" ? { message: entry.message } : {},
-    }]
+    return [
+      {
+        ...(typeof entry.code === "number" ? { code: entry.code } : {}),
+        ...(typeof entry.message === "string" ? { message: entry.message } : {}),
+      },
+    ]
   })
   return { success: json.success, errors, result: json.result }
 }
@@ -676,12 +658,14 @@ function expectArray(result: unknown, what: string): unknown[] {
 function parseAppBriefs(result: unknown): AccessAppBrief[] {
   return expectArray(result, "access apps").flatMap((entry) => {
     if (!isRecord(entry) || typeof entry.id !== "string") return []
-    return [{
-      id: entry.id,
-      name: typeof entry.name === "string" ? entry.name : "(unnamed)",
-      domain: typeof entry.domain === "string" ? entry.domain : "",
-      policies: Array.isArray(entry.policies) ? entry.policies.length : 0,
-    }]
+    return [
+      {
+        id: entry.id,
+        name: typeof entry.name === "string" ? entry.name : "(unnamed)",
+        domain: typeof entry.domain === "string" ? entry.domain : "",
+        policies: Array.isArray(entry.policies) ? entry.policies.length : 0,
+      },
+    ]
   })
 }
 
@@ -711,13 +695,15 @@ function parseTunnelBriefs(result: unknown): TunnelBrief[] {
   return expectArray(result, "tunnels").flatMap((entry) => {
     if (!isRecord(entry)) return []
     if (typeof entry.id !== "string" || typeof entry.name !== "string" || typeof entry.status !== "string") return []
-    return [{
-      id: entry.id,
-      name: entry.name,
-      status: entry.status,
-      connections: Array.isArray(entry.connections) ? entry.connections.length : 0,
-      createdAt: typeof entry.created_at === "string" ? entry.created_at : null,
-    }]
+    return [
+      {
+        id: entry.id,
+        name: entry.name,
+        status: entry.status,
+        connections: Array.isArray(entry.connections) ? entry.connections.length : 0,
+        createdAt: typeof entry.created_at === "string" ? entry.created_at : null,
+      },
+    ]
   })
 }
 
@@ -731,13 +717,15 @@ export type TokenBrief = { id: string; name: string; status: string; lastUsedOn:
 function parseTokenBriefs(result: unknown): TokenBrief[] {
   return expectArray(result, "tokens").flatMap((entry) => {
     if (!isRecord(entry) || typeof entry.id !== "string") return []
-    return [{
-      id: entry.id,
-      name: typeof entry.name === "string" ? entry.name : "(unnamed)",
-      status: typeof entry.status === "string" ? entry.status : "unknown",
-      lastUsedOn: typeof entry.last_used_on === "string" ? entry.last_used_on : null,
-      expiresOn: typeof entry.expires_on === "string" ? entry.expires_on : null,
-    }]
+    return [
+      {
+        id: entry.id,
+        name: typeof entry.name === "string" ? entry.name : "(unnamed)",
+        status: typeof entry.status === "string" ? entry.status : "unknown",
+        lastUsedOn: typeof entry.last_used_on === "string" ? entry.last_used_on : null,
+        expiresOn: typeof entry.expires_on === "string" ? entry.expires_on : null,
+      },
+    ]
   })
 }
 
@@ -791,9 +779,16 @@ export function apiHint(status: number, detail = ""): string {
 
 /** A Cloudflare API rejection, carrying the status and an actionable hint. */
 export class CloudflareApiError extends HintedError {
-  constructor(readonly path: string, readonly status: number, readonly detail: string) {
+  readonly path: string
+  readonly status: number
+  readonly detail: string
+
+  constructor(path: string, status: number, detail: string) {
     super(`cloudflare api ${path}: ${status} ${detail}`, apiHint(status, detail))
     this.name = "CloudflareApiError"
+    this.path = path
+    this.status = status
+    this.detail = detail
   }
 }
 
@@ -818,12 +813,7 @@ async function apiResult(credentials: ApiCredentials, path: string, init: Reques
 }
 
 /** Perform one API call and hand `result` to a parser that proves the shape. */
-async function apiParsed<T>(
-  credentials: ApiCredentials,
-  path: string,
-  parse: (result: unknown) => T,
-  init: RequestInit = {},
-): Promise<T> {
+async function apiParsed<T>(credentials: ApiCredentials, path: string, parse: (result: unknown) => T, init: RequestInit = {}): Promise<T> {
   return parse(await apiResult(credentials, path, init))
 }
 
@@ -836,10 +826,7 @@ export type TunnelSummary = {
 }
 
 /** Tunnel state as the account sees it, not as launchd claims. */
-export async function tunnelSummary(
-  credentials: ApiCredentials,
-  tunnelId: string = DSH_TUNNEL_ID,
-): Promise<TunnelSummary | null> {
+export async function tunnelSummary(credentials: ApiCredentials, tunnelId: string = DSH_TUNNEL_ID): Promise<TunnelSummary | null> {
   const tunnels = await apiParsed(credentials, `/accounts/${credentials.accountId}/cfd_tunnel?is_deleted=false`, parseTunnelBriefs)
   const tunnel = tunnels.find((candidate) => candidate.id === tunnelId)
   if (tunnel === undefined) return null
@@ -869,10 +856,7 @@ export type AccessAppSummary = {
 }
 
 /** Access application plus the policies that actually gate it. */
-export async function accessSummary(
-  credentials: ApiCredentials,
-  appId: string = DSH_ACCESS_APP_ID,
-): Promise<AccessAppSummary> {
+export async function accessSummary(credentials: ApiCredentials, appId: string = DSH_ACCESS_APP_ID): Promise<AccessAppSummary> {
   return apiParsed(credentials, `/accounts/${credentials.accountId}/access/apps/${appId}`, parseAccessApp)
 }
 
@@ -904,10 +888,7 @@ function parseAccessApp(result: unknown): AccessAppSummary {
 }
 
 /** The ingress the account holds for this tunnel (may be `{}` when unmanaged). */
-export async function tunnelRemoteIngress(
-  credentials: ApiCredentials,
-  tunnelId: string = DSH_TUNNEL_ID,
-): Promise<{ ingress: IngressRule[]; raw: unknown }> {
+export async function tunnelRemoteIngress(credentials: ApiCredentials, tunnelId: string = DSH_TUNNEL_ID): Promise<{ ingress: IngressRule[]; raw: unknown }> {
   const result = await apiResult(credentials, `/accounts/${credentials.accountId}/cfd_tunnel/${tunnelId}/configurations`)
   const config = isRecord(result) ? result.config : undefined
   return { ingress: remoteIngress(config), raw: config }
@@ -919,25 +900,19 @@ export async function tunnelRemoteIngress(
  * Only the `ingress` array is sent; cloudflared fills in the rest. Callers run
  * this behind an explicit `--apply` because it changes the live tunnel config.
  */
-export async function putRemoteIngress(
-  credentials: ApiCredentials,
-  rules: IngressRule[],
-  tunnelId: string = DSH_TUNNEL_ID,
-): Promise<unknown> {
+export async function putRemoteIngress(credentials: ApiCredentials, rules: IngressRule[], tunnelId: string = DSH_TUNNEL_ID): Promise<unknown> {
   // Merge into the account's existing config so warp-routing and any other
   // managed field survive; `__`-prefixed keys are read-only metadata that would
   // be rejected on write.
   const current = await apiResult(credentials, `/accounts/${credentials.accountId}/cfd_tunnel/${tunnelId}/configurations`)
   const currentConfig = isRecord(current) && isRecord(current.config) ? current.config : {}
-  const preserved = Object.fromEntries(
-    Object.entries(currentConfig).filter(([key]) => !key.startsWith("__") && key !== "ingress"),
-  )
+  const preserved = Object.fromEntries(Object.entries(currentConfig).filter(([key]) => !key.startsWith("__") && key !== "ingress"))
   const config = {
     ...preserved,
     ingress: rules.map((rule) => ({
-      ...rule.hostname === undefined ? {} : { hostname: rule.hostname },
+      ...(rule.hostname === undefined ? {} : { hostname: rule.hostname }),
       service: rule.service,
-      ...Object.keys(rule.origin).length === 0 ? {} : { originRequest: rule.origin },
+      ...(Object.keys(rule.origin).length === 0 ? {} : { originRequest: rule.origin }),
     })),
   }
   return apiResult(credentials, `/accounts/${credentials.accountId}/cfd_tunnel/${tunnelId}/configurations`, {

@@ -13,6 +13,8 @@
  * Exit 0 when the token is valid, 1 when not (without --renew).
  */
 
+import { spawn } from "node:child_process"
+import { readFile, writeFile } from "node:fs/promises"
 import { HARNESS_PUBLIC_ORIGIN } from "./harness-host.ts"
 import { LABELS, restartService, type Target } from "./heal.ts"
 import { loopbackFetch } from "./loopback.ts"
@@ -54,17 +56,25 @@ const REDEMPTION_AUTHORITY = new URL(LOCAL_ORIGIN).host
  * @param now - clock for `daysLeft`; injectable for tests.
  * @returns facts, or undefined when the response states no expiry.
  */
-export function cookieFacts(
-  setCookie: string,
-  authority: string = REDEMPTION_AUTHORITY,
-  now: number = Date.now(),
-): CookieFacts | undefined {
-  const cookie = Bun.Cookie.parse(setCookie)
-  const expiresAt = cookie.expires instanceof Date
-    ? cookie.expires
-    : typeof cookie.maxAge === "number"
-      ? new Date(now + cookie.maxAge * 1000)
-      : undefined
+export function cookieFacts(setCookie: string, authority: string = REDEMPTION_AUTHORITY, now: number = Date.now()): CookieFacts | undefined {
+  // Attribute parse only: the signed payload stays opaque (see above), and
+  // this module is imported by the Node host, so no Bun.* here.
+  let expires: Date | undefined
+  let maxAge: number | undefined
+  for (const part of setCookie.split(";").slice(1)) {
+    const eq = part.indexOf("=")
+    if (eq < 0) continue
+    const key = part.slice(0, eq).trim().toLowerCase()
+    const value = part.slice(eq + 1).trim()
+    if (key === "expires") {
+      const parsed = Date.parse(value)
+      if (Number.isFinite(parsed)) expires ??= new Date(parsed)
+    } else if (key === "max-age") {
+      const seconds = Number(value)
+      if (Number.isFinite(seconds)) maxAge ??= seconds
+    }
+  }
+  const expiresAt = expires ?? (maxAge === undefined ? undefined : new Date(now + maxAge * 1000))
   if (expiresAt === undefined) return undefined
   return {
     authority,
@@ -92,7 +102,7 @@ async function redeem(token: string): Promise<RedeemResult> {
 }
 
 export async function lastLoggedToken(): Promise<string | undefined> {
-  const text = await Bun.file(LOG).text().catch(() => "")
+  const text = await readFile(LOG, "utf8").catch(() => "")
   const matches = text.matchAll(TOKEN_RE)
   let last: string | undefined
   for (const match of matches) last = match[1]
@@ -117,7 +127,7 @@ async function renew(): Promise<TokenInfo> {
   restartService(label)
   // Wait for the restarted process to boot and print its new launch token.
   for (let attempt = 0; attempt < 10; attempt++) {
-    await Bun.sleep(2_000)
+    await new Promise((resolve) => setTimeout(resolve, 2_000))
     const token = await lastLoggedToken()
     if (token === undefined) continue
     const { valid, cookie } = await redeem(token)
@@ -149,11 +159,16 @@ export async function syncRotation(): Promise<RotationResult> {
   const info = await tokenInfo()
   if (!info.valid || info.token === undefined) return { token: info.token, rotated: false }
 
-  const stored = await Bun.file(ROTATION_STATE).json().catch(() => null) as { token?: string } | null
+  let stored: { token?: string } | null = null
+  try {
+    stored = JSON.parse(await readFile(ROTATION_STATE, "utf8")) as { token?: string }
+  } catch {
+    stored = null
+  }
   if (stored?.token === info.token) return { token: info.token, rotated: false }
 
   const record = JSON.stringify({ token: info.token, recordedAt: new Date().toISOString() })
-  await Bun.write(ROTATION_STATE, record)
+  await writeFile(ROTATION_STATE, record)
   return { token: info.token, rotated: true, firstRecord: stored === null }
 }
 
@@ -171,7 +186,7 @@ export async function run(argv: string[]): Promise<number> {
   console.log(`mint:   probe redeemed for ${cookie.trim()} — each authority mints its own`)
   if (argv.includes("--open")) {
     for (const url of [info.localUrl, info.publicUrl]) {
-      if (url !== undefined) Bun.spawn(["open", url], { stdout: "ignore", stderr: "ignore" })
+      if (url !== undefined) spawn("open", [url], { stdio: "ignore", detached: true }).unref()
     }
   }
   return 0

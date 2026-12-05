@@ -1,3 +1,7 @@
+[fmt]
+semi = false
+printWidth = 200
+
 [install.security]
 scanner = "./scripts/bun_security_scanner.ts"
 

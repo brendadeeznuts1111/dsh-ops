@@ -39,15 +39,7 @@ ingress:
 
 describe("parseEnvFile", () => {
   test("reads plain, quoted and exported assignments", () => {
-    expect(
-      parseEnvFile([
-        "# comment",
-        "",
-        "CLOUDFLARE_ACCOUNT_ID=abc123",
-        'CF_ACCESS_CLIENT_SECRET="s3cr3t=with=equals"',
-        "export CF_ACCESS_CLIENT_ID=xyz.access",
-      ].join("\n")),
-    ).toEqual({
+    expect(parseEnvFile(["# comment", "", "CLOUDFLARE_ACCOUNT_ID=abc123", 'CF_ACCESS_CLIENT_SECRET="s3cr3t=with=equals"', "export CF_ACCESS_CLIENT_ID=xyz.access"].join("\n"))).toEqual({
       CLOUDFLARE_ACCOUNT_ID: "abc123",
       CF_ACCESS_CLIENT_SECRET: "s3cr3t=with=equals",
       CF_ACCESS_CLIENT_ID: "xyz.access",
@@ -281,7 +273,12 @@ describe("accessGaps", () => {
 describe("dormantTokens", () => {
   const now = Date.parse("2026-12-04T00:00:00Z")
   const token = (over: Partial<{ name: string; status: string; lastUsedOn: string | null; expiresOn: string | null }>) => ({
-    id: "t", name: "t", status: "active", lastUsedOn: null, expiresOn: null, ...over,
+    id: "t",
+    name: "t",
+    status: "active",
+    lastUsedOn: null,
+    expiresOn: null,
+    ...over,
   })
 
   test("flags never-used active tokens without expiry", () => {
@@ -321,9 +318,38 @@ describe("gapSeverity", () => {
 describe("CloudflareApiError", () => {
   test("carries the status and an actionable hint", () => {
     const error = new CloudflareApiError("/zones/z/dns_records", 403, "10000 Authentication error")
+    expect(error.path).toBe("/zones/z/dns_records")
+    expect(error.status).toBe(403)
+    expect(error.detail).toBe("10000 Authentication error")
     expect(error.message).toContain("403")
     expect(error.hint).toMatch(/scope/)
     expect(error.hint).toMatch(/dsh-deploy\.env/)
+  })
+
+  test("loads under Node type stripping (host runtime)", () => {
+    const node = Bun.which("node")
+    if (node === null) return
+    const href = new URL("../scripts/cloudflare.ts", import.meta.url).href
+    const proc = Bun.spawnSync(
+      [
+        node,
+        "--input-type=module",
+        "-e",
+        [
+          `import { CloudflareApiError } from ${JSON.stringify(href)}`,
+          `const error = new CloudflareApiError("/zones/z", 403, "denied")`,
+          `console.log(JSON.stringify({ path: error.path, status: error.status, detail: error.detail, name: error.name }))`,
+        ].join("\n"),
+      ],
+      { stdout: "pipe", stderr: "pipe" },
+    )
+    expect(proc.exitCode).toBe(0)
+    expect(JSON.parse(proc.stdout.toString())).toEqual({
+      path: "/zones/z",
+      status: 403,
+      detail: "denied",
+      name: "CloudflareApiError",
+    })
   })
 
   test("maps the statuses that need different actions", () => {
@@ -336,8 +362,7 @@ describe("CloudflareApiError", () => {
 
 describe("parseEnvelope", () => {
   test("accepts a well-formed envelope and normalizes error entries", () => {
-    expect(parseEnvelope({ success: true, errors: [{ code: 1000, message: "x" }], result: [1] }))
-      .toEqual({ success: true, errors: [{ code: 1000, message: "x" }], result: [1] })
+    expect(parseEnvelope({ success: true, errors: [{ code: 1000, message: "x" }], result: [1] })).toEqual({ success: true, errors: [{ code: 1000, message: "x" }], result: [1] })
   })
 
   test("rejects a body that is not an object or lacks the envelope", () => {
@@ -348,8 +373,13 @@ describe("parseEnvelope", () => {
 
 describe("parseDnsRecord", () => {
   test("accepts a row with the fields the audit acts on", () => {
-    expect(parseDnsRecord({ type: "CNAME", name: "dsh.bookdeskops.com", content: "t.cfargotunnel.com", proxied: true, ttl: 1 }))
-      .toEqual({ type: "CNAME", name: "dsh.bookdeskops.com", content: "t.cfargotunnel.com", proxied: true, ttl: 1 })
+    expect(parseDnsRecord({ type: "CNAME", name: "dsh.bookdeskops.com", content: "t.cfargotunnel.com", proxied: true, ttl: 1 })).toEqual({
+      type: "CNAME",
+      name: "dsh.bookdeskops.com",
+      content: "t.cfargotunnel.com",
+      proxied: true,
+      ttl: 1,
+    })
   })
 
   test("drops a row missing type/name/content and defaults the rest", () => {

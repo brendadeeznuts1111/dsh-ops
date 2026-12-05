@@ -26,6 +26,7 @@
  * control plane); run logic only fires under import.meta.main.
  */
 
+import { spawnSync } from "node:child_process"
 import { appendFileSync, chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { probeEdge, serviceToken } from "./cloudflare.ts"
@@ -86,9 +87,7 @@ export function kegBinary(spec: KegBinary): string | null {
   } catch {
     return null
   }
-  const usable = versions
-    .filter((version) => existsSync(`${spec.cellar}/${version}/bin/${spec.name}`))
-    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+  const usable = versions.filter((version) => existsSync(`${spec.cellar}/${version}/bin/${spec.name}`)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
   const newest = usable[usable.length - 1]
   return newest === undefined ? null : `${spec.cellar}/${newest}/bin/${spec.name}`
 }
@@ -143,21 +142,26 @@ export async function webUp(): Promise<boolean> {
 /** Any of the launchctl verbs below answer well inside this; a hang must not stall a tick. */
 export const LAUNCHCTL_TIMEOUT_MS = 10_000
 
-/** The launchctl fields a failure message needs (SyncSubprocess satisfies this). */
+/** The launchctl fields callers need (a sync subprocess satisfies this). */
 export type LaunchctlResult = {
   readonly exitCode: number | null
+  readonly stdout?: Uint8Array
   readonly stderr?: Uint8Array
   readonly exitedDueToTimeout?: boolean
 }
 
 /** Run launchctl under a deadline: `timeout` + `killSignal` bound a wedged launchd. */
 export function launchctl(args: string[]) {
-  return Bun.spawnSync(["launchctl", ...args], {
-    stdout: "pipe",
-    stderr: "pipe",
+  const proc = spawnSync("launchctl", args, {
     timeout: LAUNCHCTL_TIMEOUT_MS,
     killSignal: "SIGKILL",
   })
+  return {
+    exitCode: proc.status,
+    stdout: proc.stdout ?? undefined,
+    stderr: proc.stderr ?? undefined,
+    exitedDueToTimeout: (proc.error as { code?: string } | undefined)?.code === "ETIMEDOUT" ? true : undefined,
+  }
 }
 
 /** One-line reason a call failed, naming a timeout rather than an empty stderr. */
@@ -241,12 +245,7 @@ export function webBackoff(attempts: number): number {
  * Pure so the tradeoff is testable: "down" alone is not enough to restart a
  * process, and a changed pid always earns a fresh startup window.
  */
-export function decideWebAction(
-  previous: WebDownState | null,
-  now: number,
-  pid: string | null,
-  up: boolean,
-): { action: "healthy" | "wait" | "kickstart"; state: WebDownState; reason: string } {
+export function decideWebAction(previous: WebDownState | null, now: number, pid: string | null, up: boolean): { action: "healthy" | "wait" | "kickstart"; state: WebDownState; reason: string } {
   if (up) return { action: "healthy", state: WEB_STATE_RESET, reason: "listener answered" }
   if (previous === null) {
     return {
@@ -329,7 +328,7 @@ export async function healWeb(now: () => number = Date.now): Promise<"healthy" |
   if (!wasLoaded) {
     // bootstrap is not a kickstart: the job was simply unloaded, so give the
     // fresh process a moment rather than counting it as unresponsive.
-    await Bun.sleep(3_000)
+    await new Promise((resolve) => setTimeout(resolve, 3_000))
     if (await webUp()) {
       writeState("web.json", WEB_STATE_RESET)
       log("heal: web recovered (service reloaded)")
@@ -350,7 +349,7 @@ export async function healWeb(now: () => number = Date.now): Promise<"healthy" |
   }
 
   if (serviceLoaded(WEB_LABEL)) kickstart(WEB_LABEL)
-  await Bun.sleep(3_000)
+  await new Promise((resolve) => setTimeout(resolve, 3_000))
   if (await webUp()) {
     writeState("web.json", WEB_STATE_RESET)
     log(`heal: web recovered after kickstart ${decision.state.attempts}`)
@@ -368,10 +367,7 @@ export async function healWeb(now: () => number = Date.now): Promise<"healthy" |
  * @param url - readiness endpoint (default: cloudflared's metrics listener).
  * @param timeoutMs - hard deadline; the probe must not delay a heal.
  */
-export async function tunnelReadyConnections(
-  url = TUNNEL_READY_URL,
-  timeoutMs = 2_000,
-): Promise<number | null> {
+export async function tunnelReadyConnections(url = TUNNEL_READY_URL, timeoutMs = 2_000): Promise<number | null> {
   try {
     const res = await loopbackFetch(url, timeoutMs)
     if (res.status !== 200) return null
@@ -388,9 +384,7 @@ export async function healTunnel(): Promise<void> {
   ensureLoaded(TUNNEL_LABEL)
   const ready = await tunnelReadyConnections()
   if (ready !== null && ready > 0) return
-  log(
-    `heal: tunnel ${ready === null ? "readiness endpoint unreachable" : `has ${ready} ready connections`} — restarting`,
-  )
+  log(`heal: tunnel ${ready === null ? "readiness endpoint unreachable" : `has ${ready} ready connections`} — restarting`)
   restartService(TUNNEL_LABEL)
 }
 
@@ -439,16 +433,9 @@ export function healLogs(dir = LOG_DIR, files: readonly string[] = LOG_FILES): s
       // inode, so a plain empty file would pass a mode check while holding no
       // token. Write a sentinel the status check can see; only a restart
       // recaptures the live token.
-      const body =
-        name === TOKEN_LOG
-          ? `# dsh-heal: recreated ${new Date().toISOString()}; live token unavailable until the agent restarts\n`
-          : ""
+      const body = name === TOKEN_LOG ? `# dsh-heal: recreated ${new Date().toISOString()}; live token unavailable until the agent restarts\n` : ""
       writeFileSync(path, body, { mode: 0o600 })
-      actions.push(
-        name === TOKEN_LOG
-          ? `${name} recreated 600 with a sentinel (restart to recapture the token)`
-          : `${name} recreated 600`,
-      )
+      actions.push(name === TOKEN_LOG ? `${name} recreated 600 with a sentinel (restart to recapture the token)` : `${name} recreated 600`)
       continue
     }
     if ((mode & 0o077) !== 0) {
